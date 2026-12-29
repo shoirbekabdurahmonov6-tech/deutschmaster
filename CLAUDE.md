@@ -1,5 +1,24 @@
 # DeutschMaster AI: map for Claude
 
+## Start here if this is your first conversation about this app
+
+- **The owner is not a programmer and will not remember the details below. You carry the process.** Write in Uzbek (Latin script), in short plain sentences without technical words. Give links to the exact page and the exact button names, a few steps at a time, and say what happens next.
+- The owner usually says only what should change. Read this file and `docs/versiya_chiqarish.md`, make the change, test it, then lead the owner to the new version yourself. Do not ask how the app is built: it is all here.
+- **Check early what is missing and ask for it once, with the place where it is:**
+
+| What | How to see that it is missing | What to tell the owner |
+|---|---|---|
+| Write access to this repository | `git push` is refused (403) | Open https://github.com/apps/claude/installations/select_target, choose the account, **Only select repositories** → `deutschmaster` → **Save** |
+| Secret `GOOGLE_MIJOZ` | the GitHub build warns “GOOGLE_MIJOZ yo‘q” | The `client_secret….json` file from the owner's private Google Drive folder, or a new download: Google Cloud → Clients. Its text goes into the repository's Settings → Secrets and variables → Actions |
+| Secrets `IMZO_FAYL`, `IMZO_PAROL` | the build warns “IMZO_FAYL secreti yo‘q”, no APK | The signing key ZIP in the owner's private Google Drive folder. It holds `IMZO_FAYL.txt` and `IMZO_PAROL.txt`: their texts go to the same Secrets page under the same names. **Never make a new key** |
+
+- The owner enters these values on GitHub personally. If a file with them is sent to you anyway, do not print it, do not commit it, and point to the Secrets page.
+- **From a wish to a new version:** change → tests → look at the page (`tools/ekran.py`) → raise `APP_VERSION` and write `docs/yangiliklar.md` → push → test build in Actions → tell the owner in two sentences what is new and ask whether to publish → the owner presses the button (your session may not be allowed to create a release) → check that `releases/latest/download/yangilanish.json` shows the new version. Installed apps then offer it on their home page by themselves.
+- Offer nothing that costs money, and do not suggest rewriting the app.
+- After a big change update this file: the next conversation knows only what is written here.
+
+## The app
+
 Windows desktop app (Python 3.11+, CustomTkinter 6, SQLite). UI text is Uzbek (Latin, ‘ and ’). The owner reads Uzbek; answer in Uzbek.
 This repository is all you need: no earlier chat or project folder is required. Releasing a version, the owner's one-time setup and what must never change: `docs/versiya_chiqarish.md` (read it before touching versions, file names or `config.UPDATE_PAGE`).
 Read only the file a change needs. Every file is small, has one job and explains its own format in the docstring at the top.

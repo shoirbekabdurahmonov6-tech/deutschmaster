@@ -2,6 +2,19 @@
 
 Nemis tilini noldan B2 darajasigacha o‘rganish uchun Windows ilovasi. Asosi to‘rtta kurs, jami 102 ta dars: A1 (30 ta), A2, B1 va B2 (24 tadan). 91 tasiga Ibrat Farzandlarining mavzuga mos videosi biriktirilgan. Lug‘at, ustoz, eshitish, gap tuzish, tarjima, kutubxona va imtihon shu kursdagi joyingizni biladi va faqat o‘tilgan narsani so‘raydi. O‘tilganini esa ilova o‘z vaqtida o‘zi qaytaradi. Hamma xizmatlari bepul.
 
+## Eslatma: boshqa Claude bilan davom ettirish
+
+Hech narsani yodda tutish shart emas, qolganini Claude `CLAUDE.md` dan o‘qib, o‘zi yetaklaydi.
+
+1. Yangi akkauntda [claude.ai/code](https://claude.ai/code) ni oching, GitHub hisobingizni ulang va `deutschmaster` reposini tanlang.
+2. Shuni nusxalab yozing, oxirini to‘ldiring:
+
+   > Bu mening nemis tili ilovam: github.com/shoirbekabdurahmonov6-tech/deutschmaster. Avval CLAUDE.md ni o‘qi. Men shuni xohlayman: … Tayyor bo‘lsa, yangi versiyasini chiqarishgacha o‘zing yetakla.
+
+3. Claude so‘rasa, ikkita fayl kerak bo‘lishi mumkin: **imzo kaliti ZIP’i** va **`client_secret….json`**. Ikkalasini o‘zingizning yopiq Google Drive papkangizda saqlang. Ularni suhbatga ham, shu repoga ham yuklamang: Claude qaysi sahifaga kiritishni ko‘rsatadi, bu bir marta qilinadi.
+
+Gemini kalitingiz va o‘rganish natijalaringiz ilovada qoladi, ularni Claude’ga berish shart emas.
+
 ## O‘rnatish (bir marta)
 
 1. `DeutschMaster_AI_…_ornatish.exe` faylini oching.
