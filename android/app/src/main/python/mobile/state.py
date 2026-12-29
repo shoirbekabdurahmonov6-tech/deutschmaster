@@ -23,6 +23,7 @@ class State:
     client: Any = None
     engine: Any = None
     sync: Any = None
+    maker: Any = None  # o‘z so‘zlaringiz bilan mashqlarni fonda tayyorlaydi (core/own_words.py)
     host: Any = None  # Android tomoni: openUrl(url), connecting(matn), signedIn(), downloading(matn)
     notice = ""  # bosh sahifada bir marta ko‘rsatiladigan xabar
     fresh = False  # bulutdan yangi natija keldi, sahifani yangilash kerak
@@ -50,6 +51,7 @@ def start(home: str, resources: str, host: Any = None) -> None:
     from core.ai_engine import AIEngine
     from core.database import Database
     from core.google_drive import GoogleAccount
+    from core.own_words import Maker
     from core.sync import CloudSync
 
     db = Database()
@@ -57,7 +59,8 @@ def start(home: str, resources: str, host: Any = None) -> None:
     State.client = AIClient(lambda: db.setting("ai_preference"))
     State.engine = AIEngine(State.client)
     State.sync = CloudSync(db, GoogleAccount())
-    from mobile import (course_pages, exam_page, handout_pages, home_pages, library_pages, practice_pages, settings_pages, stage_pages,  # noqa: F401 - @api ro‘yxati
+    State.maker = Maker(db, State.engine)
+    from mobile import (course_pages, exam_page, handout_pages, home_pages, library_pages, own_pages, practice_pages, settings_pages, stage_pages,  # noqa: F401 - @api ro‘yxati
                         translate_pages, update_pages, video_pages, word_pages, writing_pages)
 
     State.db = db
@@ -71,7 +74,16 @@ def _background() -> None:
     while True:
         if State.sync.due():
             save_to_cloud()
-        time.sleep(30)
+        if State.maker.due():
+            _make_items()
+        time.sleep(10)
+
+
+def _make_items() -> None:
+    try:
+        State.maker.run()
+    except Exception:  # noqa: BLE001 - fon ishi to‘xtab qolmasin
+        log.exception("O‘z so‘zlaringiz bilan mashq tuzilmadi")
 
 
 def sync_now() -> None:

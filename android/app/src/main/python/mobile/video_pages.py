@@ -1,7 +1,7 @@
 """Video darslar: grammatika kursi, suhbat kursi va foydalanuvchining o‘z videolari. Tartib va navbat qoidasi core/videos.py da."""
 from __future__ import annotations
 
-from core import content, course, dates, repeat, video_info, videos
+from core import content, course, dates, own_words, repeat, video_info, videos
 from core.progress import Progress, Step
 from core.videos import GrammarVideo, Unit
 from mobile import views
@@ -116,8 +116,9 @@ def unit_of(number: int) -> Unit:
 
 
 def _unit_steps(one: Unit) -> dict:
+    count = len(one.words) + len(own_words.mine(State.db, own_words.of_unit(one.number)))
     steps = [Step(videos.VIDEO, "Video", "square-play"),
-             *([Step(videos.WORDS, f"Yangi so‘zlar: {len(one.words)} ta", "layers")] if one.words else []), Step(videos.TALK, "Ustoz bilan suhbat", "mic")]
+             *([Step(videos.WORDS, f"Yangi so‘zlar: {count} ta", "layers")] if count else []), Step(videos.TALK, "Ustoz bilan suhbat", "mic")]
     done = set(State.db.lesson_steps(videos.STEPS).get(one.number, {}))
     return {"steps": views.steps(steps, done), "next": next((step.id for step in steps if step.id not in done), steps[0].id),
             "finished": all(step.id in done for step in steps)}
@@ -132,7 +133,7 @@ def unit(number: int) -> dict:
     return {
         "number": number, "title": one.title, "title_de": one.title_de, "level": one.level, "lesson": one.lesson, "topic": one.topic,
         "videos": [video(item, note) for item, note in zip(one.videos, notes)], "review": ", ".join(one.review), "notes": notes_of(first.url),
-        "phrases": [{"de": german, "uz": uzbek} for german, uzbek in one.phrases], "words": [views.word(row) for row in db.unit_words(number)],
+        "phrases": [{"de": german, "uz": uzbek} for german, uzbek in one.phrases],
         "days": views.repeat_days(db, repeat.TALK), "has_key": State.client.has_any_key(), **_unit_steps(one),
     }
 

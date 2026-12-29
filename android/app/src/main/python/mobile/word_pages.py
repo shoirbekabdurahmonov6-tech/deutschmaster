@@ -1,7 +1,7 @@
 """Lug‘at: kartochkalar, takrorlash jadvali, ro‘yxat, xatolar banki va so‘z qo‘shish."""
 from __future__ import annotations
 
-from core import content, dates, importer, repeat, srs
+from core import content, dates, importer, own_words, repeat, srs
 from mobile import views
 from mobile.state import State, api, level
 
@@ -67,7 +67,7 @@ def schedule() -> dict:
 @api
 def cards(only: str = TODAY, topic: str = "") -> list[dict]:
     db = State.db
-    return [views.word(row) for row in (db.card_session() if only == TODAY else db.card_session(topic=topic, only=only, limit=SESSION_SIZE))]
+    return [{**views.word(row), "place": own_words.place_name(db, row) or content.TOPICS.get(row["topic"], "")} for row in (db.card_session() if only == TODAY else db.card_session(topic=topic, only=only, limit=SESSION_SIZE))]
 
 
 @api

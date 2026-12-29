@@ -16,7 +16,7 @@ function lessonMenu(lesson) {
     ...stepTiles(lesson, id => openStep(lesson, id), step => step.id === 'test' && (lesson.best > 0 ? h('b.small.' + tone(lesson.best), `${lesson.best} %`) : !lesson.test_open && icon('lock', 'faint', 18))));
 }
 function openStep(lesson, id) {
-  const which = {number: lesson.number, level: lesson.level};
+  const which = {number: lesson.number, level: lesson.level}, spot = {lesson: lesson.number, level: lesson.level};
   view.ctx = {...which, step: id};
   guard = () => { lessonMenu(lesson); return false; }; // “orqaga” avval bosqichlar ro‘yxatiga qaytaradi
   const token = fresh();
@@ -32,7 +32,7 @@ function openStep(lesson, id) {
     const [first] = lesson.videos;
     if (first) root().append(...videoCards(lesson.videos));
     root().append(card(h('p.small.muted', 'Bu darsdan keyin'), lesson.goals.map(goal => h('div.row.top', {style: 'margin-top:6px'}, icon('target', 'accent', 18), h('span', goal)))));
-    if (first) root().append(...notesBox(lesson, first));
+    if (first) root().append(wordAdder(spot), ...notesBox(lesson, first));
     if (lesson.search_url) {
       const link = field({type: 'url', placeholder: 'YouTube havolasini joylang'});
       const attach = btn('Biriktirish', async () => {
@@ -45,10 +45,11 @@ function openStep(lesson, id) {
     footer(first ? 'Ko‘rib bo‘ldim' : 'Boshlash');
   }
   function grammar() {
-    root().append(grammarView(lesson.blocks));
-    footer('Tushundim', btn('Ustozdan so‘rash', () => { guard = null; go('tutor', {lesson: lesson.number, level: lesson.level, question: `Menga “${lesson.title}” mavzusini sodda misollar bilan tushuntiring.`}); }, {icon: 'message-circle', wide: true}));
+    const adder = wordAdder(spot);
+    root().append(grammarView(lesson.blocks), adder);
+    footer('Tushundim', h('div.row', h('div.grow', btn('So‘z qo‘shish', () => adder.focusInput(), {icon: 'book-plus', wide: true})), h('div.grow', btn('Ustozdan so‘rash', () => { guard = null; go('tutor', {lesson: lesson.number, level: lesson.level, question: `Menga “${lesson.title}” mavzusini sodda misollar bilan tushuntiring.`}); }, {icon: 'message-circle', wide: true}))));
   }
-  function words() { wordsStep(lesson.words, step.title, lesson.days.words, finish, next.title, onward); }
+  function words() { wordsStep(spot, step.title, lesson.days.words, finish, next.title, onward); }
   function exercise() {
     const run = () => runExercise({type: 'exercise', lesson: lesson.number, level: lesson.level, number: +id.slice(2)}, step.title, result => {
       Object.assign(lesson, result.lesson);

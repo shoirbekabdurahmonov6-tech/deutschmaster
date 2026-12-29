@@ -88,7 +88,10 @@ PAGES.topic = {title: 'Mavzu takrori', async show(box, ctx, token) {
       showResult(result, result.title, result.note, result.passed ? [NEXT, rule] : [rule, NEXT]);
     } catch (error) { if (alive(mine)) { fail(error); goBack(); } }
   };
-  runExercise({type: 'topic'}, title, () => data.text ? runCloze({}, title, {checked: () => [['Natijani ko‘rish', 'arrow-right', finish]]}) : finish());
+  const begin = () => runExercise({type: 'topic'}, title, () => data.text ? runCloze({}, title, {checked: () => [['Natijani ko‘rish', 'arrow-right', finish]]}) : finish());
+  head(...title);
+  put(token, h('p.small.muted', {style: 'margin:0 4px 10px'}, 'Savollardan oldin mavzuning so‘zlariga bir qarang.'), topicWords({lesson: number, level: level || ''}));
+  dock(btn('Savollarga o‘tish', begin, {kind: 'primary', icon: 'arrow-right', wide: true}));
 }};
 
 // --- oraliq imtihon ------------------------------------------------------------------------------------

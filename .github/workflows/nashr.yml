@@ -124,20 +124,8 @@ jobs:
           repo: ${{ github.repository }}
         run: |
           version=$(python -c "from core import config; print(config.APP_VERSION)")
-          home=$(python -c "from core import config; print(config.UPDATE_PAGE.split('github.com/')[1].removesuffix('/releases'))")
-          if [ "$home" != "$repo" ]; then
-            echo "::error::Ilovalar yangi versiyani $home dan kutadi, bu repo esa $repo. Asl repoda chiqaring."
-            exit 1
-          fi
           if [ -z "$GOOGLE_MIJOZ" ] || [ ! -e "dist/DeutschMaster_AI_$version.apk" ]; then
-            echo "::error::GOOGLE_MIJOZ yoki Android imzosi secretlari yo‘q: chala versiya hammaga chiqmasin. docs/versiya_chiqarish.md, “Bir martalik sozlash”."
+            echo "::error::GOOGLE_MIJOZ yoki Android imzosi secretlari yo‘q: chala versiya hammaga chiqmasin. docs/versiya_chiqarish.md, “Secretlar bilan”."
             exit 1
           fi
-          if gh release view "v$version" --repo "$repo" > /dev/null 2>&1; then
-            echo "::error::$version allaqachon chiqarilgan yoki tugallanmagan qoralamasi qolgan (uni Releases sahifasida o‘chiring). Yangi versiya bo‘lsa, core/config.py da versiya raqamini oshiring."
-            exit 1
-          fi
-          # Avval qoralama: hamma fayl yuklanib bo‘lgunicha foydalanuvchilarda xabar chiqmaydi.
-          gh release create "v$version" --repo "$repo" --draft --target "$GITHUB_SHA" --title "DeutschMaster AI $version" --notes-file dist/izoh.md \
-            dist/DeutschMaster_AI_* dist/yangilanish.json
-          gh release edit "v$version" --repo "$repo" --draft=false --latest
+          bash tools/chiqarish.sh "$GITHUB_SHA"

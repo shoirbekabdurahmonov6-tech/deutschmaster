@@ -3,9 +3,9 @@
 const STARTERS = {
   de: ['So‘zlarimni takrorlaymiz. Birinchi savolni bering.', 'Kema nemischada nima deyiladi?', 'Hallo! Ich heiße … Und wie heißt du?'],
   en: ['Hello! How are you today?', 'Kema inglizchada nima deyiladi?'], ru: ['Привет! Как дела?', 'Kema ruschada nima deyiladi?'], uz: ['Assalomu alaykum! Bugun nimalar haqida gaplashamiz?']};
-const OPENING = STARTERS.de[0], TARGET_TRIES = 2; // ustoz bitta so‘zni ketma-ket shuncha marta so‘raydi, keyin keyingisiga o‘tadi
+const OPENING = STARTERS.de[0], TARGET_TRIES = 2; // asked: ustoz hozir so‘rayotgan so‘z. Ustoz bitta so‘zni ketma-ket shuncha marta so‘raydi, keyin keyingisiga o‘tadi
 /* lesson (level bilan), unit yoki words: suhbat nima haqida. batch: hozirgi so‘zlar, practice: hali aytilmaganlari, marks: {so‘z id: “used” yoki “missed”}. */
-const emptyTalk = () => ({history: [], nodes: [], answers: 0, batch: null, practice: [], seen: [], marks: {}, tries: 0});
+const emptyTalk = () => ({history: [], nodes: [], answers: 0, batch: null, practice: [], seen: [], marks: {}, tries: 0, asked: 0});
 const talk = {lesson: 0, level: '', unit: 0, words: [], ...emptyTalk()};
 const startTalk = (topic = {}) => Object.assign(talk, {lesson: 0, level: '', unit: 0, words: []}, topic, emptyTalk());
 PAGES.tutor = {title: 'Ovozli ustoz', async show(box, ctx, token) {
@@ -36,7 +36,7 @@ PAGES.tutor = {title: 'Ovozli ustoz', async show(box, ctx, token) {
   };
   const loadWords = async () => { // keyingi oltita so‘z
     talk.batch = await call('tutor_words', {...place(), pool: talk.words, seen: talk.seen});
-    talk.practice = talk.batch.map(word => word.id); talk.seen.push(...talk.practice); talk.tries = 0;
+    talk.practice = talk.batch.map(word => word.id); talk.seen.push(...talk.practice); talk.tries = 0; talk.asked = 0;
     if (alive(token)) drawWords();
   };
   const drawWords = () => {
@@ -45,14 +45,15 @@ PAGES.tutor = {title: 'Ovozli ustoz', async show(box, ctx, token) {
     wordsBox.replaceChildren(h('div.row', h('span.small.muted.grow', `Suhbatda ishlating: ${batch.filter(word => talk.marks[word.id] === 'used').length} / ${batch.length}`), btn('Boshqalari', () => loadWords().catch(fail), {kind: 'ghost', icon: 'shuffle'})),
       h('div.chips', batch.map(word => { const mark = talk.marks[word.id]; return h('button.chip.small' + (mark ? '.' + mark : ''), {onclick: () => say(word.head)}, mark && icon(mark === 'used' ? 'circle-check' : 'bookmark-x', mark === 'used' ? 'good' : 'bad', 14), ' ', h('b.' + (word.article || 'text'), word.head), h('span.muted', ` ${word.short}`)); })));
   };
-  /* Ishlatilgan so‘z takrorlangan hisoblanadi, bilinmagani Xatolar bankiga tushadi. Hammasi tugasa, keyingi oltitasi keladi. */
-  const markWords = async (used, missed) => {
-    const names = ids => ids.map(id => talk.batch.find(word => word.id === id)?.head).filter(Boolean).join(', '), first = talk.practice[0];
+  /* Ishlatilgan so‘z takrorlangan hisoblanadi, bilinmagani Xatolar bankiga tushadi. Hammasi tugasa, keyingi oltitasi keladi.
+     tried: javob berildi. Yordam so‘ralganda false: so‘z almashmaydi, ustoz uni osonroq qilib yana so‘raydi. */
+  const markWords = async (used, missed, tried) => {
+    const names = ids => ids.map(id => talk.batch.find(word => word.id === id)?.head).filter(Boolean).join(', '), first = talk.asked || talk.practice[0];
     used.forEach(id => { talk.marks[id] = 'used'; }); missed.forEach(id => { talk.marks[id] = 'missed'; });
     if (used.length) add(remark(`${names(used)}: takrorlandi`, 'circle-check', 'good', true));
     if (missed.length) add(remark(`${names(missed)}: xatolar bankiga tushdi, ertaga so‘raladi`, 'bookmark-x', 'bad', true));
     talk.practice = talk.practice.filter(id => !talk.marks[id]);
-    talk.tries = talk.marks[first] ? 0 : talk.tries + 1;
+    talk.tries = talk.marks[first] ? 0 : talk.tries + (tried ? 1 : 0);
     if (talk.tries >= TARGET_TRIES && talk.practice.length > 1) { talk.tries = 0; talk.practice.push(talk.practice.shift()); } // suhbat bitta so‘zda qotib qolmasin
     if (talk.batch.length && !talk.practice.length) { add(remark('Hamma so‘zni ishlatdingiz, endi keyingilari.', 'sparkles', 'accent')); await loadWords(); } else drawWords();
   };
@@ -66,6 +67,20 @@ PAGES.tutor = {title: 'Ovozli ustoz', async show(box, ctx, token) {
   };
   const add = node => { if (!talk.nodes.length) chat.replaceChildren(); talk.nodes.push(node); if (talk.nodes.length > 60) talk.nodes.shift().remove(); chat.append(node); if (alive(token)) root().scrollTop = root().scrollHeight; return node; };
   const speak = (segments, who) => Sound.play(call('say_tutor', {segments, tutor: who}), {onstart: () => mood('talking')}).then(() => { if (alive(token) && state.textContent === 'Gapiryapman…') mood('idle'); });
+  /* Har gapning tagida ma’nosi, savol qalin, tagida kerakli so‘z va namuna javob. Qattiqqo‘l ustozda avval namunaning boshi (hint) chiqadi. */
+  const replyBubble = (reply, who) => {
+    const asked = (talk.batch || []).find(word => word.id === reply.asked), stages = [reply.hint && ['Ishora', reply.hint], reply.example && [reply.hint ? 'To‘liq namuna' : 'Namuna', reply.example]].filter(Boolean), sample = h('div');
+    const help = stages.length && btn(stages[0][0], () => {
+      const [, found] = stages.shift();
+      sample.replaceChildren(h('div.part', {style: 'margin-top:8px'}, h('p.bold.good', found.text), found.meaning && h('p.small.muted', found.meaning)));
+      if (stages.length) return help.replaceChildren(icon('lightbulb'), h('span', stages[0][0]));
+      help.remove();
+      if (target() === 'de') say(found.text, {quiet: true});
+    }, {kind: 'ghost', icon: 'lightbulb'});
+    return h('div.bubble', reply.parts.map(part => part.kind === 'explain' ? h('div.part', h('p.small.info', part.text)) : h('div.part', h(part.kind === 'question' ? 'p.bold' : 'p', part.text), part.meaning && h('p.small.muted', part.meaning))),
+      asked && h('p.small.accent', {style: 'margin:8px 0 0'}, `Javobda ishlating: ${asked.short}`), sample,
+      h('div.row', btn('Qayta eshitish', () => speak(reply.segments, who), {kind: 'ghost', icon: 'volume-2'}), help));
+  };
   const input = area(1, {placeholder: 'Xabar yozing', style: 'max-height:110px;padding:11px 12px', oninput: () => { input.style.height = 'auto'; input.style.height = input.scrollHeight + 'px'; }});
   const refill = text => { input.value = text; input.dispatchEvent(new Event('input')); input.focus(); };
   const send = async (text, {heard = false, starter = false} = {}) => { // starter: tayyor boshlang‘ich gap, o‘quvchining javobi hisoblanmaydi
@@ -74,7 +89,7 @@ PAGES.tutor = {title: 'Ovozli ustoz', async show(box, ctx, token) {
     busyNow = true;
     Sound.stop();
     const mine = ++round, who = tutor, position = talk.history.length, before = talk.nodes.length;
-    talk.history.push({role: 'user', text});
+    talk.history.push({role: 'user', text, starter});
     const bubble = add(h('div.bubble.mine', text, heard && h('div', btn('Tuzatish', () => {
       if (busyNow) return;
       Sound.stop(); talk.history.length = position; while (talk.nodes.length && talk.nodes.at(-1) !== bubble) talk.nodes.pop().remove(); talk.nodes.pop(); bubble.remove(); refill(text);
@@ -86,12 +101,14 @@ PAGES.tutor = {title: 'Ovozli ustoz', async show(box, ctx, token) {
       const said = Object.keys(talk.marks).filter(id => talk.marks[id] === 'used').map(Number);
       const reply = await call('tutor_send', {...place(), history: talk.history.slice(-12), tutor: who, practice: talk.practice, said, answers: talk.answers, starter});
       if (mine !== round) return;
-      talk.history.push({role: 'assistant', text: reply.text});
-      if (!starter) talk.answers++;
+      talk.history.push({role: 'assistant', text: reply.text, example: reply.example});
+      if (reply.answered) talk.answers++;
       const fix = reply.correction;
       if (fix) add(h('div.bubble.fix', fix.you_said && h('p.small.muted', fix.you_said), h('p.bold', icon('check', 'good', 16), ' ', fix.correct), fix.why && h('p.small.warn', fix.why)));
-      if (!starter) await markWords(reply.used, reply.missed);
-      add(h('div.bubble', reply.text, h('div', btn('Qayta eshitish', () => speak(reply.segments, who), {kind: 'ghost', icon: 'volume-2'}))));
+      if (!starter) await markWords(reply.used, reply.missed, reply.answered);
+      if (reply.asked !== talk.asked) { talk.asked = reply.asked; talk.tries = 0; }
+      talk.practice.sort((a, b) => (b === reply.asked) - (a === reply.asked)); // so‘ralgan so‘z keyingi javobgacha ro‘yxat boshida
+      add(replyBubble(reply, who));
       reply.new_words.forEach(word => { // yangi so‘z lug‘atga o‘zi yozilgan, kerak bo‘lmasa bitta tugma bilan qaytariladi
         const row = add(remark(`${word.full}: ${word.uz}. Lug‘atga yozildi, ertaga so‘raladi`, 'book-plus', 'info'));
         row.append(btn('Kerak emas', async () => { try { await call('tutor_drop_word', {word}); row.replaceWith(row.gone = h('p.small.faint', `${word.full}: lug‘atdan olib tashlandi`)); talk.nodes[talk.nodes.indexOf(row)] = row.gone; } catch (error) { fail(error); } }, {kind: 'ghost'}));
@@ -108,7 +125,7 @@ PAGES.tutor = {title: 'Ovozli ustoz', async show(box, ctx, token) {
   const welcome = () => {
     const missing = !data.keys.gemini && !data.keys.groq;
     chat.replaceChildren(...[missing ? note('Suhbat uchun bepul Gemini kaliti kerak. Uni olish 2 daqiqa vaqt oladi.', 'warn', 'Kalit kiritish', () => go('settings')) : !data.keys.gemini && note('O‘zbekcha gapni yaxshi tushunadigan nutq modeli Gemini’da. Bepul Gemini kalitini ham kiriting.', 'warn', 'Kalit kiritish', () => go('settings')),
-      h('p.small.muted', {style: 'margin:0 4px 10px'}, (talk.batch && talk.batch.length ? 'Tepadagi so‘zlarni ustoz birma-bir so‘raydi, to‘g‘ri aytganingiz takrorlangan hisoblanadi. ' : '') + 'O‘zbekcha savol bersangiz ham bo‘ladi: ustoz so‘zning nemischasini, artiklini va misolini aytadi.'),
+      h('p.small.muted', {style: 'margin:0 4px 10px'}, (talk.batch && talk.batch.length ? 'Tepadagi so‘zlarni ustoz birma-bir so‘raydi, to‘g‘ri aytganingiz takrorlangan hisoblanadi. ' : '') + 'Har bir gap nemischa va o‘zbekcha chiqadi. Javobni bilmasangiz, savol tagidagi “Namuna” tugmasini bosing yoki “bilmayman” deb yozing.'),
       ...(talk.lesson ? ['Suhbatni boshlaymiz. Menga birinchi savolni bering.', 'Shu darsning qoidasini bitta misol bilan eslating.'] : talk.unit ? ['Shu mavzuda suhbatlashamiz. Birinchi savolni bering.', 'Mavzudagi iboralardan birini misol bilan tushuntiring.'] : STARTERS[target()]).map(text => h('div', {style: 'margin-bottom:8px'}, btn(text, () => text.includes('…') ? refill(text) : send(text, {starter: true}), {kind: 'left', icon: 'message-circle'})))].filter(Boolean));
   };
   const spoken = {auto: 'Avto', uz: 'O‘zbekcha', ...({de: {target: 'Nemischa'}, en: {target: 'Inglizcha'}, ru: {target: 'Ruscha'}}[target()] || {})};
@@ -117,7 +134,8 @@ PAGES.tutor = {title: 'Ovozli ustoz', async show(box, ctx, token) {
     h('p.tiny.muted', 'Mikrofonga qaysi tilda gapirasiz'), seg(spoken, spoken[data.speech_lang] ? data.speech_lang : 'auto', value => { data.speech_lang = value; save('speech_lang', value); }),
     toggle('Javobni ovozda o‘qish', data.speak, on => { data.speak = on; save('speak_replies', on ? '1' : '0'); }),
     btn('Yangi suhbat', () => { round++; Object.assign(talk, emptyTalk()); render('tutor', {}); }, {icon: 'rotate-ccw', wide: true})));
-  root().replaceChildren(h('div.hero', image, h('div.grow', name, tagline, state, h('div', stop))), faces, lessonBox, wordsBox, options, chat);
+  const adder = (talk.lesson || talk.unit) && h('details.card', h('summary.bold', 'Shu mavzuga so‘z qo‘shish'), wordAdder(talk.unit ? {unit: talk.unit} : {lesson: talk.lesson, level: talk.level}));
+  root().replaceChildren(h('div.hero', image, h('div.grow', name, tagline, state, h('div', stop))), faces, lessonBox, wordsBox, ...(adder ? [adder] : []), options, chat);
   drawTutor(); drawWords(); drawLesson();
   if (!talk.batch || !talk.history.length) { talk.seen = []; await loadWords(); if (!alive(token)) return; } // bo‘sh suhbatda so‘zlar har safar yangilanadi
   const mic = Mic.button('', text => send(text, {heard: true}), () => ({target: target(), speech: spoken[data.speech_lang] ? data.speech_lang : 'auto', hints: (talk.batch || []).map(word => word.lemma)}), {kind: 'primary', onstate: value => alive(token) && mood(value)});

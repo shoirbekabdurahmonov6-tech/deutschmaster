@@ -21,10 +21,12 @@ function notesBox(owner, video) {
   });
   return [h('h2', 'Konspekt (o‘zi saqlanadi)'), notes];
 }
-/* So‘zlar ro‘yxati va ularni kartochkada yodlash. finish(ball) bosqichni saqlaydi, days: so‘zlar qaysi kunlari qaytishi. */
-function wordsStep(words, title, days, finish, following, onward) {
-  root().append(...words.map(wordRow));
-  const learn = () => runCards(words, title, async results => {
+/* Mavzu lug‘ati, o‘zingiz qo‘shgan so‘zlar va ularni birga kartochkada yodlash. spot: own.js dagi joy. finish(ball) bosqichni saqlaydi, days: so‘zlar qaysi kunlari qaytishi. */
+function wordsStep(spot, title, days, finish, following, onward) {
+  let words = [];
+  root().append(topicWords(spot, data => { words = [...data.course, ...data.mine]; }));
+  const learn = async () => { if (words.length) return cards(); if (await finish(100)) onward(); };
+  const cards = () => runCards(words, title, async results => {
     const right = Object.values(results).filter(Boolean).length;
     await finish(Math.round(right / Math.max(1, words.length) * 100));
     cardsResult(results, words, [[following, 'arrow-right', onward], ['Yana bir marta', 'rotate-ccw', learn]], `Bu so‘zlar o‘zi qaytadi: ${days}.`);

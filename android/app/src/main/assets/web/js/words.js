@@ -1,8 +1,8 @@
 /* Lug‘at: kartochkalar, takrorlash jadvali, ro‘yxat, xatolar banki va so‘z qo‘shish. */
 'use strict';
-function wordRow(word) {
+function wordRow(word, onremove = null) {
   return h('div.card', {style: 'padding:10px 8px 10px 14px;margin-bottom:8px'}, h('div.row', h('div.grow', h('b.' + (word.article || 'text'), word.full), h('p.small', word.uz), word.example_de && h('p.tiny.muted', `${word.example_de} ${word.example_uz}`)),
-    btn('', () => say(word.speak), {kind: 'ghost', icon: 'volume-2', label: 'Tinglash'})));
+    btn('', () => say(word.speak), {kind: 'ghost', icon: 'volume-2', label: 'Tinglash'}), onremove && btn('', onremove, {kind: 'ghost', icon: 'x', label: 'Olib tashlash'})));
 }
 /* done({so‘z id: birinchi urinishda to‘g‘rimi}) oxirida chaqiriladi. source: “cards” takrorlash, “lesson” yangi so‘zlarni yodlash. */
 function runCards(words, title, done, source = 'cards') {

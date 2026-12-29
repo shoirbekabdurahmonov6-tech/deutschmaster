@@ -33,7 +33,25 @@ def syn(ph):
 tts_stt.synthesize_parts=syn
 from core import srs
 E=state.State.engine
-E.tutor_reply=lambda h,**k: dict(segments=[dict(lang='uz',text='Kema nemischada'),dict(lang='de',text='das Schiff.')],text='Kema nemischada das Schiff.',correction=dict(you_said='Ich bin heißen',correct='Ich heiße Ali',why='heißen fe’li o‘zi yetadi.'),new_words=[dict(lemma='Rakete',pos='n',article='die',plural='Raketen',uz='raketa')],used=[w['id'] for w in k['practice'][:1]],missed=[w['id'] for w in k['practice'][1:2]])
+from core import tutor as shape
+def talk(h,**k):
+    """Haqiqiy javobning tuzilishi: ikki tilli bo‘laklar, savol, namuna va yordam bosqichi."""
+    words=k['practice']; wanted=shape.help_wanted(h,k['tutor_id']); example=dict(text='Ich fahre morgen mit dem Bus zur Arbeit.',meaning='Men ertaga ishga avtobusda boraman.')
+    lines=shape.helped_lines([dict(text='Das ist schön!',meaning='Bu juda yaxshi!')],shape.last_example(h),wanted)
+    parts=[dict(kind='line',**one) for one in lines]+[dict(kind='explain',text='mit dan keyin doim Dativ keladi.',meaning=''),dict(kind='question',text='Wie fährst du morgen zur Arbeit?',meaning='Ertaga ishga qanday borasan?')]
+    return dict(parts=parts,segments=shape.segments(parts,'de','uz','uz'),text=shape.as_text(parts),example=example,asked=words[-1]['id'] if words else 0,helped=wanted,
+        correction=None if wanted else dict(you_said='Ich bin heißen',correct='Ich heiße Ali',why='heißen fe’li o‘zi yetadi.'),new_words=[] if wanted else [dict(lemma='Rakete',pos='n',article='die',plural='Raketen',uz='raketa')],
+        used=[] if wanted else [w['id'] for w in words[:1]],missed=[] if wanted else [w['id'] for w in words[1:2]])
+E.tutor_reply=talk
+def find(text,level,topic):
+    if 'qqq' in text: return None
+    if 'net' in text: raise AIError('network','Internet yo‘q.')
+    return dict(level=level,topic='',lemma='Stauraum',pos='n',article='der',plural='Stauräume',forms='',uz='yuk joyi',example_de='Der Stauraum ist groß.',example_uz='Yuk joyi katta.')
+E.find_word=find
+from core import own_words
+E.make_own_items=lambda lesson,words: [dict(exercise=n,word=srs.headword(w),prompt=f'Das ___ {srs.headword(w)}. (sein)',answer='ist',wrong=['bin','sind'],sentence=f'Das ist {srs.headword(w)}.',note='sein: das ist')
+    for w in words for n,x in own_words.usable(lesson) if x.kind in ('fill','choice')]
+E.solve_own_items=lambda lesson,items: [True]*len(items)
 E_old=lambda l,w,g: dict(uz='Men har kuni nemis tilini o‘rganaman.',de='Ich lerne jeden Tag Deutsch.',hint='Fe’l ikkinchi o‘rinda.',words=[srs.headword(x) for x in w])
 ok=dict(ok=True,note='');E.analyse_sentence=lambda *a,**k:dict(message='',status='minor',artikel=ok,wortstellung=dict(ok=False,note='Fe’l 2-o‘rinda turadi.'),verb=ok,kasus=ok,natural='Ich lerne jeden Tag Deutsch.',natural_note='',wrong_words=[])
 E.second_opinion=lambda i,a,l:dict(ok=True,note='Bu ham to‘g‘ri variant.')

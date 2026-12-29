@@ -156,6 +156,26 @@ def test_release_tool_writes_what_the_app_reads(tmp_path, monkeypatch):
         nashr.write_list("9.0.0", [program], [], tmp_path)
 
 
+def test_only_the_approved_files_are_published(tmp_path):
+    """Egasi ruxsat bergandan keyin almashtirilgan, yo‘qolgan yoki boshqa versiyadagi fayl hammaga chiqmaydi."""
+    dist, approved = tmp_path / "dist", tmp_path / "nashr"
+    dist.mkdir(), approved.mkdir()
+    program, phone = dist / "DeutschMaster_AI_9.0.0_ornatish.exe", dist / "DeutschMaster_AI_9.0.0.apk"
+    program.write_bytes(PROGRAM)
+    phone.write_bytes(b"apk")
+    path = nashr.write_list("9.0.0", [program, phone], ["Bir", "Ikki"], approved)
+    nashr.check_approved("9.0.0", path, dist)
+    assert (dist / updates.LIST_NAME).read_bytes() == path.read_bytes() and (dist / "izoh.md").read_text(encoding="utf-8") == "- Bir\n- Ikki\n"
+    with pytest.raises(SystemExit):
+        nashr.check_approved("9.0.1", path, dist)
+    phone.write_bytes(b"boshqa apk")
+    with pytest.raises(SystemExit):
+        nashr.check_approved("9.0.0", path, dist)
+    phone.unlink()
+    with pytest.raises(SystemExit):
+        nashr.check_approved("9.0.0", path, dist)
+
+
 def test_this_version_has_news():
     """Yangi versiya raqami qo‘yilganda docs/yangiliklar.md ga ham yozilsin: foydalanuvchi nima o‘zgarganini ko‘radi."""
     news = nashr.notes(config.APP_VERSION, nashr.NEWS_PATH.read_text(encoding="utf-8"))

@@ -110,7 +110,7 @@ def lesson(number: int, level: str = "") -> dict:
         "videos": found, "notes": notes_of(found[0]["url"]) if found else "",
         "search_url": "" if videos.of_lesson(one.level, one.number) else video_info.search_url(f"Ibrat Farzandlari nemis tili {one.grammar}"),
         "talk": one.talk, "dialogue": one.dialogue, "blocks": [views.block(row) for row in one.blocks],
-        "words": [views.word(row) for row in db.lesson_words(one.level, one.number)], "test_size": exercises.TEST_SIZE, "pass_score": exercises.PASS_SCORE,
+        "test_size": exercises.TEST_SIZE, "pass_score": exercises.PASS_SCORE,
         "days": {kind: views.repeat_days(db, kind) for kind in (repeat.WORDS, repeat.TOPIC)}, **lesson_steps(one),
     }
 

@@ -5,11 +5,12 @@ import random
 from dataclasses import dataclass, field
 from itertools import count
 
-from core import config, content, course, exercises, library, listening, progress, sentences, srs, tts_stt, videos
+from core import config, content, course, exercises, library, listening, own_words, progress, sentences, srs, tts_stt, tutor as replies, videos
 from core.ai_client import AIError
 from core.items import Item
 from mobile import stage_pages, views
 from mobile.course_pages import lesson_of, lesson_steps
+from mobile.own_pages import spot_of
 from mobile.state import State, api
 from mobile.state import level as now_level
 from mobile.video_pages import unit_of
@@ -38,9 +39,9 @@ def exercise_start(type: str, lesson: int = 0, number: int = 0, game: str = "", 
     grammatika videosi) | topic, questions, tasks (boshlangan mavzu takrori yoki oraliq imtihonning qismi, stage_pages.py)"""
     db, title, seed, level = State.db, "", random.randrange(10 ** 6), level or now_level()
     if type == "exercise":
-        items = list(lesson_of(lesson, level).exercises[number - 1].items)
+        items = own_words.exercise_items(db, lesson_of(lesson, level), number)
     elif type == "test":
-        items = exercises.test_items(lesson_of(lesson, level))
+        items = own_words.test_items(db, lesson_of(lesson, level))
     elif type in stage_pages.KINDS:
         items, level = stage_pages.run().items[type], stage_pages.run().level
     elif type == "video":
@@ -249,22 +250,22 @@ def tutor_page(lesson: int = 0, level: str = "", unit: int = 0) -> dict:
 
 @api
 def tutor_words(seen: list[int], pool: list[int] = (), lesson: int = 0, level: str = "", unit: int = 0) -> list[dict]:
-    """Suhbatdagi keyingi so‘zlar: avval dars, mavzu yoki kartochkalardan kelgani (pool), keyin takrorlash vaqti kelganlari. Boshqa tillarda bo‘sh."""
+    """Suhbatdagi keyingi so‘zlar, orasida o‘quvchining o‘zi qo‘shganlari ham bor. pool: kartochkalardan kelganlari. Boshqa tillarda bo‘sh."""
     db = State.db
     if not (lesson or unit or pool) and db.setting("target_lang") != "de":
         return []
-    rows = (db.lesson_words(level or now_level(), lesson) if lesson else db.unit_words(unit) if unit else
-            sorted(filter(None, map(db.word, pool)), key=lambda word: not word["in_mistakes"]))
-    chosen = [word for word in rows if word["id"] not in seen][:BATCH]
-    if len(chosen) < BATCH:
-        chosen += db.practice_words(now_level(), limit=BATCH - len(chosen), skip=[*seen, *(word["id"] for word in chosen)])
-    return [views.word(word) for word in chosen]
+    first = sorted(_words(pool), key=lambda word: not word["in_mistakes"])
+    return [views.word(word) for word in own_words.talk_words(db, now_level(), BATCH, seen, spot_of(lesson, level, unit), first)]
 
 
 @api
 def tutor_send(history: list[dict], tutor: str, practice: list[int] = (), said: list[int] = (), lesson: int = 0, level: str = "", unit: int = 0,
                answers: int = 0, starter: bool = False) -> dict:
-    """practice: hali aytilmagan so‘zlar, birinchisini ustoz hozir so‘raydi. starter: tayyor boshlang‘ich gap, o‘quvchining javobi hisoblanmaydi."""
+    """practice: hali aytilmagan so‘zlar, ustoz avval birinchisini so‘raydi. starter: tayyor boshlang‘ich gap, o‘quvchining javobi hisoblanmaydi.
+
+    answered: javob berildi. Yordam so‘ralganda (“bilmayman”) False: u bosqichga ham, kunlik hisobga ham kirmaydi. hint: qattiqqo‘l ustozda
+    namunadan oldin ko‘rsatiladigan boshi, qolganlarida None.
+    """
     db, level = State.db, level or now_level()
     lang = "de" if lesson or unit else db.setting("target_lang")
     german = lang == "de"
@@ -275,15 +276,18 @@ def tutor_send(history: list[dict], tutor: str, practice: list[int] = (), said: 
     if starter:
         reply["used"] = reply["missed"] = []
     else:
-        db.add_message("user", lang, tutor, history[-1]["text"])
         for word_id in reply["used"]:
             db.review_word(word_id, 4, "speaking")
         for word_id in reply["missed"]:
             db.review_word(word_id, 1, "speaking", error_type="so‘z")
+    answered = not starter and not reply["helped"]
+    if answered:
+        db.add_message("user", lang, tutor, history[-1]["text"])
         if (lesson or unit) and answers + 1 == LESSON_ANSWERS:
             db.finish_step(*((level, lesson) if lesson else (videos.STEPS, unit)), "talk")
     db.add_message("assistant", lang, tutor, reply["text"], reply)
-    return {**reply, "new_words": [found for word in reply["new_words"] if (found := _collect({**word, "forms": ""}))]}
+    in_steps = reply["example"] and config.tutor(tutor)["help"] == replies.STEP
+    return {**reply, "answered": answered, "hint": replies.hint(reply["example"]) if in_steps else None, "new_words": [found for word in reply["new_words"] if (found := _collect({**word, "forms": ""}))]}
 
 
 def _words(ids: list[int]) -> list[dict]:

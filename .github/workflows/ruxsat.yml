@@ -1,0 +1,73 @@
+# Bitta tugmali chiqarish: egasi “… versiyani chiqarish” so‘rovini (pull request) Merge qilsa, tayyor EXE va APK “Releases” sahifasiga chiqadi.
+# Fayllar fayllar/<versiya> tarmog‘ida kutadi. So‘rovdagi nashr/yangilanish.json da ularning izi (sha256) bor: boshqa fayl chiqmaydi.
+# Qo‘lda ishga tushirilsa (Run workflow), faqat tekshiradi, hech narsa chiqarmaydi. Tartib: docs/versiya_chiqarish.md
+name: Ruxsat berilgan versiya
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: nashr
+
+jobs:
+  tekshirish:
+    name: Fayllarni ruxsat bilan solishtirish
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.merged && startsWith(github.event.pull_request.head.ref, 'chiqarish/')
+      && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --quiet "requests<3" "python-dotenv<2"
+      - name: Fayllar
+        run: |
+          version=$(python -c "from core import config; print(config.APP_VERSION)")
+          git fetch --quiet --depth 1 origin "refs/heads/fayllar/$version"
+          mkdir -p dist
+          git archive FETCH_HEAD | tar -x -C dist
+          python tools/nashr.py --ruxsat
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ruxsat
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  chiqarish:
+    name: Hammaga chiqarish
+    needs: tekshirish
+    if: github.event_name == 'pull_request' && github.event.pull_request.merged_by.login == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write  # faqat shu qadam reliz ocha oladi
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.pull_request.merge_commit_sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --quiet "requests<3" "python-dotenv<2"
+      - uses: actions/download-artifact@v8
+        with:
+          name: ruxsat
+          path: dist
+      - run: bash tools/chiqarish.sh "$SHA"
+      - name: Vaqtinchalik tarmoqni o‘chirish  # repo har versiyada kattalashib ketmasin
+        run: git push --quiet origin --delete "fayllar/$(python -c "from core import config; print(config.APP_VERSION)")" || true

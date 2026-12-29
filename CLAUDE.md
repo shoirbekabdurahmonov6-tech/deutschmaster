@@ -9,11 +9,11 @@
 | What | How to see that it is missing | What to tell the owner |
 |---|---|---|
 | Write access to this repository | `git push` is refused (403) | Open https://github.com/apps/claude/installations/select_target, choose the account, **Only select repositories** → `deutschmaster` → **Save** |
-| Secret `GOOGLE_MIJOZ` | the GitHub build warns “GOOGLE_MIJOZ yo‘q” | The `client_secret….json` file from the owner's private Google Drive folder, or a new download: Google Cloud → Clients. Its text goes into the repository's Settings → Secrets and variables → Actions |
-| Secrets `IMZO_FAYL`, `IMZO_PAROL` | the build warns “IMZO_FAYL secreti yo‘q”, no APK | The signing key ZIP in the owner's private Google Drive folder. It holds `IMZO_FAYL.txt` and `IMZO_PAROL.txt`: their texts go to the same Secrets page under the same names. **Never make a new key** |
+| Secret `GOOGLE_MIJOZ` (only if GitHub has to build the release) | the GitHub build warns “GOOGLE_MIJOZ yo‘q” | The `client_secret….json` file from the owner's private Google Drive folder, or a new download: Google Cloud → Clients. Its text goes into the repository's Settings → Secrets and variables → Actions |
+| Secrets `IMZO_FAYL`, `IMZO_PAROL` (only if GitHub has to build the release) | the build warns “IMZO_FAYL secreti yo‘q”, no APK | The signing key ZIP in the owner's private Google Drive folder. It holds `IMZO_FAYL.txt` and `IMZO_PAROL.txt`: their texts go to the same Secrets page under the same names. **Never make a new key** |
 
 - The owner enters these values on GitHub personally. If a file with them is sent to you anyway, do not print it, do not commit it, and point to the Secrets page.
-- **From a wish to a new version:** change → tests → look at the page (`tools/ekran.py`) → raise `APP_VERSION` and write `docs/yangiliklar.md` → push → test build in Actions → tell the owner in two sentences what is new and ask whether to publish → the owner presses the button (your session may not be allowed to create a release) → check that `releases/latest/download/yangilanish.json` shows the new version. Installed apps then offer it on their home page by themselves.
+- **From a wish to a new version:** change → tests → look at the page (`tools/ekran.py`) → raise `APP_VERSION` and write `docs/yangiliklar.md` → push → test build in Actions → build EXE and APK, prepare the release as a pull request (`docs/versiya_chiqarish.md`, “Bitta tugma bilan”) → tell the owner in two sentences what is new and send the link: merging it is the owner's permission, never merge it yourself. The owner finds secrets and “Run workflow” tiring, so offer them only if you cannot build here → check that `releases/latest/download/yangilanish.json` shows the new version. Installed apps then offer it on their home page by themselves.
 - Offer nothing that costs money, and do not suggest rewriting the app.
 - After a big change update this file: the next conversation knows only what is written here.
 
@@ -96,7 +96,7 @@ android/: a WebView front end over the same core/ and data_seed/ (Python runs in
 | AI keys that travel between the user's devices through their own Drive | `core/cloud_keys.py`: pages save a key only with `cloud_keys.save`; the switch is the setting `cloud_keys`. Never log a key |
 | Moving to a new version: old files, results left in another folder | `core/upgrade.py`; the question is asked in `main.py`, by hand in `ui/settings.py` |
 | New version notice, download, checks | `core/updates.py` (shared with Android, no UI); Windows card and install: `ui/updater.py`, update mode `/YANGILASH` in `tools/ornatgich.nsi` |
-| Release: version number, news lines, list of files, GitHub build | `core/config.py` `APP_VERSION`, `docs/yangiliklar.md` (a test wants an entry), `tools/nashr.py`, `.github/workflows/nashr.yml` |
+| Release: version number, news lines, list of files, GitHub build | `core/config.py` `APP_VERSION`, `docs/yangiliklar.md` (a test wants an entry), `tools/nashr.py`, `tools/chiqarish.sh`, `.github/workflows/ruxsat.yml` (publishes prepared files after the owner's merge), `nashr.yml` (builds with secrets) |
 | Android app | `android/` (its own map: `android/CLAUDE.md`); it uses `core/` and the resource folders of this root |
 | Installed EXE | `tools/EXE_YASASH.bat` runs `tools/ilova.spec` (PyInstaller, one folder) and `tools/ornatgich.nsi` (NSIS, per user). A new resource file or folder goes into `ilova.spec` |
 | Tables | append a script to `MIGRATIONS` in `core/database.py`, never edit an old one; add new history tables to `core/merge.py` |

@@ -20,15 +20,32 @@ O‘rnatilgan ilovalar yangi versiyani Releases sahifasidan o‘zi topadi. Ular 
 
 Yangi akkauntga kerak bo‘ladigani shu: GitHub hisobingizga kirish. Kodning tuzilishini Claude `CLAUDE.md` dan bilib oladi. Imzo kaliti va `google_client.json` ni Claude’ga berish shart emas: ular bir marta GitHub Secrets’ga kiritiladi (pastda) va ZIP nusxasi o‘zingizda saqlanadi.
 
-Hammaga chiqarish tugmasini doim o‘zingiz bosasiz: Claude Code sessiyasiga reliz ochish ruxsat etilmagan bo‘lishi mumkin, kod va fayllarni esa u tayyorlab beradi.
+Hammaga chiqarish ruxsatini doim o‘zingiz berasiz: Claude Code sessiyasiga reliz ochish ruxsat etilmagan bo‘lishi mumkin, kod va fayllarni esa u tayyorlab beradi.
 
 ## Har safar: versiya chiqarish
 
 1. `core/config.py` dagi `APP_VERSION` ni oshiring: kichik tuzatish 2.8.0 → 2.8.1, yangi bo‘lim 2.8.1 → 2.9.0.
 2. `docs/yangiliklar.md` ga shu versiya uchun 1–5 qator yozing. Foydalanuvchi ularni “Yangi versiya keldi” xabarida o‘qiydi.
 3. Testlar o‘tsin: `python -m pytest -q tests`. O‘zgarishlarni asosiy tarmoqqa (`main`) qo‘shing: Claude so‘rov (pull request) ochsa, uni ko‘rib, **Merge** ni bosasiz.
-4. GitHub’da **Actions → Versiya chiqarish → Run workflow**. Avval katakchani belgilamay yig‘ib ko‘rish mumkin: natija sahifasidagi `nashr` faylida EXE va APK bo‘ladi.
-5. Sinab ko‘rgach, **Hammaga chiqarilsin** katakchasi bilan qayta ishga tushiring. 10–15 daqiqada yangi versiya Releases’da paydo bo‘ladi, ilovalar uni ochilganda yoki 6 soat ichida ko‘radi.
+4. Ikki yo‘ldan biri bilan chiqaring. Bir necha daqiqada versiya Releases’da paydo bo‘ladi, ilovalar uni ochilganda yoki 6 soat ichida ko‘radi.
+
+### Bitta tugma bilan (asosiy yo‘l)
+
+Claude EXE va APK ni o‘zi yig‘ib, tayyorlab qo‘yadi, egasi esa faqat ruxsat beradi: havolani ochib, **Merge pull request → Confirm merge** ni bosadi. Secretlar kerak emas.
+
+Claude uchun:
+
+1. `dist/` ga `DeutschMaster_AI_<versiya>_ornatish.exe` va `DeutschMaster_AI_<versiya>.apk` ni qo‘ying. Ikkalasi `google_client.json` bilan yig‘ilgan, APK esa asl kalit bilan imzolangan bo‘lsin. Keyin `python tools/nashr.py`.
+2. Shu ikki faylni `main` ga aloqasi yo‘q yangi `fayllar/<versiya>` tarmog‘iga joylang (`git switch --orphan`), ildizida faqat o‘shalar tursin.
+3. `main` dan `chiqarish/<versiya>` tarmog‘ini oching, unda faqat `nashr/yangilanish.json` o‘zgaradi (`dist/yangilanish.json` ning nusxasi).
+4. **Ruxsat berilgan versiya** jarayonini shu tarmoqda qo‘lda ishga tushiring: u fayllarni ro‘yxat bilan solishtiradi, hech narsa chiqarmaydi.
+5. `main` ga pull request oching: nomi “2.9.0 ni hammaga chiqarish” kabi, ichida “nima yangi” qatorlari. Havolasini egasiga yuboring. **O‘zingiz Merge qilmang**, bu egasining ruxsati.
+
+Merge bosilgach, `.github/workflows/ruxsat.yml` fayllarni yana tekshiradi, relizni ochadi va vaqtinchalik `fayllar/…` tarmog‘ini o‘chiradi.
+
+### Secretlar bilan (GitHub’ning o‘zi yig‘adi)
+
+EXE va APK ni yig‘adigan joy yoki imzo kaliti Claude’da bo‘lmasa: pastdagi “Bir martalik sozlash” dan keyin **Actions → Versiya chiqarish → Run workflow**. Avval katakchani belgilamay yig‘ib ko‘rish mumkin, natija sahifasidagi `nashr` faylida EXE va APK bo‘ladi. Sinab ko‘rgach, **Hammaga chiqarilsin** katakchasi bilan qayta ishga tushiring.
 
 Xato versiya chiqib ketsa: Releases’da uni o‘chiring yoki oldingisini **Set as the latest release** qiling. Yangilab bo‘lganlar orqaga qaytmaydi, ularga raqami kattaroq tuzatilgan versiya chiqaring.
 
@@ -42,7 +59,7 @@ Xato versiya chiqib ketsa: Releases’da uni o‘chiring yoki oldingisini **Set 
 
 ## Bir martalik sozlash
 
-**Settings → Secrets and variables → Actions → New repository secret:**
+Faqat “Secretlar bilan” yo‘li uchun. **Settings → Secrets and variables → Actions → New repository secret:**
 
 | Nomi | Qiymati |
 |---|---|
@@ -67,6 +84,6 @@ Sahifalar: **Settings → Pages → Deploy from a branch → `main`, `/docs` →
 
 ## Texnik tomoni
 
-- Tekshirish, yuklash, sha256: `core/updates.py` (kompyuter va telefon uchun umumiy). Ro‘yxatni yozadi: `tools/nashr.py`.
+- Tekshirish, yuklash, sha256: `core/updates.py` (kompyuter va telefon uchun umumiy). Ro‘yxatni yozadi va ruxsat bilan solishtiradi: `tools/nashr.py`. Relizni ikkala jarayon ham `tools/chiqarish.sh` orqali ochadi.
 - Windows: `ui/updater.py` o‘rnatgichni `/YANGILASH` bilan ochadi va ilovani yopadi, `tools/ornatgich.nsi` fayllarni almashtirib, ilovani qayta ochadi. O‘rnatish yarmida to‘xtasa, oldingi versiya qaytadi.
 - Android: `android/CLAUDE.md`.

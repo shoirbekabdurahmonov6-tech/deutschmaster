@@ -55,7 +55,7 @@ PAGES.grammar = {title: 'Grammatika videosi', async show(box, ctx, token) {
     data.lessons.map(one => h('button.tile' + (one.open ? '' : '.locked'), {onclick: () => one.open ? go('lesson', {level: one.level, number: one.number}) : toast(one.note)}, icon(one.finished ? 'circle-check' : one.open ? 'graduation-cap' : 'lock', one.finished ? 'good' : one.open ? 'accent' : 'faint', 22),
       h('span.grow', h('b', `${one.level}, ${one.number}-dars. ${one.title}`), h('small', one.note)))),
     data.rule.length > 0 && card(h('b', 'Qisqa qoida'), h('div.lesson', data.rule.map(([kind, text, uz]) => kind === 'point' ? h('p.point', text) : h('button.example', {onclick: () => say(text)}, icon('volume-2', '', 19), h('span', h('b', text), h('p.small.muted', {style: 'margin:2px 0'}, uz)))))),
-    notesBox(data, data))) return;
+    wordAdder({video: data.number}), notesBox(data, data))) return;
   foot();
 }};
 
@@ -76,12 +76,13 @@ function unitStep(unit, id) {
   view.ctx = {number: unit.number, step: id};
   guard = () => { unitMenu(unit); return false; };
   fresh();
-  const place = unit.steps.findIndex(step => step.id === id), next = unit.steps[Math.min(place + 1, unit.steps.length - 1)], onward = () => unitStep(unit, next.id);
+  const place = unit.steps.findIndex(step => step.id === id), next = unit.steps[Math.min(place + 1, unit.steps.length - 1)], onward = () => unitStep(unit, unit.steps[Math.min(unit.steps.findIndex(step => step.id === id) + 1, unit.steps.length - 1)].id);
   head(unit.steps[place].title, `${unit.number}. ${unit.title}`);
   const finish = async score => { try { Object.assign(unit, await call('unit_finish', {number: unit.number, step: id, score})); syncAlarm(); return true; } catch (error) { fail(error); return false; } };
-  if (id === 'words') return wordsStep(unit.words, unit.steps[place].title, unit.days, finish, next.title, onward);
+  const restep = async () => { try { Object.assign(unit, await call('unit', {number: unit.number})); } catch (error) { fail(error); } }; // birinchi o‘z so‘zi bilan so‘z yodlash bosqichi paydo bo‘ladi
+  if (id === 'words') return wordsStep({unit: unit.number}, unit.steps[place].title, unit.days, finish, next.title, onward);
   if (id === 'video') {
-    root().append(...videoCards(unit.videos), ...(unit.review ? [card(h('b', 'Kursda o‘tgan so‘zlaringizdan kerak bo‘ladi'), h('p.small.muted', unit.review))] : []), ...notesBox(unit, unit.videos[0]));
+    root().append(...videoCards(unit.videos), wordAdder({unit: unit.number}, {onchange: restep}), ...(unit.review ? [card(h('b', 'Kursda o‘tgan so‘zlaringizdan kerak bo‘ladi'), h('p.small.muted', unit.review))] : []), ...notesBox(unit, unit.videos[0]));
     return dock(btn('Ko‘rib bo‘ldim', async () => { if (await finish(100)) onward(); }, {kind: 'primary', icon: 'arrow-right', wide: true}));
   }
   const talk = ['Suhbatni boshlash', 'mic', () => { guard = null; go('tutor', {unit: unit.number}); }]; // ixtiyoriy, kalitsiz esa ustoz javob bera olmaydi

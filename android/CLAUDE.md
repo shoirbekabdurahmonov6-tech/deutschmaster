@@ -11,6 +11,7 @@ Kompyuter versiyasi bilan bitta `core/` ishlatiladi. Bu papkada faqat telefon uc
 | `app/src/main/java/…/ai/` | Telefon qismi: oyna, mikrofon, budilnik, bildirishnoma |
 | `SharedFiles.java`, `mobile/handout_pages.py`, `js/pdf.js` | Lug‘at PDF: `core/handout.py` yasaydi, foydalanuvchi ochadi, ulashadi yoki saqlaydi |
 | `MainActivity.java` (`installUpdate`), `mobile/update_pages.py`, `js/update.js` | Yangi versiya: `core/updates.py` tekshiradi va yuklaydi, Android o‘rnatish oynasini ochadi |
+| `mobile/own_pages.py`, `js/own.js` | Mening so‘zlarim: `core/own_words.py`. `wordAdder(joy)` dars, grammatika va suhbatda so‘z qo‘shadi, `topicWords(joy)` ularni mavzu lug‘ati bilan birga ko‘rsatadi. Fon ishi (`Maker`) `state.py` da |
 | `PdfPages.java`, `mobile/pdf_text.py` | PDF kitob: sahifa rasmini Android chizadi, bosiladigan matnni pypdf oladi |
 | `python/core/`, `assets/res/` | `sync_core.py` ko‘chiradigan nusxa. Bu yerda tuzatmang, asl `core/` da tuzating |
 
@@ -59,6 +60,6 @@ bash sinov/run.sh; node sinov/t.js update        # guruh nomlari t.js dagi step(
 bash sinov/run.sh 1; node sinov/t.js lesson,topic,video
 ```
 
-`tutor`, `cloud`, `shared` guruhlari yangi ochilgan serverda (`run.sh`, 1 siz) o‘tadi. `cloud` va `shared` uchun `assets/res/google_client.json` vaqtincha olib qo‘yiladi, `onestep` uchun esa joyida tursin. Qo‘lda ko‘rish: `python dev_server.py`.
+`tutor`, `talk`, `ownword`, `cloud`, `shared` guruhlari yangi ochilgan serverda (`run.sh`, 1 siz) o‘tadi. `cloud` va `shared` uchun `assets/res/google_client.json` vaqtincha olib qo‘yiladi, `onestep` uchun esa joyida tursin. Qo‘lda ko‘rish: `python dev_server.py`.
 
 Brauzerda sinab bo‘lmaydi, haqiqiy telefonda tekshiriladi: mikrofon, budilnik, Google’ga kirish, yangi versiyani o‘rnatish.
