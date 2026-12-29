@@ -18,6 +18,10 @@ O‘rnatilgan ilovalar yangi versiyani Releases sahifasidan o‘zi topadi. Ular 
 2. `deutschmaster` reposini tanlab, shunday yozing: “CLAUDE.md va docs/versiya_chiqarish.md ni o‘qi. Men … xohlayman. Tayyor bo‘lsa, yangi versiya qilib chiqaramiz.”
 3. GitHub’siz: kodning ZIP nusxasini (repoda **Code → Download ZIP**) suhbatga yuklang va o‘sha gapni yozing. Imzo ZIP’ini suhbatga yuklamang.
 
+Yangi akkauntga kerak bo‘ladigani shu: GitHub hisobingizga kirish. Kodning tuzilishini Claude `CLAUDE.md` dan bilib oladi. Imzo kaliti va `google_client.json` ni Claude’ga berish shart emas: ular bir marta GitHub Secrets’ga kiritiladi (pastda) va ZIP nusxasi o‘zingizda saqlanadi.
+
+Hammaga chiqarish tugmasini doim o‘zingiz bosasiz: Claude Code sessiyasiga reliz ochish ruxsat etilmagan bo‘lishi mumkin, kod va fayllarni esa u tayyorlab beradi.
+
 ## Har safar: versiya chiqarish
 
 1. `core/config.py` dagi `APP_VERSION` ni oshiring: kichik tuzatish 2.8.0 → 2.8.1, yangi bo‘lim 2.8.1 → 2.9.0.
