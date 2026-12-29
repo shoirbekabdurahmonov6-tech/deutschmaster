@@ -1,0 +1,22 @@
+{
+ "version": "2.9.0",
+ "notes": [
+  "Dars yoki suhbat videosida eshitgan so‘zingizni o‘sha joyning o‘zida lug‘atga qo‘shasiz: artikli va ma’nosini ilova topadi.",
+  "“Mening so‘zlarim” mavzu lug‘ati yonida turadi va mavzu bilan birga takrorlanadi.",
+  "Mashqlar, dars sinovi va ustoz endi o‘zingiz qo‘shgan so‘zlarni ham so‘raydi.",
+  "Ustoz bitta aniq savol beradi, har gapini nemischa va o‘zbekcha aytadi va yordam so‘rasangiz, namuna tuzib beradi.",
+  "Olti ustozning har birida o‘z fe’l-atvori bor: Temur va Zarina avval ishora, keyin to‘liq javob beradi."
+ ],
+ "files": {
+  "windows": {
+   "name": "DeutschMaster_AI_2.9.0_ornatish.exe",
+   "size": 31610643,
+   "sha256": "dbf0c990d26afeb1d41e4ecf6ae6cf70b9fb3b946c50f18f51a0951241a6a1d2"
+  },
+  "android": {
+   "name": "DeutschMaster_AI_2.9.0.apk",
+   "size": 24815643,
+   "sha256": "3f8f748891178a2b034dc9299c25485aaad3d911ff23afcac3da22c057c44f8e"
+  }
+ }
+}
