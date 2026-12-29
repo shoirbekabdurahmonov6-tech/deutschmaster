@@ -1,0 +1,10 @@
+build/
+dist/
+.dev_home/
+imzo/
+*.jks
+app/src/main/python/core/
+app/src/main/assets/res/
+__pycache__/
+sinov/fayl/client_secret_x.json
+sinov/fayl/bad.json

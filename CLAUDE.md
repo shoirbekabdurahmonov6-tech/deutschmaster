@@ -1,0 +1,76 @@
+# DeutschMaster AI: map for Claude
+
+Windows desktop app (Python 3.11+, CustomTkinter 6, SQLite). UI text is Uzbek (Latin, ‘ and ’). The owner reads Uzbek; answer in Uzbek.
+This repository is all you need: no earlier chat or project folder is required. Releasing a version, the owner's one-time setup and what must never change: `docs/versiya_chiqarish.md` (read it before touching versions, file names or `config.UPDATE_PAGE`).
+Read only the file a change needs. Every file is small, has one job and explains its own format in the docstring at the top.
+`core/` is logic without any window, audio-device or image library (a test enforces it), so an Android front end can reuse it. `ui/` is the PC window.
+The course is the backbone: `core/progress.py` knows the current lesson, and every section (words, tutor, listening, sentences, translation, exam, daily tasks) asks it.
+What was learned comes back by itself: `core/repeat.py` holds the schedule, `core/plan.py` turns it into the plan of the day, and every result screen leads on with `App.next_action()`.
+
+## Where to change what
+
+| Change | File |
+|---|---|
+| Lesson: grammar, words, 5×4 tasks, listening, talk | `data_seed/course/<level>/NN_*.md` (format: `core/course.py`); `video: KUTILMOQDA_` means the lesson has no video yet, its first step shows the goals |
+| Repetition: days, order, late lessons | `core/repeat.py`; days are the settings `repeat_words`, `repeat_topic`; one row per lesson in the table `repeats`; page `ui/repeat_view.py`. One word, mistakes bank: `core/srs.py`, `ui/flashcards.py` |
+| Cloze text of a lesson | `data_seed/cloze/<level>.md` (format: `core/cloze.py`), page `ui/cloze_view.py` |
+| Checkpoint exam after several lessons | `data_seed/checkpoint/<level>/<last lesson>.md` (format: `core/checkpoint.py`), page `ui/checkpoint_view.py` |
+| Translation arena: a new text | `data_seed/translate/<level>.md` (format: `core/translation.py`), page `ui/translate_arena.py` |
+| Video courses: order, lesson links, talk topics with words | `data_seed/video/` (formats: `core/videos.py`); page `ui/videos.py`, one topic `ui/unit_view.py`, the user's own links `ui/own_videos.py` |
+| Which level is studied | `Database.level` (setting `level`), changed only through `App.set_level`; lower levels count as fully taught (`content.levels_up_to`) |
+| Task kinds and answer checking | `core/items.py` `KINDS`, `core/exercises.py`; how they look: `ui/exercise_view.py` |
+| How strict checking is (punctuation, typos, word order) | `core/answers.py`; the word forms it knows: `core/lexicon.py` |
+| Sentence arena: ready sentences, which one comes next | `data_seed/sentences/<level>.md`, `core/sentences.py`; page `ui/sentence_arena.py` |
+| Lesson steps, unlocking, stars | `core/progress.py` (`steps`, `is_open`, `test_open`), `core/exercises.py` (`PASS_SCORE`, `stars`), page `ui/course.py`; the step list and stage shared with talk topics: `ui/steps_view.py` |
+| Listening games | `GAMES` in `core/listening.py` (one function + one line); announcements and questions: `data_seed/listening/*.md`; page `ui/listening_arena.py` |
+| Exam variant | next number in `data_seed/exam/<level>/` (line rules: top of `core/exam.py`); structure of each level, criteria and pass rule: `FORMATS` in `core/exam_formats.py`; page `ui/exam.py`, task views `ui/exam_parts.py` |
+| Library: a ready book, chapter questions | next number in `data_seed/library/<level>/` (format: top of `core/library.py`), free web sources: `data_seed/library/manbalar.tsv`; page `ui/library.py`, reading window `ui/reader.py` |
+| Meaning of a tapped word (offline) | `core/glossary.py`: words of the book, `data_seed/library/{kichik_sozlar,qoshimcha_lugat}.md`, course words; column `ui/word_panel.py`; AI answers: `prompts/{word,translate}.md` |
+| The user's own books | EPUB, FB2, TXT, HTML: `core/ebooks.py`; shelf and place: `core/shelf.py`; PDF: `ui/pdf_file.py` (text and picture), `ui/pdf_view.py` |
+| Words outside the course | `data_seed/vocab_<level>.tsv`: `level\|topic\|pos\|article\|lemma\|plural or forms\|uz\|example_de\|example_uz`; pos: n v a d x; no plural: `—` |
+| Ready links under “Mening videolarim”, ready email/essay/dialog tasks | `data_seed/videos.tsv` (`level\|topic\|url\|title`), `data_seed/{email,essay,listening}.json` |
+| Levels, topics, word counts, exam time | `core/content.py` (`ACTIVE_LEVELS` opens a level) |
+| Plan of the day (home, sidebar, alarm, “Keyingisi” buttons) | `core/plan.py`: `today`, `now`; a new daily practice is one function in `PRACTICE`; page `ui/home.py` |
+| AI model, provider order, waiting time | `models.json`: `routes` names a pool (`fast`, `smart`, `stt`) that each provider lists; after `patience` seconds the next model starts beside the slow one, `limit` is the total |
+| How the AI behaves or grades | `prompts/*.md` (`$name` placeholders are filled by `core/ai_engine.py`) |
+| Fields of an AI answer | `core/schemas.py`, then the matching `_clean_*` in `core/ai_engine.py` and the page |
+| Tutor: name, voice, timbre, alarm line | `tutors.json` + `prompts/persona_<persona>.md` + `assets/avatars/<id>/{idle,talking,thinking}.png` |
+| Words the tutor asks, what counts as said | `Database.practice_words`, `prompts/tutor_vocab.md`, `_spoken_words` in `core/ai_engine.py`, `ui/speaking.py` |
+| Speech recognition; microphone and player | `core/ai_engine.py` `transcribe`, `prompts/transcribe*.md`; `ui/audio.py` |
+| Alarm | `core/reminders.py` (Windows Task Scheduler), `ui/alarm_window.py`, `ui/reminder.py` (settings) |
+| Google sign-in | `core/google_drive.py` (`connect`), texts of the steps in `ui/cloud.py` (`GUIDE`). With the app's own client `google_client.json` in the app root (`config.GOOGLE_CLIENT_PATH`) it is one step (`one_step`); without it the user fetches a personal client file (steps file, sign_in, drive) |
+| Opened lessons with their videos, YouTube playlist links | `core/videos.py` (`opened`, `opened_units`, `playlists`, `OFFLINE_NOTE`); page `ui/opened_videos.py`. Never add video downloading: YouTube's terms forbid it |
+| Vocabulary as PDF | what goes in: `core/handout.py`; the PDF writer (no library, embedded Inter): `core/pdf.py`, `core/fonts.py`, `assets/fonts/`; page `ui/handout_view.py` |
+| What is saved to the cloud and how two copies merge | `TABLES` in `core/merge.py`; when it runs: `core/sync.py`, `main.py --saqlash` |
+| AI keys that travel between the user's devices through their own Drive | `core/cloud_keys.py`: pages save a key only with `cloud_keys.save`; the switch is the setting `cloud_keys`. Never log a key |
+| Moving to a new version: old files, results left in another folder | `core/upgrade.py`; the question is asked in `main.py`, by hand in `ui/settings.py` |
+| New version notice, download, checks | `core/updates.py` (shared with Android, no UI); Windows card and install: `ui/updater.py`, update mode `/YANGILASH` in `tools/ornatgich.nsi` |
+| Release: version number, news lines, list of files, GitHub build | `core/config.py` `APP_VERSION`, `docs/yangiliklar.md` (a test wants an entry), `tools/nashr.py`, `.github/workflows/nashr.yml` |
+| Android app | `android/` (its own map: `android/CLAUDE.md`); it uses `core/` and the resource folders of this root |
+| Installed EXE | `tools/EXE_YASASH.bat` runs `tools/ilova.spec` (PyInstaller, one folder) and `tools/ornatgich.nsi` (NSIS, per user). A new resource file or folder goes into `ilova.spec` |
+| Tables | append a script to `MIGRATIONS` in `core/database.py`, never edit an old one; add new history tables to `core/merge.py` |
+| New page | class based on `ui.widgets.Page` in `ui/`, plus one line in `ui/registry.py`; several screens inside one page: `StackPage` and `View` |
+| Colours, fonts, shared widgets | `ui/theme.py`, `ui/widgets.py` |
+| Public home, privacy and terms pages that Google's consent screen links to | `docs/*.html`, `docs/style.css` (static, Uzbek and English; GitHub Pages serves the folder `docs/`). Update the privacy page when the app stores or sends something new |
+| Next stages | `docs/keyingi_bosqich.md` |
+
+## Rules
+
+- Network, audio and file work goes through `self.app.tasks.run(work, on_done, on_error)`; only the main thread touches widgets.
+- SQL lives only in `core/database.py` and `core/merge.py`; HTTP to Groq and Gemini only in `core/ai_client.py`, to Google Drive only in `core/google_drive.py`, to the releases page only in `core/updates.py`.
+- Raise `AIError`, `AudioError` or `GoogleError` (`ValueError` for input) with an Uzbek message; the page shows it as is.
+- Everything must still work without a key and without internet, except what needs them; then say so in one sentence.
+- Widget classes must not define names that tkinter or customtkinter use (`_draw`, `_register`, `_options`, `_name`); tests check it. `ui/tkfix.py` works around a tkinter bug, keep it.
+- A noun always has an article and a plural. The database enforces it.
+- Never ask for something the course has not taught: `lexicon.unknown(sentence, level, lesson)` names untaught words, tests check every ready sentence and every written answer.
+- Seed files are re-imported when they change: learned progress and the user's own words stay, words the user deleted stay deleted, unlearned words removed from the files disappear.
+- The window must fit 980×600: long text uses `WrapLabel`.
+- A file named like `models.json` or `tutors.json` in the `DEUTSCHMASTER_HOME` folder overrides the bundled one (used for tests).
+- The user's files are in `config.HOME_DIR`: the app folder in the ZIP copy, `%LOCALAPPDATA%\DeutschMaster AI` in the installed EXE (`config.FROZEN`). Never write into the program folder.
+- This repository is public: no personal data, keys, or private addresses in any file, commit message or test.
+- Do not ship `data/`, `.env`, `.venv/`, `dist/`, `build/`, `google.json` or a `client_secret*.json`. `google_client.json` (the app's own desktop client) is shipped inside the EXE and APK but stays out of the repository: GitHub blocks it as a Google secret. Builds read it from the root, GitHub Actions from the secret `GOOGLE_MIJOZ`. The Android signing key (`imzo/`) and its password never enter any repository, chat or log: the owner keeps them and GitHub Secrets holds a copy.
+- Publishing a release reaches every user. Do it only when the owner asks for it in this conversation.
+
+## Check
+
+`python -m pip install pytest pypdf`, then `python -m pytest -q tests` (about 10 seconds, no network, no keys). The tests read every lesson, game and exam file, so run them after editing content too.

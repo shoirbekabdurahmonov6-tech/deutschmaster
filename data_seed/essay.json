@@ -1,0 +1,902 @@
+[
+ {
+  "id": "essay-A1-talim",
+  "level": "A1",
+  "group": "talim",
+  "title": "Nega nemis tilini o‘rganaman?",
+  "situation_de": "Warum lernen Sie Deutsch? Wie lernen Sie am besten?",
+  "situation_uz": "Nega nemis tilini o‘rganasiz? Qanday o‘rganish sizga qulay?",
+  "register": "neutral",
+  "points": [
+   {
+    "de": "Einleitung: Seit wann lernen Sie Deutsch?",
+    "uz": "Kirish: qachondan beri o‘rganasiz?"
+   },
+   {
+    "de": "Hauptteil: Warum und wie lernen Sie?",
+    "uz": "Asosiy qism: nega va qanday?"
+   },
+   {
+    "de": "Schluss: Was ist Ihr Ziel?",
+    "uz": "Xulosa: maqsadingiz nima?"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "Ich finde … gut, weil …",
+    "uz": "Menga … yoqadi, chunki …"
+   },
+   {
+    "de": "Für mich ist das wichtig.",
+    "uz": "Bu men uchun muhim."
+   },
+   {
+    "de": "Zum Beispiel …",
+    "uz": "Masalan, …"
+   },
+   {
+    "de": "Aber manchmal …",
+    "uz": "Lekin ba’zan …"
+   },
+   {
+    "de": "Deshalb mag ich …",
+    "uz": "Shuning uchun … yoqtiraman"
+   }
+  ]
+ },
+ {
+  "id": "essay-A1-salomatlik",
+  "level": "A1",
+  "group": "salomatlik",
+  "title": "Mening kunim va ovqatim",
+  "situation_de": "Was essen und trinken Sie an einem normalen Tag? Ist das gesund?",
+  "situation_uz": "Oddiy kunda nima yeb-ichasiz? Bu foydalimi?",
+  "register": "neutral",
+  "points": [
+   {
+    "de": "Einleitung: Wann essen Sie?",
+    "uz": "Kirish: qachon ovqatlanasiz?"
+   },
+   {
+    "de": "Hauptteil: Was essen und trinken Sie?",
+    "uz": "Asosiy qism: nima yeysiz va ichasiz?"
+   },
+   {
+    "de": "Schluss: Ist das gesund?",
+    "uz": "Xulosa: bu foydalimi?"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "Ich finde … gut, weil …",
+    "uz": "Menga … yoqadi, chunki …"
+   },
+   {
+    "de": "Für mich ist das wichtig.",
+    "uz": "Bu men uchun muhim."
+   },
+   {
+    "de": "Zum Beispiel …",
+    "uz": "Masalan, …"
+   },
+   {
+    "de": "Aber manchmal …",
+    "uz": "Lekin ba’zan …"
+   },
+   {
+    "de": "Deshalb mag ich …",
+    "uz": "Shuning uchun … yoqtiraman"
+   }
+  ]
+ },
+ {
+  "id": "essay-A2-texnologiya",
+  "level": "A2",
+  "group": "texnologiya",
+  "title": "Telefon darsda kerakmi?",
+  "situation_de": "Viele Schüler benutzen im Unterricht ihr Handy. Finden Sie das gut oder schlecht?",
+  "situation_uz": "Ko‘p o‘quvchilar darsda telefondan foydalanadi. Bu yaxshimi yoki yomonmi?",
+  "register": "neutral",
+  "points": [
+   {
+    "de": "Einleitung: Nennen Sie das Thema.",
+    "uz": "Kirish: mavzuni ayting."
+   },
+   {
+    "de": "Hauptteil: Nennen Sie einen Vorteil und einen Nachteil.",
+    "uz": "Asosiy qism: bitta afzallik va bitta kamchilik."
+   },
+   {
+    "de": "Schluss: Was ist Ihre Meinung?",
+    "uz": "Xulosa: sizning fikringiz?"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "Meiner Meinung nach …",
+    "uz": "Menimcha, …"
+   },
+   {
+    "de": "Ein Vorteil ist, dass …",
+    "uz": "Bir afzalligi shundaki, …"
+   },
+   {
+    "de": "Ein Nachteil ist, dass …",
+    "uz": "Bir kamchiligi shundaki, …"
+   },
+   {
+    "de": "Ich bin dafür / dagegen, weil …",
+    "uz": "Men tarafdorman / qarshiman, chunki …"
+   },
+   {
+    "de": "Zum Schluss möchte ich sagen, dass …",
+    "uz": "Xulosa qilib aytmoqchimanki, …"
+   }
+  ]
+ },
+ {
+  "id": "essay-A2-muhit",
+  "level": "A2",
+  "group": "muhit",
+  "title": "Shaharda yoki qishloqda yashash",
+  "situation_de": "Möchten Sie lieber in der Stadt oder auf dem Land wohnen? Warum?",
+  "situation_uz": "Shaharda yashashni xohlaysizmi yoki qishloqda? Nega?",
+  "register": "neutral",
+  "points": [
+   {
+    "de": "Einleitung: Wo wohnen Sie jetzt?",
+    "uz": "Kirish: hozir qayerda yashaysiz?"
+   },
+   {
+    "de": "Hauptteil: Vergleichen Sie Stadt und Land.",
+    "uz": "Asosiy qism: shahar va qishloqni solishtiring."
+   },
+   {
+    "de": "Schluss: Wo möchten Sie leben?",
+    "uz": "Xulosa: qayerda yashashni xohlaysiz?"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "Meiner Meinung nach …",
+    "uz": "Menimcha, …"
+   },
+   {
+    "de": "Ein Vorteil ist, dass …",
+    "uz": "Bir afzalligi shundaki, …"
+   },
+   {
+    "de": "Ein Nachteil ist, dass …",
+    "uz": "Bir kamchiligi shundaki, …"
+   },
+   {
+    "de": "Ich bin dafür / dagegen, weil …",
+    "uz": "Men tarafdorman / qarshiman, chunki …"
+   },
+   {
+    "de": "Zum Schluss möchte ich sagen, dass …",
+    "uz": "Xulosa qilib aytmoqchimanki, …"
+   }
+  ]
+ },
+ {
+  "id": "essay-B1-talim",
+  "level": "B1",
+  "group": "talim",
+  "title": "Onlayn o‘qish yoki an’anaviy dars?",
+  "situation_de": "Immer mehr Menschen lernen Sprachen online statt in einem Kurs. Was halten Sie davon?",
+  "situation_uz": "Tobora ko‘proq odam tilni kursda emas, onlayn o‘rganmoqda. Bu haqda nima deysiz?",
+  "register": "neutral",
+  "points": [
+   {
+    "de": "Einleitung: Thema und eigene Erfahrung",
+    "uz": "Kirish: mavzu va shaxsiy tajriba"
+   },
+   {
+    "de": "Hauptteil: Vor- und Nachteile mit Beispielen",
+    "uz": "Asosiy qism: misollar bilan afzallik va kamchiliklar"
+   },
+   {
+    "de": "Schluss: Ihre Meinung und ein Rat",
+    "uz": "Xulosa: fikringiz va maslahat"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "In der heutigen Zeit diskutiert man oft darüber, ob …",
+    "uz": "Hozirgi vaqtda … haqida ko‘p bahslashiladi"
+   },
+   {
+    "de": "Ich bin der Meinung, dass …",
+    "uz": "Men … degan fikrdaman"
+   },
+   {
+    "de": "Ein weiteres Argument dafür ist, dass …",
+    "uz": "Buni qo‘llaydigan yana bir dalil shundaki, …"
+   },
+   {
+    "de": "Auf der anderen Seite darf man nicht vergessen, dass …",
+    "uz": "Boshqa tomondan, … ni unutmaslik kerak"
+   },
+   {
+    "de": "Zusammenfassend kann man sagen, dass …",
+    "uz": "Xulosa qilib aytish mumkinki, …"
+   }
+  ]
+ },
+ {
+  "id": "essay-B1-ish",
+  "level": "B1",
+  "group": "ish",
+  "title": "Chet elda ishlash",
+  "situation_de": "Viele junge Leute aus Usbekistan möchten im Ausland arbeiten. Ist das eine gute Idee?",
+  "situation_uz": "O‘zbekistonlik ko‘p yoshlar chet elda ishlashni xohlaydi. Bu yaxshi fikrmi?",
+  "register": "neutral",
+  "points": [
+   {
+    "de": "Einleitung: Situation beschreiben",
+    "uz": "Kirish: vaziyatni tasvirlang"
+   },
+   {
+    "de": "Hauptteil: Chancen und Probleme",
+    "uz": "Asosiy qism: imkoniyat va muammolar"
+   },
+   {
+    "de": "Schluss: Eigene Position",
+    "uz": "Xulosa: o‘z pozitsiyangiz"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "In der heutigen Zeit diskutiert man oft darüber, ob …",
+    "uz": "Hozirgi vaqtda … haqida ko‘p bahslashiladi"
+   },
+   {
+    "de": "Ich bin der Meinung, dass …",
+    "uz": "Men … degan fikrdaman"
+   },
+   {
+    "de": "Ein weiteres Argument dafür ist, dass …",
+    "uz": "Buni qo‘llaydigan yana bir dalil shundaki, …"
+   },
+   {
+    "de": "Auf der anderen Seite darf man nicht vergessen, dass …",
+    "uz": "Boshqa tomondan, … ni unutmaslik kerak"
+   },
+   {
+    "de": "Zusammenfassend kann man sagen, dass …",
+    "uz": "Xulosa qilib aytish mumkinki, …"
+   }
+  ]
+ },
+ {
+  "id": "essay-B2-texnologiya",
+  "level": "B2",
+  "group": "texnologiya",
+  "title": "Sun’iy intellekt va ta’lim",
+  "situation_de": "Sollten Studierende künstliche Intelligenz für ihre Hausarbeiten verwenden dürfen? Nehmen Sie Stellung.",
+  "situation_uz": "Talabalarga yozma ishlarida sun’iy intellektdan foydalanishga ruxsat berish kerakmi? O‘z munosabatingizni bildiring.",
+  "register": "neutral",
+  "points": [
+   {
+    "de": "Einleitung: Aktualität des Themas",
+    "uz": "Kirish: mavzuning dolzarbligi"
+   },
+   {
+    "de": "Hauptteil: Argumente dafür und dagegen, mit Beispielen",
+    "uz": "Asosiy qism: misollar bilan qo‘llovchi va qarshi dalillar"
+   },
+   {
+    "de": "Schluss: Begründete Stellungnahme und Ausblick",
+    "uz": "Xulosa: asoslangan pozitsiya va istiqbol"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "Das Thema … wird in der Öffentlichkeit kontrovers diskutiert.",
+    "uz": "… mavzusi jamiyatda qizg‘in muhokama qilinmoqda."
+   },
+   {
+    "de": "Befürworter argumentieren, dass …, während Kritiker darauf hinweisen, dass …",
+    "uz": "Tarafdorlar … deb hisoblaydi, tanqidchilar esa … ga e’tibor qaratadi."
+   },
+   {
+    "de": "Nicht zu unterschätzen ist außerdem …",
+    "uz": "Bundan tashqari … ni ham e’tibordan chetda qoldirmaslik kerak"
+   },
+   {
+    "de": "Dem lässt sich entgegenhalten, dass …",
+    "uz": "Bunga qarshi shuni aytish mumkinki, …"
+   },
+   {
+    "de": "Abschließend lässt sich festhalten, dass …",
+    "uz": "Yakunda shuni ta’kidlash mumkinki, …"
+   }
+  ]
+ },
+ {
+  "id": "essay-B2-muhit",
+  "level": "B2",
+  "group": "muhit",
+  "title": "Shahar markazini avtomobildan tozalash",
+  "situation_de": "Einige Städte wollen Autos aus dem Zentrum verbannen. Halten Sie das für sinnvoll?",
+  "situation_uz": "Ba’zi shaharlar markazga avtomobil kirishini taqiqlamoqchi. Buni to‘g‘ri deb hisoblaysizmi?",
+  "register": "neutral",
+  "points": [
+   {
+    "de": "Einleitung: Problem und Fragestellung",
+    "uz": "Kirish: muammo va savol"
+   },
+   {
+    "de": "Hauptteil: Folgen für Umwelt, Handel und Bewohner",
+    "uz": "Asosiy qism: atrof-muhit, savdo va aholiga ta’siri"
+   },
+   {
+    "de": "Schluss: Ihr Standpunkt mit einem Vorschlag",
+    "uz": "Xulosa: pozitsiyangiz va taklifingiz"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "Das Thema … wird in der Öffentlichkeit kontrovers diskutiert.",
+    "uz": "… mavzusi jamiyatda qizg‘in muhokama qilinmoqda."
+   },
+   {
+    "de": "Befürworter argumentieren, dass …, während Kritiker darauf hinweisen, dass …",
+    "uz": "Tarafdorlar … deb hisoblaydi, tanqidchilar esa … ga e’tibor qaratadi."
+   },
+   {
+    "de": "Nicht zu unterschätzen ist außerdem …",
+    "uz": "Bundan tashqari … ni ham e’tibordan chetda qoldirmaslik kerak"
+   },
+   {
+    "de": "Dem lässt sich entgegenhalten, dass …",
+    "uz": "Bunga qarshi shuni aytish mumkinki, …"
+   },
+   {
+    "de": "Abschließend lässt sich festhalten, dass …",
+    "uz": "Yakunda shuni ta’kidlash mumkinki, …"
+   }
+  ]
+ },
+ {
+  "id": "essay-A1-texnologiya",
+  "level": "A1",
+  "group": "texnologiya",
+  "title": "Mening telefonim",
+  "situation_de": "Was machen Sie mit Ihrem Handy? Ist es wichtig für Sie?",
+  "situation_uz": "Telefoningizda nima qilasiz? U siz uchun muhimmi?",
+  "register": "neutral",
+  "points": [
+   {
+    "de": "Einleitung: Welches Handy haben Sie?",
+    "uz": "Kirish: qanday telefoningiz bor?"
+   },
+   {
+    "de": "Hauptteil: Was machen Sie jeden Tag damit?",
+    "uz": "Asosiy qism: u bilan har kuni nima qilasiz?"
+   },
+   {
+    "de": "Schluss: Ist es wichtig für Sie?",
+    "uz": "Xulosa: u siz uchun muhimmi?"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "Ich finde … gut, weil …",
+    "uz": "Menga … yoqadi, chunki …"
+   },
+   {
+    "de": "Für mich ist das wichtig.",
+    "uz": "Bu men uchun muhim."
+   },
+   {
+    "de": "Zum Beispiel …",
+    "uz": "Masalan, …"
+   },
+   {
+    "de": "Aber manchmal …",
+    "uz": "Lekin ba’zan …"
+   },
+   {
+    "de": "Deshalb mag ich …",
+    "uz": "Shuning uchun … yoqtiraman"
+   }
+  ]
+ },
+ {
+  "id": "essay-A1-ish",
+  "level": "A1",
+  "group": "ish",
+  "title": "Mening kasbim yoki orzuim",
+  "situation_de": "Was sind Sie von Beruf oder was möchten Sie werden?",
+  "situation_uz": "Kasbingiz nima yoki kim bo‘lmoqchisiz?",
+  "register": "neutral",
+  "points": [
+   {
+    "de": "Einleitung: Was machen Sie jetzt?",
+    "uz": "Kirish: hozir nima qilasiz?"
+   },
+   {
+    "de": "Hauptteil: Was gefällt Ihnen an diesem Beruf?",
+    "uz": "Asosiy qism: bu kasbning nimasi yoqadi?"
+   },
+   {
+    "de": "Schluss: Wo möchten Sie arbeiten?",
+    "uz": "Xulosa: qayerda ishlashni xohlaysiz?"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "Ich finde … gut, weil …",
+    "uz": "Menga … yoqadi, chunki …"
+   },
+   {
+    "de": "Für mich ist das wichtig.",
+    "uz": "Bu men uchun muhim."
+   },
+   {
+    "de": "Zum Beispiel …",
+    "uz": "Masalan, …"
+   },
+   {
+    "de": "Aber manchmal …",
+    "uz": "Lekin ba’zan …"
+   },
+   {
+    "de": "Deshalb mag ich …",
+    "uz": "Shuning uchun … yoqtiraman"
+   }
+  ]
+ },
+ {
+  "id": "essay-A1-muhit",
+  "level": "A1",
+  "group": "muhit",
+  "title": "Mening shahrim",
+  "situation_de": "Wie ist Ihre Stadt? Was finden Sie gut und was nicht?",
+  "situation_uz": "Shahringiz qanday? Nimasi yoqadi, nimasi yoqmaydi?",
+  "register": "neutral",
+  "points": [
+   {
+    "de": "Einleitung: Wo wohnen Sie?",
+    "uz": "Kirish: qayerda yashaysiz?"
+   },
+   {
+    "de": "Hauptteil: Was gibt es in der Stadt?",
+    "uz": "Asosiy qism: shaharda nimalar bor?"
+   },
+   {
+    "de": "Schluss: Was gefällt Ihnen besonders?",
+    "uz": "Xulosa: sizga ayniqsa nima yoqadi?"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "Ich finde … gut, weil …",
+    "uz": "Menga … yoqadi, chunki …"
+   },
+   {
+    "de": "Für mich ist das wichtig.",
+    "uz": "Bu men uchun muhim."
+   },
+   {
+    "de": "Zum Beispiel …",
+    "uz": "Masalan, …"
+   },
+   {
+    "de": "Aber manchmal …",
+    "uz": "Lekin ba’zan …"
+   },
+   {
+    "de": "Deshalb mag ich …",
+    "uz": "Shuning uchun … yoqtiraman"
+   }
+  ]
+ },
+ {
+  "id": "essay-A2-talim",
+  "level": "A2",
+  "group": "talim",
+  "title": "Tilni yolg‘iz yoki guruhda o‘rganish",
+  "situation_de": "Lernen Sie lieber allein oder in einer Gruppe? Warum?",
+  "situation_uz": "Yolg‘iz o‘rganishni yoqtirasizmi yoki guruhda? Nega?",
+  "register": "neutral",
+  "points": [
+   {
+    "de": "Einleitung: Wie lernen Sie jetzt?",
+    "uz": "Kirish: hozir qanday o‘rganasiz?"
+   },
+   {
+    "de": "Hauptteil: Nennen Sie Vorteile und Nachteile.",
+    "uz": "Asosiy qism: afzallik va kamchiliklarni ayting."
+   },
+   {
+    "de": "Schluss: Was empfehlen Sie anderen?",
+    "uz": "Xulosa: boshqalarga nima tavsiya qilasiz?"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "Meiner Meinung nach …",
+    "uz": "Menimcha, …"
+   },
+   {
+    "de": "Ein Vorteil ist, dass …",
+    "uz": "Bir afzalligi shundaki, …"
+   },
+   {
+    "de": "Ein Nachteil ist, dass …",
+    "uz": "Bir kamchiligi shundaki, …"
+   },
+   {
+    "de": "Ich bin dafür / dagegen, weil …",
+    "uz": "Men tarafdorman / qarshiman, chunki …"
+   },
+   {
+    "de": "Zum Schluss möchte ich sagen, dass …",
+    "uz": "Xulosa qilib aytmoqchimanki, …"
+   }
+  ]
+ },
+ {
+  "id": "essay-A2-salomatlik",
+  "level": "A2",
+  "group": "salomatlik",
+  "title": "Sport va sog‘lom hayot",
+  "situation_de": "Machen Sie genug Sport? Was kann man für die Gesundheit tun?",
+  "situation_uz": "Yetarlicha sport bilan shug‘ullanasizmi? Sog‘liq uchun nima qilish mumkin?",
+  "register": "neutral",
+  "points": [
+   {
+    "de": "Einleitung: Wie oft machen Sie Sport?",
+    "uz": "Kirish: qanchalik tez-tez sport qilasiz?"
+   },
+   {
+    "de": "Hauptteil: Warum ist Sport wichtig? Geben Sie Beispiele.",
+    "uz": "Asosiy qism: sport nega muhim? Misol keltiring."
+   },
+   {
+    "de": "Schluss: Was möchten Sie ändern?",
+    "uz": "Xulosa: nimani o‘zgartirmoqchisiz?"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "Meiner Meinung nach …",
+    "uz": "Menimcha, …"
+   },
+   {
+    "de": "Ein Vorteil ist, dass …",
+    "uz": "Bir afzalligi shundaki, …"
+   },
+   {
+    "de": "Ein Nachteil ist, dass …",
+    "uz": "Bir kamchiligi shundaki, …"
+   },
+   {
+    "de": "Ich bin dafür / dagegen, weil …",
+    "uz": "Men tarafdorman / qarshiman, chunki …"
+   },
+   {
+    "de": "Zum Schluss möchte ich sagen, dass …",
+    "uz": "Xulosa qilib aytmoqchimanki, …"
+   }
+  ]
+ },
+ {
+  "id": "essay-A2-ish",
+  "level": "A2",
+  "group": "ish",
+  "title": "Talabalik va ish",
+  "situation_de": "Sollen Studenten neben dem Studium arbeiten? Was meinen Sie?",
+  "situation_uz": "Talabalar o‘qish bilan birga ishlashi kerakmi? Fikringiz qanday?",
+  "register": "neutral",
+  "points": [
+   {
+    "de": "Einleitung: Nennen Sie das Thema.",
+    "uz": "Kirish: mavzuni ayting."
+   },
+   {
+    "de": "Hauptteil: Was ist gut und was ist schwierig?",
+    "uz": "Asosiy qism: nimasi yaxshi, nimasi qiyin?"
+   },
+   {
+    "de": "Schluss: Was ist Ihre Meinung?",
+    "uz": "Xulosa: sizning fikringiz?"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "Meiner Meinung nach …",
+    "uz": "Menimcha, …"
+   },
+   {
+    "de": "Ein Vorteil ist, dass …",
+    "uz": "Bir afzalligi shundaki, …"
+   },
+   {
+    "de": "Ein Nachteil ist, dass …",
+    "uz": "Bir kamchiligi shundaki, …"
+   },
+   {
+    "de": "Ich bin dafür / dagegen, weil …",
+    "uz": "Men tarafdorman / qarshiman, chunki …"
+   },
+   {
+    "de": "Zum Schluss möchte ich sagen, dass …",
+    "uz": "Xulosa qilib aytmoqchimanki, …"
+   }
+  ]
+ },
+ {
+  "id": "essay-B1-texnologiya",
+  "level": "B1",
+  "group": "texnologiya",
+  "title": "Ijtimoiy tarmoqlar: foyda yoki zarar?",
+  "situation_de": "Viele Jugendliche verbringen jeden Tag mehrere Stunden in sozialen Netzwerken. Wie sehen Sie das?",
+  "situation_uz": "Ko‘p yoshlar har kuni bir necha soat ijtimoiy tarmoqlarda o‘tiradi. Bunga qanday qaraysiz?",
+  "register": "neutral",
+  "points": [
+   {
+    "de": "Einleitung: Situation und eigene Nutzung",
+    "uz": "Kirish: vaziyat va o‘zingizning odatingiz"
+   },
+   {
+    "de": "Hauptteil: Positive und negative Seiten mit Beispielen",
+    "uz": "Asosiy qism: misollar bilan ijobiy va salbiy tomonlar"
+   },
+   {
+    "de": "Schluss: Meinung und Vorschlag",
+    "uz": "Xulosa: fikr va taklif"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "In der heutigen Zeit diskutiert man oft darüber, ob …",
+    "uz": "Hozirgi vaqtda … haqida ko‘p bahslashiladi"
+   },
+   {
+    "de": "Ich bin der Meinung, dass …",
+    "uz": "Men … degan fikrdaman"
+   },
+   {
+    "de": "Ein weiteres Argument dafür ist, dass …",
+    "uz": "Buni qo‘llaydigan yana bir dalil shundaki, …"
+   },
+   {
+    "de": "Auf der anderen Seite darf man nicht vergessen, dass …",
+    "uz": "Boshqa tomondan, … ni unutmaslik kerak"
+   },
+   {
+    "de": "Zusammenfassend kann man sagen, dass …",
+    "uz": "Xulosa qilib aytish mumkinki, …"
+   }
+  ]
+ },
+ {
+  "id": "essay-B1-salomatlik",
+  "level": "B1",
+  "group": "salomatlik",
+  "title": "Tez tayyor ovqat",
+  "situation_de": "Fast Food ist beliebt, aber viele Ärzte warnen davor. Was ist Ihre Meinung?",
+  "situation_uz": "Tez tayyor ovqat ommabop, lekin ko‘p shifokorlar undan ogohlantiradi. Fikringiz qanday?",
+  "register": "neutral",
+  "points": [
+   {
+    "de": "Einleitung: Warum ist das Thema aktuell?",
+    "uz": "Kirish: mavzu nega dolzarb?"
+   },
+   {
+    "de": "Hauptteil: Gründe für den Erfolg und Folgen für die Gesundheit",
+    "uz": "Asosiy qism: ommaboplik sabablari va sog‘liqqa ta’siri"
+   },
+   {
+    "de": "Schluss: Was sollte man tun?",
+    "uz": "Xulosa: nima qilish kerak?"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "In der heutigen Zeit diskutiert man oft darüber, ob …",
+    "uz": "Hozirgi vaqtda … haqida ko‘p bahslashiladi"
+   },
+   {
+    "de": "Ich bin der Meinung, dass …",
+    "uz": "Men … degan fikrdaman"
+   },
+   {
+    "de": "Ein weiteres Argument dafür ist, dass …",
+    "uz": "Buni qo‘llaydigan yana bir dalil shundaki, …"
+   },
+   {
+    "de": "Auf der anderen Seite darf man nicht vergessen, dass …",
+    "uz": "Boshqa tomondan, … ni unutmaslik kerak"
+   },
+   {
+    "de": "Zusammenfassend kann man sagen, dass …",
+    "uz": "Xulosa qilib aytish mumkinki, …"
+   }
+  ]
+ },
+ {
+  "id": "essay-B1-muhit",
+  "level": "B1",
+  "group": "muhit",
+  "title": "Plastik xaltachalarsiz hayot",
+  "situation_de": "Sollte man Plastiktüten in Geschäften verbieten?",
+  "situation_uz": "Do‘konlarda plastik xaltachalarni taqiqlash kerakmi?",
+  "register": "neutral",
+  "points": [
+   {
+    "de": "Einleitung: Problem beschreiben",
+    "uz": "Kirish: muammoni tasvirlang"
+   },
+   {
+    "de": "Hauptteil: Argumente dafür und dagegen",
+    "uz": "Asosiy qism: qo‘llovchi va qarshi dalillar"
+   },
+   {
+    "de": "Schluss: Eigene Meinung und Alternative",
+    "uz": "Xulosa: o‘z fikringiz va muqobil yechim"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "In der heutigen Zeit diskutiert man oft darüber, ob …",
+    "uz": "Hozirgi vaqtda … haqida ko‘p bahslashiladi"
+   },
+   {
+    "de": "Ich bin der Meinung, dass …",
+    "uz": "Men … degan fikrdaman"
+   },
+   {
+    "de": "Ein weiteres Argument dafür ist, dass …",
+    "uz": "Buni qo‘llaydigan yana bir dalil shundaki, …"
+   },
+   {
+    "de": "Auf der anderen Seite darf man nicht vergessen, dass …",
+    "uz": "Boshqa tomondan, … ni unutmaslik kerak"
+   },
+   {
+    "de": "Zusammenfassend kann man sagen, dass …",
+    "uz": "Xulosa qilib aytish mumkinki, …"
+   }
+  ]
+ },
+ {
+  "id": "essay-B2-talim",
+  "level": "B2",
+  "group": "talim",
+  "title": "Oliy ta’lim bepul bo‘lishi kerakmi?",
+  "situation_de": "In Deutschland ist das Studium an staatlichen Hochschulen meist gebührenfrei. Sollte das überall so sein?",
+  "situation_uz": "Germaniyada davlat oliygohlarida o‘qish odatda bepul. Hamma joyda shunday bo‘lishi kerakmi?",
+  "register": "neutral",
+  "points": [
+   {
+    "de": "Einleitung: Hinführung zum Thema und Fragestellung",
+    "uz": "Kirish: mavzuga kirish va savol"
+   },
+   {
+    "de": "Hauptteil: Gesellschaftliche und finanzielle Argumente",
+    "uz": "Asosiy qism: ijtimoiy va moliyaviy dalillar"
+   },
+   {
+    "de": "Schluss: Begründetes Fazit",
+    "uz": "Xulosa: asoslangan xulosa"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "Das Thema … wird in der Öffentlichkeit kontrovers diskutiert.",
+    "uz": "… mavzusi jamiyatda qizg‘in muhokama qilinmoqda."
+   },
+   {
+    "de": "Befürworter argumentieren, dass …, während Kritiker darauf hinweisen, dass …",
+    "uz": "Tarafdorlar … deb hisoblaydi, tanqidchilar esa … ga e’tibor qaratadi."
+   },
+   {
+    "de": "Nicht zu unterschätzen ist außerdem …",
+    "uz": "Bundan tashqari … ni ham e’tibordan chetda qoldirmaslik kerak"
+   },
+   {
+    "de": "Dem lässt sich entgegenhalten, dass …",
+    "uz": "Bunga qarshi shuni aytish mumkinki, …"
+   },
+   {
+    "de": "Abschließend lässt sich festhalten, dass …",
+    "uz": "Yakunda shuni ta’kidlash mumkinki, …"
+   }
+  ]
+ },
+ {
+  "id": "essay-B2-salomatlik",
+  "level": "B2",
+  "group": "salomatlik",
+  "title": "Shakarli ichimliklarga soliq",
+  "situation_de": "Einige Länder erheben eine Steuer auf zuckerhaltige Getränke, um Karies und Übergewicht zu bekämpfen. Ist das der richtige Weg?",
+  "situation_uz": "Ba’zi davlatlar karies va ortiqcha vaznga qarshi shakarli ichimliklarga soliq joriy qilgan. Bu to‘g‘ri yo‘lmi?",
+  "register": "neutral",
+  "points": [
+   {
+    "de": "Einleitung: Hintergrund und Problemstellung",
+    "uz": "Kirish: mavzu foni va muammo"
+   },
+   {
+    "de": "Hauptteil: Wirksamkeit, Gerechtigkeit und Alternativen",
+    "uz": "Asosiy qism: samaradorlik, adolat va muqobil choralar"
+   },
+   {
+    "de": "Schluss: Eigener Standpunkt",
+    "uz": "Xulosa: o‘z pozitsiyangiz"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "Das Thema … wird in der Öffentlichkeit kontrovers diskutiert.",
+    "uz": "… mavzusi jamiyatda qizg‘in muhokama qilinmoqda."
+   },
+   {
+    "de": "Befürworter argumentieren, dass …, während Kritiker darauf hinweisen, dass …",
+    "uz": "Tarafdorlar … deb hisoblaydi, tanqidchilar esa … ga e’tibor qaratadi."
+   },
+   {
+    "de": "Nicht zu unterschätzen ist außerdem …",
+    "uz": "Bundan tashqari … ni ham e’tibordan chetda qoldirmaslik kerak"
+   },
+   {
+    "de": "Dem lässt sich entgegenhalten, dass …",
+    "uz": "Bunga qarshi shuni aytish mumkinki, …"
+   },
+   {
+    "de": "Abschließend lässt sich festhalten, dass …",
+    "uz": "Yakunda shuni ta’kidlash mumkinki, …"
+   }
+  ]
+ },
+ {
+  "id": "essay-B2-ish",
+  "level": "B2",
+  "group": "ish",
+  "title": "To‘rt kunlik ish haftasi",
+  "situation_de": "Immer mehr Unternehmen testen die Vier-Tage-Woche bei vollem Gehalt. Halten Sie dieses Modell für zukunftsfähig?",
+  "situation_uz": "Tobora ko‘p kompaniyalar to‘liq maosh bilan to‘rt kunlik ish haftasini sinab ko‘rmoqda. Bu modelning kelajagi bormi?",
+  "register": "neutral",
+  "points": [
+   {
+    "de": "Einleitung: Aktuelle Entwicklung",
+    "uz": "Kirish: hozirgi holat"
+   },
+   {
+    "de": "Hauptteil: Folgen für Beschäftigte und Unternehmen",
+    "uz": "Asosiy qism: xodimlar va kompaniyalar uchun oqibatlar"
+   },
+   {
+    "de": "Schluss: Fazit und Ausblick",
+    "uz": "Xulosa: xulosa va istiqbol"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "Das Thema … wird in der Öffentlichkeit kontrovers diskutiert.",
+    "uz": "… mavzusi jamiyatda qizg‘in muhokama qilinmoqda."
+   },
+   {
+    "de": "Befürworter argumentieren, dass …, während Kritiker darauf hinweisen, dass …",
+    "uz": "Tarafdorlar … deb hisoblaydi, tanqidchilar esa … ga e’tibor qaratadi."
+   },
+   {
+    "de": "Nicht zu unterschätzen ist außerdem …",
+    "uz": "Bundan tashqari … ni ham e’tibordan chetda qoldirmaslik kerak"
+   },
+   {
+    "de": "Dem lässt sich entgegenhalten, dass …",
+    "uz": "Bunga qarshi shuni aytish mumkinki, …"
+   },
+   {
+    "de": "Abschließend lässt sich festhalten, dass …",
+    "uz": "Yakunda shuni ta’kidlash mumkinki, …"
+   }
+  ]
+ }
+]

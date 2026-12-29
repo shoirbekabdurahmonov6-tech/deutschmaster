@@ -1,0 +1,17 @@
+__pycache__/
+.venv/
+.pytest_cache/
+data/
+dist/
+build/
+eski_versiya/
+# maxfiy
+.env
+google.json
+client_secret*.json
+google_client.json
+imzo/
+*.keystore
+*.jks
+*.p12
+*.pfx

@@ -1,0 +1,754 @@
+[
+ {
+  "id": "email-A1-imtihon-1",
+  "level": "A1",
+  "group": "imtihon",
+  "title": "Kursga kela olmayman",
+  "situation_de": "Sie lernen in einem Deutschkurs. Morgen können Sie nicht kommen. Schreiben Sie Ihrer Lehrerin, Frau Klein.",
+  "situation_uz": "Siz nemis tili kursida o‘qiysiz. Ertaga kela olmaysiz. O‘qituvchingiz Klein xonimga yozing.",
+  "register": "formell",
+  "points": [
+   {
+    "de": "Warum schreiben Sie?",
+    "uz": "Nima uchun yozyapsiz?"
+   },
+   {
+    "de": "Warum können Sie nicht kommen?",
+    "uz": "Nega kela olmaysiz?"
+   },
+   {
+    "de": "Was ist die Hausaufgabe?",
+    "uz": "Uy vazifasi nima?"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "Sehr geehrte Frau Klein,",
+    "uz": "Hurmatli Klein xonim,"
+   },
+   {
+    "de": "leider kann ich morgen nicht kommen.",
+    "uz": "afsuski, ertaga kela olmayman."
+   },
+   {
+    "de": "Ich bin krank.",
+    "uz": "Men kasalman."
+   },
+   {
+    "de": "Können Sie mir bitte die Hausaufgabe schicken?",
+    "uz": "Menga uy vazifasini yubora olasizmi?"
+   },
+   {
+    "de": "Mit freundlichen Grüßen",
+    "uz": "Hurmat bilan"
+   }
+  ]
+ },
+ {
+  "id": "email-A1-ish-1",
+  "level": "A1",
+  "group": "ish",
+  "title": "Ishga kechikaman",
+  "situation_de": "Sie arbeiten in einem Café. Heute kommen Sie zu spät. Schreiben Sie Ihrem Chef, Herrn Braun.",
+  "situation_uz": "Siz kafeda ishlaysiz. Bugun kechikasiz. Boshlig‘ingiz Braun janobga yozing.",
+  "register": "formell",
+  "points": [
+   {
+    "de": "Wann kommen Sie?",
+    "uz": "Qachon kelasiz?"
+   },
+   {
+    "de": "Warum kommen Sie später?",
+    "uz": "Nega kechikasiz?"
+   },
+   {
+    "de": "Entschuldigen Sie sich.",
+    "uz": "Uzr so‘rang."
+   }
+  ],
+  "phrases": [
+   {
+    "de": "Sehr geehrter Herr Braun,",
+    "uz": "Hurmatli Braun janob,"
+   },
+   {
+    "de": "heute komme ich etwas später.",
+    "uz": "bugun biroz kechroq kelaman."
+   },
+   {
+    "de": "Mein Bus hat Verspätung.",
+    "uz": "Avtobusim kechikyapti."
+   },
+   {
+    "de": "Es tut mir leid.",
+    "uz": "Uzr so‘rayman."
+   },
+   {
+    "de": "Mit freundlichen Grüßen",
+    "uz": "Hurmat bilan"
+   }
+  ]
+ },
+ {
+  "id": "email-A1-klinika-1",
+  "level": "A1",
+  "group": "klinika",
+  "title": "Tish shifokoriga yozilish",
+  "situation_de": "Sie haben Zahnschmerzen und brauchen einen Termin. Schreiben Sie an die Zahnarztpraxis Dr. Vogel.",
+  "situation_uz": "Tishingiz og‘riyapti va qabulga yozilishingiz kerak. Doktor Fogel klinikasiga yozing.",
+  "register": "formell",
+  "points": [
+   {
+    "de": "Was ist Ihr Problem?",
+    "uz": "Muammoingiz nima?"
+   },
+   {
+    "de": "Wann haben Sie Zeit?",
+    "uz": "Qachon vaqtingiz bor?"
+   },
+   {
+    "de": "Fragen Sie nach dem Preis oder der Versicherung.",
+    "uz": "Narx yoki sug‘urta haqida so‘rang."
+   }
+  ],
+  "phrases": [
+   {
+    "de": "Sehr geehrte Damen und Herren,",
+    "uz": "Hurmatli xonimlar va janoblar,"
+   },
+   {
+    "de": "ich habe starke Zahnschmerzen.",
+    "uz": "tishim qattiq og‘riyapti."
+   },
+   {
+    "de": "Ich brauche bitte einen Termin.",
+    "uz": "Menga qabul vaqti kerak."
+   },
+   {
+    "de": "Haben Sie am Dienstag Zeit?",
+    "uz": "Seshanba kuni vaqtingiz bormi?"
+   },
+   {
+    "de": "Vielen Dank und freundliche Grüße",
+    "uz": "Katta rahmat va hurmat bilan"
+   }
+  ]
+ },
+ {
+  "id": "email-A1-kvartira-1",
+  "level": "A1",
+  "group": "kvartira",
+  "title": "Do‘stni yangi uyga taklif qilish",
+  "situation_de": "Sie haben eine neue Wohnung. Schreiben Sie Ihrer Freundin Lena und laden Sie sie ein.",
+  "situation_uz": "Yangi kvartiraga ko‘chdingiz. Dugonangiz Lenaga yozing va uni taklif qiling.",
+  "register": "informell",
+  "points": [
+   {
+    "de": "Wie ist die Wohnung?",
+    "uz": "Kvartira qanday?"
+   },
+   {
+    "de": "Wann ist die Party?",
+    "uz": "Bazm qachon?"
+   },
+   {
+    "de": "Was soll Lena mitbringen?",
+    "uz": "Lena nima olib kelsin?"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "Liebe Lena,",
+    "uz": "Aziz Lena,"
+   },
+   {
+    "de": "ich habe eine neue Wohnung!",
+    "uz": "yangi kvartiram bor!"
+   },
+   {
+    "de": "Die Wohnung hat zwei Zimmer.",
+    "uz": "Kvartira ikki xonali."
+   },
+   {
+    "de": "Kannst du am Samstag kommen?",
+    "uz": "Shanba kuni kela olasanmi?"
+   },
+   {
+    "de": "Liebe Grüße",
+    "uz": "Salom bilan"
+   }
+  ]
+ },
+ {
+  "id": "email-A2-imtihon-1",
+  "level": "A2",
+  "group": "imtihon",
+  "title": "Imtihon sanasini o‘zgartirish",
+  "situation_de": "Sie haben sich für die Prüfung A2 angemeldet. An dem Tag müssen Sie aber arbeiten. Schreiben Sie an die Sprachschule.",
+  "situation_uz": "A2 imtihoniga yozilgansiz, lekin o‘sha kuni ishlashingiz kerak. Til maktabiga yozing.",
+  "register": "formell",
+  "points": [
+   {
+    "de": "Grund für Ihr Schreiben",
+    "uz": "Yozish sababi"
+   },
+   {
+    "de": "Bitte um einen neuen Termin",
+    "uz": "Yangi sana so‘rash"
+   },
+   {
+    "de": "Frage nach den Kosten",
+    "uz": "To‘lov haqida savol"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "Sehr geehrte Damen und Herren,",
+    "uz": "Hurmatli xonimlar va janoblar,"
+   },
+   {
+    "de": "ich habe mich für die Prüfung am 12. Mai angemeldet.",
+    "uz": "12-maydagi imtihonga yozilgan edim."
+   },
+   {
+    "de": "Leider kann ich nicht teilnehmen, weil ich arbeiten muss.",
+    "uz": "Afsuski, ishlashim kerakligi sababli qatnasha olmayman."
+   },
+   {
+    "de": "Ist es möglich, den Termin zu ändern?",
+    "uz": "Sanani o‘zgartirish mumkinmi?"
+   },
+   {
+    "de": "Ich freue mich auf Ihre Antwort.",
+    "uz": "Javobingizni kutib qolaman."
+   }
+  ]
+ },
+ {
+  "id": "email-A2-ish-1",
+  "level": "A2",
+  "group": "ish",
+  "title": "Hamkasb bilan smena almashish",
+  "situation_de": "Sie arbeiten in einem Hotel. Am Freitag haben Sie Besuch aus Usbekistan und möchten die Schicht tauschen. Schreiben Sie Ihrem Kollegen Tobias.",
+  "situation_uz": "Mehmonxonada ishlaysiz. Juma kuni O‘zbekistondan mehmoningiz keladi va smenani almashtirmoqchisiz. Hamkasbingiz Tobiasga yozing.",
+  "register": "informell",
+  "points": [
+   {
+    "de": "Warum möchten Sie tauschen?",
+    "uz": "Nega almashmoqchisiz?"
+   },
+   {
+    "de": "Welche Schicht bieten Sie an?",
+    "uz": "Qaysi smenani taklif qilasiz?"
+   },
+   {
+    "de": "Bitte um schnelle Antwort",
+    "uz": "Tez javob berishni so‘rang"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "Lieber Tobias,",
+    "uz": "Aziz Tobias,"
+   },
+   {
+    "de": "ich habe eine Bitte an dich.",
+    "uz": "senga bir iltimosim bor."
+   },
+   {
+    "de": "Könntest du am Freitag für mich arbeiten?",
+    "uz": "Juma kuni mening o‘rnimga ishlay olasanmi?"
+   },
+   {
+    "de": "Dafür übernehme ich deine Schicht am Sonntag.",
+    "uz": "Evaziga yakshanbadagi smenangni olaman."
+   },
+   {
+    "de": "Danke dir und bis bald!",
+    "uz": "Rahmat, ko‘rishguncha!"
+   }
+  ]
+ },
+ {
+  "id": "email-A2-klinika-1",
+  "level": "A2",
+  "group": "klinika",
+  "title": "Qabulni ko‘chirish",
+  "situation_de": "Sie haben am Mittwoch einen Termin beim Zahnarzt, aber Sie sind auf einer Dienstreise. Schreiben Sie an die Praxis.",
+  "situation_uz": "Chorshanba kuni tish shifokori qabuliga yozilgansiz, lekin xizmat safaridasiz. Klinikaga yozing.",
+  "register": "formell",
+  "points": [
+   {
+    "de": "Termin absagen und Grund nennen",
+    "uz": "Qabulni bekor qilib, sababini ayting"
+   },
+   {
+    "de": "Neuen Termin vorschlagen",
+    "uz": "Yangi vaqt taklif qiling"
+   },
+   {
+    "de": "Fragen, ob Sie Unterlagen mitbringen müssen",
+    "uz": "Hujjat olib kelish kerakmi, so‘rang"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "Sehr geehrtes Praxisteam,",
+    "uz": "Hurmatli klinika jamoasi,"
+   },
+   {
+    "de": "ich muss meinen Termin am Mittwoch leider absagen.",
+    "uz": "chorshanbadagi qabulimni afsuski bekor qilishim kerak."
+   },
+   {
+    "de": "Passt Ihnen der nächste Montag?",
+    "uz": "Kelasi dushanba sizga to‘g‘ri keladimi?"
+   },
+   {
+    "de": "Soll ich meine Röntgenbilder mitbringen?",
+    "uz": "Rentgen suratlarimni olib kelaymi?"
+   },
+   {
+    "de": "Vielen Dank für Ihr Verständnis.",
+    "uz": "Tushunganingiz uchun katta rahmat."
+   }
+  ]
+ },
+ {
+  "id": "email-A2-kvartira-1",
+  "level": "A2",
+  "group": "kvartira",
+  "title": "Isitish ishlamayapti",
+  "situation_de": "In Ihrer Wohnung funktioniert seit drei Tagen die Heizung nicht. Schreiben Sie Ihrer Vermieterin, Frau Schulz.",
+  "situation_uz": "Kvartirangizda uch kundan beri isitish ishlamayapti. Uy egasi Shults xonimga yozing.",
+  "register": "formell",
+  "points": [
+   {
+    "de": "Problem beschreiben",
+    "uz": "Muammoni tasvirlang"
+   },
+   {
+    "de": "Um Hilfe bitten",
+    "uz": "Yordam so‘rang"
+   },
+   {
+    "de": "Sagen, wann Sie zu Hause sind",
+    "uz": "Qachon uyda bo‘lishingizni ayting"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "Sehr geehrte Frau Schulz,",
+    "uz": "Hurmatli Shults xonim,"
+   },
+   {
+    "de": "seit drei Tagen ist die Heizung kaputt.",
+    "uz": "uch kundan beri isitish buzilgan."
+   },
+   {
+    "de": "In der Wohnung ist es sehr kalt.",
+    "uz": "Kvartira juda sovuq."
+   },
+   {
+    "de": "Könnten Sie bitte einen Handwerker schicken?",
+    "uz": "Iltimos, usta yubora olasizmi?"
+   },
+   {
+    "de": "Ich bin jeden Tag ab 17 Uhr zu Hause.",
+    "uz": "Har kuni soat 17 dan keyin uydaman."
+   }
+  ]
+ },
+ {
+  "id": "email-B1-imtihon-1",
+  "level": "B1",
+  "group": "imtihon",
+  "title": "Kursdan norozilik",
+  "situation_de": "Sie haben einen Intensivkurs B1 besucht. In der Anzeige standen 20 Stunden pro Woche und kleine Gruppen, aber die Realität war anders. Schreiben Sie an die Sprachschule.",
+  "situation_uz": "B1 intensiv kursida o‘qidingiz. E’londa haftasiga 20 soat va kichik guruhlar deyilgan edi, lekin haqiqat boshqacha chiqdi. Til maktabiga yozing.",
+  "register": "formell",
+  "points": [
+   {
+    "de": "Grund des Schreibens",
+    "uz": "Yozish sababi"
+   },
+   {
+    "de": "Was war anders als in der Anzeige?",
+    "uz": "E’londagidan nima farq qildi?"
+   },
+   {
+    "de": "Ihre Forderung, zum Beispiel Geld zurück",
+    "uz": "Talabingiz, masalan pulni qaytarish"
+   },
+   {
+    "de": "Frist für die Antwort",
+    "uz": "Javob muddati"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "ich wende mich an Sie, weil ich mit dem Kurs unzufrieden bin.",
+    "uz": "kursdan norozi bo‘lganim uchun sizga murojaat qilyapman."
+   },
+   {
+    "de": "In Ihrer Anzeige stand, dass …",
+    "uz": "E’loningizda … deb yozilgan edi"
+   },
+   {
+    "de": "Tatsächlich waren wir aber 22 Personen.",
+    "uz": "Aslida esa biz 22 kishi edik."
+   },
+   {
+    "de": "Deshalb bitte ich Sie, mir einen Teil des Geldes zu erstatten.",
+    "uz": "Shu sababli pulning bir qismini qaytarishingizni so‘rayman."
+   },
+   {
+    "de": "Ich erwarte Ihre Antwort bis zum 15. Juni.",
+    "uz": "15-iyungacha javobingizni kutaman."
+   }
+  ]
+ },
+ {
+  "id": "email-B1-ish-1",
+  "level": "B1",
+  "group": "ish",
+  "title": "Mehmonxonaga ishga ariza",
+  "situation_de": "Sie lesen im Internet, dass das Hotel „Seeblick“ eine Aushilfe an der Rezeption sucht. Sie interessieren sich für die Stelle. Schreiben Sie an Herrn Winter.",
+  "situation_uz": "Internetda “Seeblick” mehmonxonasi qabulxonaga yordamchi xodim qidirayotganini o‘qidingiz. Bu ish sizni qiziqtiradi. Vinter janobga yozing.",
+  "register": "formell",
+  "points": [
+   {
+    "de": "Wo haben Sie die Anzeige gelesen?",
+    "uz": "E’lonni qayerda o‘qidingiz?"
+   },
+   {
+    "de": "Ihre Erfahrung und Sprachkenntnisse",
+    "uz": "Tajribangiz va til bilishingiz"
+   },
+   {
+    "de": "Warum passt die Stelle zu Ihnen?",
+    "uz": "Nega bu ish sizga mos?"
+   },
+   {
+    "de": "Fragen zu Arbeitszeit und Gehalt",
+    "uz": "Ish vaqti va maosh haqida savollar"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "mit großem Interesse habe ich Ihre Anzeige gelesen.",
+    "uz": "e’loningizni katta qiziqish bilan o‘qidim."
+   },
+   {
+    "de": "Ich habe bereits zwei Jahre in einem Restaurant gearbeitet.",
+    "uz": "Men allaqachon ikki yil restoranda ishlaganman."
+   },
+   {
+    "de": "Ich spreche Usbekisch, Russisch und gut Deutsch.",
+    "uz": "Men o‘zbekcha, ruscha va nemischani yaxshi bilaman."
+   },
+   {
+    "de": "Ich würde gern wissen, wie die Arbeitszeiten sind.",
+    "uz": "Ish vaqti qandayligini bilmoqchi edim."
+   },
+   {
+    "de": "Über eine Einladung zu einem Gespräch würde ich mich sehr freuen.",
+    "uz": "Suhbatga taklif qilsangiz, juda xursand bo‘lardim."
+   }
+  ]
+ },
+ {
+  "id": "email-B1-klinika-1",
+  "level": "B1",
+  "group": "klinika",
+  "title": "Klinikada amaliyot",
+  "situation_de": "Sie studieren Zahnmedizin und möchten im Sommer ein Praktikum in einer deutschen Zahnklinik machen. Schreiben Sie an Frau Dr. Neumann.",
+  "situation_uz": "Stomatologiya fakultetida o‘qiysiz va yozda Germaniya tish klinikasida amaliyot o‘tamoqchisiz. Doktor Noymann xonimga yozing.",
+  "register": "formell",
+  "points": [
+   {
+    "de": "Sich vorstellen",
+    "uz": "O‘zingizni tanishtiring"
+   },
+   {
+    "de": "Warum gerade diese Klinik?",
+    "uz": "Nega aynan shu klinika?"
+   },
+   {
+    "de": "Zeitraum des Praktikums",
+    "uz": "Amaliyot muddati"
+   },
+   {
+    "de": "Fragen zu Unterlagen und Unterkunft",
+    "uz": "Hujjat va turar joy haqida savollar"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "ich studiere im dritten Jahr Zahnmedizin in Taschkent.",
+    "uz": "Toshkentda stomatologiya bo‘yicha uchinchi kursda o‘qiyman."
+   },
+   {
+    "de": "Ich interessiere mich besonders für Kieferorthopädie.",
+    "uz": "Meni ayniqsa ortodontiya qiziqtiradi."
+   },
+   {
+    "de": "Das Praktikum würde ich gern von Juli bis August machen.",
+    "uz": "Amaliyotni iyuldan avgustgacha o‘tamoqchi edim."
+   },
+   {
+    "de": "Welche Unterlagen brauchen Sie von mir?",
+    "uz": "Mendan qanday hujjatlar kerak?"
+   },
+   {
+    "de": "Für Ihre Mühe danke ich Ihnen im Voraus.",
+    "uz": "Yordamingiz uchun oldindan rahmat."
+   }
+  ]
+ },
+ {
+  "id": "email-B1-kvartira-1",
+  "level": "B1",
+  "group": "kvartira",
+  "title": "E’londagi kvartira haqida so‘rash",
+  "situation_de": "Sie suchen eine Wohnung und haben eine interessante Anzeige gefunden: 2 Zimmer, 55 m², ab 1. September. Schreiben Sie dem Vermieter, Herrn Lorenz.",
+  "situation_uz": "Kvartira qidiryapsiz va qiziq e’lon topdingiz: 2 xona, 55 m², 1-sentabrdan. Uy egasi Lorents janobga yozing.",
+  "register": "formell",
+  "points": [
+   {
+    "de": "Sich kurz vorstellen",
+    "uz": "O‘zingizni qisqa tanishtiring"
+   },
+   {
+    "de": "Interesse an der Wohnung begründen",
+    "uz": "Nega bu kvartira qiziq?"
+   },
+   {
+    "de": "Fragen zu Nebenkosten und Kaution",
+    "uz": "Kommunal to‘lov va garov haqida savollar"
+   },
+   {
+    "de": "Besichtigungstermin vorschlagen",
+    "uz": "Ko‘rish uchun vaqt taklif qiling"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "mit großem Interesse habe ich Ihre Wohnungsanzeige gelesen.",
+    "uz": "kvartira haqidagi e’loningizni katta qiziqish bilan o‘qidim."
+   },
+   {
+    "de": "Die Lage wäre ideal für mich, weil ich in der Nähe arbeite.",
+    "uz": "Joylashuvi men uchun juda qulay, chunki yaqinida ishlayman."
+   },
+   {
+    "de": "Sind die Nebenkosten in der Miete enthalten?",
+    "uz": "Kommunal to‘lovlar ijara haqiga kiradimi?"
+   },
+   {
+    "de": "Wäre eine Besichtigung am Samstag möglich?",
+    "uz": "Shanba kuni ko‘rish mumkinmi?"
+   },
+   {
+    "de": "Ich rauche nicht und habe keine Haustiere.",
+    "uz": "Chekmayman va uy hayvonim yo‘q."
+   }
+  ]
+ },
+ {
+  "id": "email-B2-imtihon-1",
+  "level": "B2",
+  "group": "imtihon",
+  "title": "Universitet qabul komissiyasiga",
+  "situation_de": "Sie haben sich um einen Studienplatz beworben. Die Universität hat Ihre Unterlagen abgelehnt, weil angeblich ein Sprachzertifikat fehlt. Sie haben es aber rechtzeitig geschickt. Schreiben Sie an das Studierendensekretariat.",
+  "situation_uz": "O‘qishga hujjat topshirdingiz. Universitet til sertifikati yo‘qligi sababli rad etdi, siz esa uni o‘z vaqtida yuborgansiz. Talabalar bo‘limiga yozing.",
+  "register": "formell",
+  "points": [
+   {
+    "de": "Bezug auf die Ablehnung nehmen",
+    "uz": "Rad javobiga ishora qiling"
+   },
+   {
+    "de": "Den Sachverhalt genau darstellen",
+    "uz": "Vaziyatni aniq bayon qiling"
+   },
+   {
+    "de": "Beweise nennen und beifügen",
+    "uz": "Dalillarni ayting va ilova qiling"
+   },
+   {
+    "de": "Um erneute Prüfung und schnelle Antwort bitten",
+    "uz": "Qayta ko‘rib chiqish va tez javobni so‘rang"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "ich beziehe mich auf Ihr Schreiben vom 3. August.",
+    "uz": "3-avgustdagi xatingizga murojaat qilyapman."
+   },
+   {
+    "de": "Offenbar liegt hier ein Missverständnis vor.",
+    "uz": "Aftidan, bu yerda tushunmovchilik bor."
+   },
+   {
+    "de": "Wie Sie der beigefügten Bestätigung entnehmen können, …",
+    "uz": "Ilova qilingan tasdiqnomadan ko‘rishingiz mumkinki, …"
+   },
+   {
+    "de": "Ich bitte Sie daher, meinen Antrag erneut zu prüfen.",
+    "uz": "Shu bois arizamni qayta ko‘rib chiqishingizni so‘rayman."
+   },
+   {
+    "de": "Für Rückfragen stehe ich Ihnen jederzeit zur Verfügung.",
+    "uz": "Savollar bo‘lsa, istalgan vaqtda javob berishga tayyorman."
+   }
+  ]
+ },
+ {
+  "id": "email-B2-ish-1",
+  "level": "B2",
+  "group": "ish",
+  "title": "Uydan ishlash bo‘yicha taklif",
+  "situation_de": "In Ihrer Firma soll das Homeoffice komplett abgeschafft werden. Sie finden diese Entscheidung nicht sinnvoll. Schreiben Sie an Ihre Abteilungsleiterin, Frau Dr. Hartmann.",
+  "situation_uz": "Kompaniyangizda uydan ishlash butunlay bekor qilinmoqchi. Bu qarorni to‘g‘ri deb hisoblamaysiz. Bo‘lim boshlig‘i doktor Hartmann xonimga yozing.",
+  "register": "formell",
+  "points": [
+   {
+    "de": "Verständnis für die Gründe der Firma zeigen",
+    "uz": "Kompaniya sabablarini tushunishingizni bildiring"
+   },
+   {
+    "de": "Vorteile des Homeoffice begründen",
+    "uz": "Uydan ishlash afzalliklarini asoslang"
+   },
+   {
+    "de": "Einen Kompromiss vorschlagen",
+    "uz": "Murosa taklif qiling"
+   },
+   {
+    "de": "Um ein Gespräch bitten",
+    "uz": "Suhbat so‘rang"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "mit großer Sorge habe ich von der geplanten Änderung erfahren.",
+    "uz": "rejalashtirilgan o‘zgarish haqida katta tashvish bilan eshitdim."
+   },
+   {
+    "de": "Einerseits kann ich nachvollziehen, dass …, andererseits …",
+    "uz": "Bir tomondan … tushunaman, ikkinchi tomondan …"
+   },
+   {
+    "de": "Studien belegen, dass viele Beschäftigte zu Hause konzentrierter arbeiten.",
+    "uz": "Tadqiqotlar ko‘p xodimlar uyda diqqat bilan ishlashini ko‘rsatadi."
+   },
+   {
+    "de": "Mein Vorschlag wäre, zwei feste Bürotage einzuführen.",
+    "uz": "Taklifim — ikkita qat’iy ofis kunini joriy etish."
+   },
+   {
+    "de": "Ich würde mich freuen, wenn wir darüber persönlich sprechen könnten.",
+    "uz": "Bu haqda shaxsan gaplasha olsak, xursand bo‘lardim."
+   }
+  ]
+ },
+ {
+  "id": "email-B2-klinika-1",
+  "level": "B2",
+  "group": "klinika",
+  "title": "Klinikadagi hisob bo‘yicha e’tiroz",
+  "situation_de": "Nach einer Zahnbehandlung haben Sie eine Rechnung erhalten, die deutlich höher ist als der Kostenvoranschlag. Schreiben Sie an die Praxisleitung.",
+  "situation_uz": "Tish davolashdan keyin olingan hisob dastlabki hisob-kitobdan ancha baland chiqdi. Klinika rahbariyatiga yozing.",
+  "register": "formell",
+  "points": [
+   {
+    "de": "Behandlung und Rechnung nennen",
+    "uz": "Davolash va hisobni ayting"
+   },
+   {
+    "de": "Unterschied zum Kostenvoranschlag erklären",
+    "uz": "Dastlabki narxdan farqini tushuntiring"
+   },
+   {
+    "de": "Eine genaue Aufstellung verlangen",
+    "uz": "Batafsil hisobotni talab qiling"
+   },
+   {
+    "de": "Weiteres Vorgehen ankündigen",
+    "uz": "Keyingi qadamingizni bildiring"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "am 4. März wurde bei Ihnen eine Wurzelbehandlung durchgeführt.",
+    "uz": "4-mart kuni sizda ildiz kanali davolandi."
+   },
+   {
+    "de": "Der Rechnungsbetrag weicht erheblich vom Kostenvoranschlag ab.",
+    "uz": "Hisob summasi dastlabki narxdan sezilarli farq qiladi."
+   },
+   {
+    "de": "Über zusätzliche Kosten wurde ich nicht informiert.",
+    "uz": "Qo‘shimcha xarajatlar haqida menga aytilmagan."
+   },
+   {
+    "de": "Ich bitte um eine detaillierte Aufstellung aller Leistungen.",
+    "uz": "Barcha xizmatlarning batafsil ro‘yxatini so‘rayman."
+   },
+   {
+    "de": "Bis zur Klärung werde ich den strittigen Betrag nicht überweisen.",
+    "uz": "Masala oydinlashguncha bahsli summani o‘tkazmayman."
+   }
+  ]
+ },
+ {
+  "id": "email-B2-kvartira-1",
+  "level": "B2",
+  "group": "kvartira",
+  "title": "Mog‘or va ijara haqini kamaytirish",
+  "situation_de": "In Ihrem Schlafzimmer hat sich Schimmel gebildet. Trotz mehrerer Telefonate hat die Hausverwaltung nichts unternommen. Schreiben Sie an die Hausverwaltung.",
+  "situation_uz": "Yotoqxonangizda mog‘or paydo bo‘ldi. Bir necha qo‘ng‘iroqqa qaramay, uy boshqaruvi hech narsa qilmadi. Uy boshqaruviga yozing.",
+  "register": "formell",
+  "points": [
+   {
+    "de": "Mangel genau beschreiben",
+    "uz": "Nuqsonni aniq tasvirlang"
+   },
+   {
+    "de": "Bisherige Kontakte erwähnen",
+    "uz": "Oldingi murojaatlarni eslating"
+   },
+   {
+    "de": "Folgen für die Gesundheit nennen",
+    "uz": "Sog‘liqqa ta’sirini ayting"
+   },
+   {
+    "de": "Frist setzen und Mietminderung ankündigen",
+    "uz": "Muddat qo‘ying va ijarani kamaytirishni bildiring"
+   }
+  ],
+  "phrases": [
+   {
+    "de": "hiermit zeige ich folgenden Mangel an:",
+    "uz": "shu orqali quyidagi nuqsonni ma’lum qilaman:"
+   },
+   {
+    "de": "Obwohl ich Sie bereits dreimal telefonisch informiert habe, …",
+    "uz": "Sizga uch marta telefonda aytganimga qaramay, …"
+   },
+   {
+    "de": "Schimmel stellt eine ernste Gefahr für die Gesundheit dar.",
+    "uz": "Mog‘or sog‘liq uchun jiddiy xavf tug‘diradi."
+   },
+   {
+    "de": "Ich fordere Sie auf, den Mangel bis zum 30. November zu beseitigen.",
+    "uz": "Nuqsonni 30-noyabrgacha bartaraf etishingizni talab qilaman."
+   },
+   {
+    "de": "Andernfalls sehe ich mich gezwungen, die Miete zu mindern.",
+    "uz": "Aks holda ijara haqini kamaytirishga majbur bo‘laman."
+   }
+  ]
+ }
+]

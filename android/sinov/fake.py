@@ -1,0 +1,82 @@
+"""Telefonsiz sinov serveri (127.0.0.1:8765): haqiqiy sahifalar va core/, lekin AI, ovoz, Google va yangi versiya javoblari soxta."""
+import sys,os,shutil
+from pathlib import Path
+P=str(Path(__file__).resolve().parents[1])
+sys.path.insert(0,P); H='/tmp/dev'; shutil.rmtree(H,ignore_errors=True); os.makedirs(H); os.environ['DEV_HOME']=H
+import dev_server as d
+from mobile import state
+import types,time as _t
+U=types.ModuleType('core.updates')
+class UE(Exception): pass
+U.UpdateError=UE
+def ck(p):
+    m=open('/tmp/upd').read().strip() if os.path.exists('/tmp/upd') else ''
+    if m=='net': raise UE('Internet yo‘q.')
+    return types.SimpleNamespace(version='2.8.0',notes='',size=24700000) if m else None
+def dl(r,f,p,c):
+    for i in range(0,101,10):
+        if c(): raise UE('bekor')
+        if i==50 and open('/tmp/upd').read().strip()=='bad': raise UE('Yuklangan fayl buzilgan. Qayta urinib ko‘ring.')
+        p(i); _t.sleep(.3)
+    q=f/f'DeutschMaster_AI_{r.version}.apk'; q.write_bytes(b'x'); return q
+U.check=ck; U.download=dl
+if not os.path.exists(P+'/app/src/main/python/core/updates.py') or os.path.exists('/tmp/stubupd'):
+    import core; sys.modules['core.updates']=U; core.updates=U
+state.start(H,str(d.MAIN/'assets/res'),d.Browser())
+from core import tts_stt,config
+from core.ai_client import AIError
+wav=(d.MAIN/'assets/res/assets/sounds/marimba.wav').read_bytes()[:30000]
+def syn(ph):
+    for p in ph: p.cache_path().write_bytes(wav)
+    return []
+tts_stt.synthesize_parts=syn
+from core import srs
+E=state.State.engine
+E.tutor_reply=lambda h,**k: dict(segments=[dict(lang='uz',text='Kema nemischada'),dict(lang='de',text='das Schiff.')],text='Kema nemischada das Schiff.',correction=dict(you_said='Ich bin heißen',correct='Ich heiße Ali',why='heißen fe’li o‘zi yetadi.'),new_words=[dict(lemma='Rakete',pos='n',article='die',plural='Raketen',uz='raketa')],used=[w['id'] for w in k['practice'][:1]],missed=[w['id'] for w in k['practice'][1:2]])
+E_old=lambda l,w,g: dict(uz='Men har kuni nemis tilini o‘rganaman.',de='Ich lerne jeden Tag Deutsch.',hint='Fe’l ikkinchi o‘rinda.',words=[srs.headword(x) for x in w])
+ok=dict(ok=True,note='');E.analyse_sentence=lambda *a,**k:dict(message='',status='minor',artikel=ok,wortstellung=dict(ok=False,note='Fe’l 2-o‘rinda turadi.'),verb=ok,kasus=ok,natural='Ich lerne jeden Tag Deutsch.',natural_note='',wrong_words=[])
+E.second_opinion=lambda i,a,l:dict(ok=True,note='Bu ham to‘g‘ri variant.')
+state.State.client.has_any_key=lambda *a:True
+E.grade_writing=lambda *a:dict(total=72,scores=[dict(title='Grammatika',score=18,max=25,comment='Yaxshi')],checks=[dict(label='Punkt 1',ok=True,comment='bor')],corrections=[dict(original='Ich bin gehen',corrected='Ich gehe',type='Fe’l',why='bin ortiqcha')],model_text='Liebe Anna,\nich komme.',summary='Yaxshi harakat.')
+E.explain_word=lambda w,s,l:dict(lemma=w,pos='x',article='',plural='',forms='',uz='AI ma’nosi',note='Shu gapdagi izoh.')
+E.translate=lambda s,l:dict(uz='Bu gapning tarjimasi.',note='Izoh.')
+state.State.client.available=lambda:dict(gemini=True,groq=False)
+from core import dates
+from datetime import datetime,timedelta
+dates.now=lambda:datetime.now()+timedelta(days=int(open('/tmp/days').read()) if os.path.exists('/tmp/days') else 0)
+real=E.grade_exam
+def down():
+    if os.path.exists('/tmp/noai'): raise AIError('network','Internet yo‘q.')
+E.grade_letter=lambda l,t,v:(down(),dict(share=.8,marks=[(u.title,'half' if i else 'full','Izoh '+u.title) for i,u in enumerate(l.units)],corrected='Ich heiße Ali.',summary='Yaxshi.'))[1]
+E.check_translation=lambda t,a:(down(),dict(lines=[dict(result=['full','half','none'][i%3],comment='AI izohi.' if i%3 else '',better='',missed=[l.de.split()[-1].strip('.?!')] if i%3 else []) for i,l in enumerate(t.lines)],summary='Umumiy xulosa.'))[1]
+def grade(a,g):
+    if not os.path.exists('/tmp/grade'): return real(a,g)
+    for u in a.waiting()[g]: a.mark(u,.75,'AI izohi','Besser so.')
+    return dict(summary='Umumiy maslahat '+g,corrected='Korrigiert')
+E.grade_exam=grade
+import requests,threading,time
+from urllib.parse import urlsplit,parse_qs
+from core import google_drive as g
+class R:
+    def __init__(s,c,b=None,content=b''): s.status_code,s._b,s.content,s.ok=c,b or {},content,c<400
+    def json(s): return s._b
+drive={}; opened=[]; flags={'api':0}
+def request(m,u,**k):
+    if u==g.PROFILE: return R(200,{'email':'test@example.com'})
+    flags['api']+=1
+    if flags['api']<2: return R(403,{'error':{'status':'SERVICE_DISABLED'}})
+    if m=='GET' and u==g.FILES: return R(200,{'files':[{'id':'1'}] if 'f' in drive else []})
+    if m=='GET': return R(200,content=drive['f'])
+    if 'multipart' in str(k.get('params')): drive['f']=b''; return R(200)
+    drive['f']=k['data']; return R(200)
+A=state.State.sync.account; A._http.request=request
+if os.path.exists('/tmp/onestep'): A._shared=dict(client_id='99-shared',client_secret='z')
+A._http.post=lambda u,data,timeout: R(200,{'access_token':'a','refresh_token':'r','scope':g.SCOPES,'expires_in':3600})
+def openUrl(self,u):
+    opened.append(u); print('OPEN',u[:90],flush=True)
+    if u.startswith(g.AUTH):
+        q=parse_qs(urlsplit(u).query)
+        threading.Timer(2.5,lambda: requests.get(q['redirect_uri'][0],params=dict(code='c',state=q['state'][0]))).start()
+d.Browser.openUrl=openUrl
+if len(sys.argv)>1: state.State.db.set_setting('tutor','friend_f')
+d.ThreadingHTTPServer(('127.0.0.1',8765),d.Handler).serve_forever()

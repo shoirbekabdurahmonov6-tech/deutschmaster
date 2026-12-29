@@ -1,0 +1,725 @@
+[
+ {
+  "id": "listening-A1-MR",
+  "level": "A1",
+  "group": "MR",
+  "title": "Restoranda buyurtma",
+  "intro": "Mijoz va ofitsiant restoranda gaplashyapti.",
+  "lines": [
+   {
+    "speaker": "Kellnerin",
+    "gender": "female",
+    "text": "Guten Abend! Was möchten Sie trinken?"
+   },
+   {
+    "speaker": "Gast",
+    "gender": "male",
+    "text": "Guten Abend. Ich nehme ein Wasser, bitte."
+   },
+   {
+    "speaker": "Kellnerin",
+    "gender": "female",
+    "text": "Gern. Und was möchten Sie essen?"
+   },
+   {
+    "speaker": "Gast",
+    "gender": "male",
+    "text": "Haben Sie heute Suppe?"
+   },
+   {
+    "speaker": "Kellnerin",
+    "gender": "female",
+    "text": "Ja, wir haben Tomatensuppe. Sie kostet fünf Euro."
+   },
+   {
+    "speaker": "Gast",
+    "gender": "male",
+    "text": "Gut, dann nehme ich die Suppe und einen Salat. Kein Fleisch, bitte."
+   },
+   {
+    "speaker": "Kellnerin",
+    "gender": "female",
+    "text": "Kein Problem. Das Essen kommt in zehn Minuten."
+   }
+  ],
+  "questions": [
+   {
+    "question": "Was trinkt der Gast?",
+    "options": [
+     "Tee",
+     "Wasser",
+     "Kaffee"
+    ],
+    "correct": 1,
+    "why": "“Ich nehme ein Wasser” deydi."
+   },
+   {
+    "question": "Wie viel kostet die Suppe?",
+    "options": [
+     "Fünf Euro",
+     "Sieben Euro",
+     "Zehn Euro"
+    ],
+    "correct": 0,
+    "why": "“Sie kostet fünf Euro” deyiladi."
+   },
+   {
+    "question": "Was isst der Gast nicht?",
+    "options": [
+     "Salat",
+     "Suppe",
+     "Fleisch"
+    ],
+    "correct": 2,
+    "why": "“Kein Fleisch, bitte” deydi."
+   },
+   {
+    "question": "Wann kommt das Essen?",
+    "options": [
+     "In fünf Minuten",
+     "In zehn Minuten",
+     "In zwanzig Minuten"
+    ],
+    "correct": 1,
+    "why": "“Das Essen kommt in zehn Minuten” deyiladi."
+   }
+  ]
+ },
+ {
+  "id": "listening-A1-TI",
+  "level": "A1",
+  "group": "TI",
+  "title": "Klinikaga qo‘ng‘iroq",
+  "intro": "Bemor tish klinikasiga qo‘ng‘iroq qilyapti.",
+  "lines": [
+   {
+    "speaker": "Praxis",
+    "gender": "female",
+    "text": "Zahnarztpraxis Doktor Vogel, guten Morgen!"
+   },
+   {
+    "speaker": "Herr Karimov",
+    "gender": "male",
+    "text": "Guten Morgen, mein Name ist Karimov. Ich habe Zahnschmerzen. Haben Sie heute einen Termin?"
+   },
+   {
+    "speaker": "Praxis",
+    "gender": "female",
+    "text": "Heute leider nicht. Aber morgen um neun Uhr ist noch frei."
+   },
+   {
+    "speaker": "Herr Karimov",
+    "gender": "male",
+    "text": "Um neun arbeite ich. Geht es auch am Nachmittag?"
+   },
+   {
+    "speaker": "Praxis",
+    "gender": "female",
+    "text": "Ja, um fünfzehn Uhr."
+   },
+   {
+    "speaker": "Herr Karimov",
+    "gender": "male",
+    "text": "Sehr gut. Vielen Dank!"
+   },
+   {
+    "speaker": "Praxis",
+    "gender": "female",
+    "text": "Bitte bringen Sie Ihre Versicherungskarte mit. Auf Wiederhören!"
+   }
+  ],
+  "questions": [
+   {
+    "question": "Warum ruft Herr Karimov an?",
+    "options": [
+     "Er hat Zahnschmerzen.",
+     "Er sucht Arbeit.",
+     "Er braucht Medikamente."
+    ],
+    "correct": 0,
+    "why": "“Ich habe Zahnschmerzen” deydi."
+   },
+   {
+    "question": "Wann ist sein Termin?",
+    "options": [
+     "Heute um neun Uhr",
+     "Morgen um neun Uhr",
+     "Morgen um fünfzehn Uhr"
+    ],
+    "correct": 2,
+    "why": "Ertaga soat to‘qqizda u ishlaydi, shuning uchun “um fünfzehn Uhr” kelishiladi."
+   },
+   {
+    "question": "Was soll er mitbringen?",
+    "options": [
+     "Geld",
+     "Seine Versicherungskarte",
+     "Ein Rezept"
+    ],
+    "correct": 1,
+    "why": "“Bitte bringen Sie Ihre Versicherungskarte mit” deyiladi."
+   }
+  ]
+ },
+ {
+  "id": "listening-A2-SA",
+  "level": "A2",
+  "group": "SA",
+  "title": "Vokzalda",
+  "intro": "Yo‘lovchi ma’lumot stolida savol beryapti.",
+  "lines": [
+   {
+    "speaker": "Reisende",
+    "gender": "female",
+    "text": "Entschuldigung, ich möchte nach München fahren. Fährt der Zug um zehn Uhr fünfzehn?"
+   },
+   {
+    "speaker": "Mitarbeiter",
+    "gender": "male",
+    "text": "Normalerweise ja, aber heute hat er leider vierzig Minuten Verspätung."
+   },
+   {
+    "speaker": "Reisende",
+    "gender": "female",
+    "text": "Oh nein! Ich habe um vierzehn Uhr ein Vorstellungsgespräch. Gibt es eine andere Möglichkeit?"
+   },
+   {
+    "speaker": "Mitarbeiter",
+    "gender": "male",
+    "text": "Sie können den Zug um zehn Uhr dreißig nehmen. Dann müssen Sie aber in Nürnberg umsteigen."
+   },
+   {
+    "speaker": "Reisende",
+    "gender": "female",
+    "text": "Ist das teurer?"
+   },
+   {
+    "speaker": "Mitarbeiter",
+    "gender": "male",
+    "text": "Nein, Ihre Fahrkarte ist auch für diesen Zug gültig. Er fährt von Gleis sieben ab."
+   },
+   {
+    "speaker": "Reisende",
+    "gender": "female",
+    "text": "Wunderbar. Wann bin ich dann in München?"
+   },
+   {
+    "speaker": "Mitarbeiter",
+    "gender": "male",
+    "text": "Um dreizehn Uhr zehn. Sie kommen also pünktlich zu Ihrem Gespräch."
+   },
+   {
+    "speaker": "Reisende",
+    "gender": "female",
+    "text": "Vielen Dank, Sie haben mir sehr geholfen!"
+   }
+  ],
+  "questions": [
+   {
+    "question": "Welches Problem gibt es?",
+    "options": [
+     "Der Zug fällt aus.",
+     "Der Zug hat Verspätung.",
+     "Die Fahrkarte ist verloren."
+    ],
+    "correct": 1,
+    "why": "“Heute hat er leider vierzig Minuten Verspätung” deyiladi."
+   },
+   {
+    "question": "Warum fährt die Frau nach München?",
+    "options": [
+     "Sie macht Urlaub.",
+     "Sie besucht Freunde.",
+     "Sie hat ein Vorstellungsgespräch."
+    ],
+    "correct": 2,
+    "why": "“Ich habe um vierzehn Uhr ein Vorstellungsgespräch” deydi."
+   },
+   {
+    "question": "Was muss sie in Nürnberg machen?",
+    "options": [
+     "Umsteigen",
+     "Eine Fahrkarte kaufen",
+     "Übernachten"
+    ],
+    "correct": 0,
+    "why": "“Dann müssen Sie aber in Nürnberg umsteigen” deyiladi."
+   },
+   {
+    "question": "Was ist richtig?",
+    "options": [
+     "Sie muss mehr bezahlen.",
+     "Der Zug fährt von Gleis sieben ab.",
+     "Sie kommt zu spät."
+    ],
+    "correct": 1,
+    "why": "“Er fährt von Gleis sieben ab” deyiladi, qo‘shimcha to‘lov yo‘q."
+   }
+  ]
+ },
+ {
+  "id": "listening-A2-UJ",
+  "level": "A2",
+  "group": "UJ",
+  "title": "Yangi kvartira",
+  "intro": "Ikki do‘st yangi kvartira haqida gaplashyapti.",
+  "lines": [
+   {
+    "speaker": "Jan",
+    "gender": "male",
+    "text": "Hallo Mira! Ich habe gehört, dass du umgezogen bist."
+   },
+   {
+    "speaker": "Mira",
+    "gender": "female",
+    "text": "Ja, letzte Woche. Die neue Wohnung ist kleiner, aber sie liegt viel näher an der Universität."
+   },
+   {
+    "speaker": "Jan",
+    "gender": "male",
+    "text": "Und wie hoch ist die Miete?"
+   },
+   {
+    "speaker": "Mira",
+    "gender": "female",
+    "text": "Vierhundertfünfzig Euro, die Heizung ist schon dabei."
+   },
+   {
+    "speaker": "Jan",
+    "gender": "male",
+    "text": "Das ist günstig! Hast du schon Möbel?"
+   },
+   {
+    "speaker": "Mira",
+    "gender": "female",
+    "text": "Ein Bett und einen Schreibtisch habe ich. Aber mir fehlt noch ein Kühlschrank."
+   },
+   {
+    "speaker": "Jan",
+    "gender": "male",
+    "text": "Meine Schwester verkauft gerade ihren Kühlschrank, weil sie ins Ausland geht. Soll ich sie fragen?"
+   },
+   {
+    "speaker": "Mira",
+    "gender": "female",
+    "text": "Das wäre super! Komm doch am Sonntag zum Kaffee, dann zeige ich dir alles."
+   }
+  ],
+  "questions": [
+   {
+    "question": "Warum ist die neue Wohnung gut für Mira?",
+    "options": [
+     "Sie ist größer.",
+     "Sie liegt näher an der Universität.",
+     "Sie hat einen Garten."
+    ],
+    "correct": 1,
+    "why": "“Sie liegt viel näher an der Universität” deydi."
+   },
+   {
+    "question": "Was ist in der Miete enthalten?",
+    "options": [
+     "Die Heizung",
+     "Das Internet",
+     "Die Möbel"
+    ],
+    "correct": 0,
+    "why": "“Die Heizung ist schon dabei” deydi."
+   },
+   {
+    "question": "Was braucht Mira noch?",
+    "options": [
+     "Ein Bett",
+     "Einen Schreibtisch",
+     "Einen Kühlschrank"
+    ],
+    "correct": 2,
+    "why": "“Mir fehlt noch ein Kühlschrank” deydi."
+   },
+   {
+    "question": "Warum verkauft Jans Schwester ihren Kühlschrank?",
+    "options": [
+     "Er ist kaputt.",
+     "Sie geht ins Ausland.",
+     "Sie braucht Geld."
+    ],
+    "correct": 1,
+    "why": "“Weil sie ins Ausland geht” deyiladi."
+   }
+  ]
+ },
+ {
+  "id": "listening-B1-IK",
+  "level": "B1",
+  "group": "IK",
+  "title": "Ish suhbati",
+  "intro": "Nomzod mehmonxona menejeri bilan suhbatlashyapti.",
+  "lines": [
+   {
+    "speaker": "Frau Winter",
+    "gender": "female",
+    "text": "Guten Tag, Herr Rashidov. Schön, dass Sie da sind. Erzählen Sie uns doch kurz, warum Sie sich bei uns beworben haben."
+   },
+   {
+    "speaker": "Herr Rashidov",
+    "gender": "male",
+    "text": "Guten Tag. Ich habe in Samarkand drei Jahre an der Rezeption gearbeitet. Jetzt mache ich hier einen Sprachkurs und möchte wieder in meinem Beruf arbeiten."
+   },
+   {
+    "speaker": "Frau Winter",
+    "gender": "female",
+    "text": "Das klingt gut. Was hat Ihnen an der Arbeit besonders gefallen?"
+   },
+   {
+    "speaker": "Herr Rashidov",
+    "gender": "male",
+    "text": "Der Kontakt mit Gästen aus verschiedenen Ländern. Manchmal gab es Beschwerden, aber meistens konnte ich eine Lösung finden, mit der alle zufrieden waren."
+   },
+   {
+    "speaker": "Frau Winter",
+    "gender": "female",
+    "text": "Bei uns müssten Sie auch am Wochenende arbeiten. Wäre das ein Problem?"
+   },
+   {
+    "speaker": "Herr Rashidov",
+    "gender": "male",
+    "text": "Nein, solange ich am Dienstag und Donnerstag vormittags meinen Kurs besuchen kann."
+   },
+   {
+    "speaker": "Frau Winter",
+    "gender": "female",
+    "text": "Das lässt sich organisieren. Wir würden Ihnen zuerst eine Probewoche anbieten, die natürlich bezahlt wird."
+   },
+   {
+    "speaker": "Herr Rashidov",
+    "gender": "male",
+    "text": "Sehr gern. Wann könnte ich anfangen?"
+   },
+   {
+    "speaker": "Frau Winter",
+    "gender": "female",
+    "text": "Am ersten März. Den Vertrag schicke ich Ihnen per E-Mail. Lesen Sie ihn bitte genau durch."
+   }
+  ],
+  "questions": [
+   {
+    "question": "Welche Erfahrung hat Herr Rashidov?",
+    "options": [
+     "Er hat als Koch gearbeitet.",
+     "Er hat drei Jahre an einer Rezeption gearbeitet.",
+     "Er hat ein Hotel geleitet."
+    ],
+    "correct": 1,
+    "why": "“Ich habe in Samarkand drei Jahre an der Rezeption gearbeitet” deydi."
+   },
+   {
+    "question": "Was sagt er über Beschwerden?",
+    "options": [
+     "Er hat meistens eine Lösung gefunden.",
+     "Es gab nie welche.",
+     "Sein Chef hat sich darum gekümmert."
+    ],
+    "correct": 0,
+    "why": "“Meistens konnte ich eine Lösung finden” deydi."
+   },
+   {
+    "question": "Unter welcher Bedingung arbeitet er am Wochenende?",
+    "options": [
+     "Er bekommt mehr Geld.",
+     "Er kann seinen Kurs weiter besuchen.",
+     "Er muss nicht abends arbeiten."
+    ],
+    "correct": 1,
+    "why": "“Solange ich … meinen Kurs besuchen kann” deydi."
+   },
+   {
+    "question": "Was bekommt er zuerst?",
+    "options": [
+     "Einen festen Vertrag für ein Jahr",
+     "Eine unbezahlte Ausbildung",
+     "Eine bezahlte Probewoche"
+    ],
+    "correct": 2,
+    "why": "“Eine Probewoche …, die natürlich bezahlt wird” deyiladi."
+   }
+  ]
+ },
+ {
+  "id": "listening-B1-TA",
+  "level": "B1",
+  "group": "TA",
+  "title": "Imtihonga tayyorgarlik",
+  "intro": "Ikki kursdosh B1 imtihoniga tayyorgarlik haqida gaplashyapti.",
+  "lines": [
+   {
+    "speaker": "Lena",
+    "gender": "female",
+    "text": "Du siehst müde aus, Timur. Hast du wieder die ganze Nacht gelernt?"
+   },
+   {
+    "speaker": "Timur",
+    "gender": "male",
+    "text": "Ja, die Prüfung ist schon in zwei Wochen. Vor dem Schreiben habe ich keine Angst, aber beim Hören verstehe ich oft nur die Hälfte."
+   },
+   {
+    "speaker": "Lena",
+    "gender": "female",
+    "text": "Das ging mir früher genauso. Mir hat es geholfen, jeden Tag zwanzig Minuten Radio zu hören, statt einmal in der Woche drei Stunden zu üben."
+   },
+   {
+    "speaker": "Timur",
+    "gender": "male",
+    "text": "Aber im Radio sprechen sie so schnell!"
+   },
+   {
+    "speaker": "Lena",
+    "gender": "female",
+    "text": "Am Anfang verstehst du wenig, das ist normal. Achte zuerst nur auf das Thema und erst beim zweiten Mal auf die Details."
+   },
+   {
+    "speaker": "Timur",
+    "gender": "male",
+    "text": "Gute Idee. Wollen wir vielleicht zusammen üben? Du könntest mir Fragen stellen."
+   },
+   {
+    "speaker": "Lena",
+    "gender": "female",
+    "text": "Gern, obwohl ich diese Woche viel arbeiten muss. Wie wäre es mit Samstagvormittag in der Bibliothek?"
+   },
+   {
+    "speaker": "Timur",
+    "gender": "male",
+    "text": "Perfekt. Ich bringe die Übungstests mit, und danach lade ich dich zum Essen ein."
+   }
+  ],
+  "questions": [
+   {
+    "question": "Was fällt Timur schwer?",
+    "options": [
+     "Schreiben",
+     "Hören",
+     "Sprechen"
+    ],
+    "correct": 1,
+    "why": "“Beim Hören verstehe ich oft nur die Hälfte” deydi."
+   },
+   {
+    "question": "Was empfiehlt Lena?",
+    "options": [
+     "Täglich kurz Radio zu hören",
+     "Einmal pro Woche lange zu üben",
+     "Mehr Grammatik zu lernen"
+    ],
+    "correct": 0,
+    "why": "“Jeden Tag zwanzig Minuten Radio zu hören” deydi."
+   },
+   {
+    "question": "Worauf soll man beim ersten Hören achten?",
+    "options": [
+     "Auf die Details",
+     "Auf die Grammatik",
+     "Auf das Thema"
+    ],
+    "correct": 2,
+    "why": "“Achte zuerst nur auf das Thema” deyiladi."
+   },
+   {
+    "question": "Wann treffen sie sich?",
+    "options": [
+     "Am Samstagvormittag",
+     "Am Freitagabend",
+     "In zwei Wochen"
+    ],
+    "correct": 0,
+    "why": "“Wie wäre es mit Samstagvormittag” deydi."
+   }
+  ]
+ },
+ {
+  "id": "listening-B2-TE",
+  "level": "B2",
+  "group": "TE",
+  "title": "Radio suhbati: telefon va diqqat",
+  "intro": "Radioda jurnalist mutaxassis bilan suhbatlashyapti.",
+  "lines": [
+   {
+    "speaker": "Moderatorin",
+    "gender": "female",
+    "text": "Herr Doktor Seidel, viele Menschen klagen, dass sie sich kaum noch konzentrieren können. Ist wirklich das Smartphone schuld daran?"
+   },
+   {
+    "speaker": "Doktor Seidel",
+    "gender": "male",
+    "text": "So einfach ist es nicht. Das Gerät selbst ist nicht das Problem, sondern die ständigen Unterbrechungen. Wer alle paar Minuten eine Nachricht liest, braucht jedes Mal mehrere Minuten, um wieder in seine Aufgabe hineinzufinden."
+   },
+   {
+    "speaker": "Moderatorin",
+    "gender": "female",
+    "text": "Manche Firmen verbieten deshalb private Handys am Arbeitsplatz. Halten Sie das für sinnvoll?"
+   },
+   {
+    "speaker": "Doktor Seidel",
+    "gender": "male",
+    "text": "Ehrlich gesagt bin ich skeptisch. Verbote erzeugen Widerstand und lösen das eigentliche Problem nicht. Erfolgreicher sind Betriebe, die gemeinsam mit den Beschäftigten feste störungsfreie Zeiten vereinbaren, zum Beispiel vormittags zwischen neun und elf."
+   },
+   {
+    "speaker": "Moderatorin",
+    "gender": "female",
+    "text": "Und was raten Sie Menschen, die zu Hause lernen oder arbeiten?"
+   },
+   {
+    "speaker": "Doktor Seidel",
+    "gender": "male",
+    "text": "Legen Sie das Telefon in ein anderes Zimmer. Es genügt nicht, es stumm zu schalten, denn allein der Anblick lenkt nachweislich ab. Außerdem sollte man Pausen bewusst ohne Bildschirm verbringen. Ein kurzer Spaziergang wirkt deutlich besser als zehn Minuten in sozialen Medien."
+   },
+   {
+    "speaker": "Moderatorin",
+    "gender": "female",
+    "text": "Das heißt, wir müssen nicht auf Technik verzichten?"
+   },
+   {
+    "speaker": "Doktor Seidel",
+    "gender": "male",
+    "text": "Keineswegs. Entscheidend ist, dass wir bestimmen, wann wir sie nutzen, und nicht umgekehrt."
+   }
+  ],
+  "questions": [
+   {
+    "question": "Worin sieht Doktor Seidel das Hauptproblem?",
+    "options": [
+     "Im Gerät selbst",
+     "In den ständigen Unterbrechungen",
+     "In der langen Arbeitszeit"
+    ],
+    "correct": 1,
+    "why": "“Nicht das Gerät selbst …, sondern die ständigen Unterbrechungen” deydi."
+   },
+   {
+    "question": "Was hält er von Handyverboten?",
+    "options": [
+     "Er ist skeptisch.",
+     "Er unterstützt sie.",
+     "Er hat dazu keine Meinung."
+    ],
+    "correct": 0,
+    "why": "“Ehrlich gesagt bin ich skeptisch” deydi."
+   },
+   {
+    "question": "Warum reicht es nicht, das Telefon stumm zu schalten?",
+    "options": [
+     "Man vergisst wichtige Anrufe.",
+     "Der Akku wird leer.",
+     "Schon sein Anblick lenkt ab."
+    ],
+    "correct": 2,
+    "why": "“Allein der Anblick lenkt nachweislich ab” deydi."
+   },
+   {
+    "question": "Was ist seine Schlussfolgerung?",
+    "options": [
+     "Man soll auf Technik verzichten.",
+     "Man soll selbst über die Nutzung bestimmen.",
+     "Man soll nur abends online sein."
+    ],
+    "correct": 1,
+    "why": "“Entscheidend ist, dass wir bestimmen, wann wir sie nutzen” deydi."
+   }
+  ]
+ },
+ {
+  "id": "listening-B2-TI",
+  "level": "B2",
+  "group": "TI",
+  "title": "Tish klinikasida maslahat",
+  "intro": "Shifokor bemorga davolash usullarini tushuntiryapti.",
+  "lines": [
+   {
+    "speaker": "Doktor Brandt",
+    "gender": "female",
+    "text": "Herr Yusupov, ich habe mir Ihre Röntgenbilder angesehen. Der Zahn unten links ist leider stärker beschädigt, als wir zunächst angenommen haben."
+   },
+   {
+    "speaker": "Herr Yusupov",
+    "gender": "male",
+    "text": "Bedeutet das, dass er gezogen werden muss?"
+   },
+   {
+    "speaker": "Doktor Brandt",
+    "gender": "female",
+    "text": "Nicht unbedingt. Es gibt zwei Möglichkeiten. Wir könnten eine Wurzelbehandlung versuchen und den Zahn anschließend mit einer Krone schützen. Die Erfolgsaussichten liegen bei etwa achtzig Prozent."
+   },
+   {
+    "speaker": "Herr Yusupov",
+    "gender": "male",
+    "text": "Und die Alternative?"
+   },
+   {
+    "speaker": "Doktor Brandt",
+    "gender": "female",
+    "text": "Wir entfernen den Zahn und setzen nach einigen Monaten ein Implantat ein. Das hält meist sehr lange, ist allerdings teurer und wird von der Krankenkasse nur teilweise übernommen."
+   },
+   {
+    "speaker": "Herr Yusupov",
+    "gender": "male",
+    "text": "Was würden Sie an meiner Stelle tun?"
+   },
+   {
+    "speaker": "Doktor Brandt",
+    "gender": "female",
+    "text": "Solange eine realistische Chance besteht, würde ich den eigenen Zahn erhalten. Sie sollten jedoch wissen, dass mehrere Sitzungen notwendig sind."
+   },
+   {
+    "speaker": "Herr Yusupov",
+    "gender": "male",
+    "text": "Dann möchte ich es mit der Wurzelbehandlung versuchen. Könnten Sie mir vorher einen Kostenvoranschlag geben?"
+   },
+   {
+    "speaker": "Doktor Brandt",
+    "gender": "female",
+    "text": "Selbstverständlich. Den reichen Sie bitte bei Ihrer Kasse ein, bevor wir beginnen. Bis dahin verschreibe ich Ihnen etwas gegen die Schmerzen."
+   }
+  ],
+  "questions": [
+   {
+    "question": "Was zeigen die Röntgenbilder?",
+    "options": [
+     "Der Zahn ist gesund.",
+     "Der Schaden ist größer als erwartet.",
+     "Zwei Zähne sind betroffen."
+    ],
+    "correct": 1,
+    "why": "“Stärker beschädigt, als wir zunächst angenommen haben” deyiladi."
+   },
+   {
+    "question": "Welchen Nachteil hat das Implantat?",
+    "options": [
+     "Es hält nicht lange.",
+     "Es ist gefährlich.",
+     "Es ist teurer und wird nur teilweise bezahlt."
+    ],
+    "correct": 2,
+    "why": "“Ist allerdings teurer und wird von der Krankenkasse nur teilweise übernommen” deyiladi."
+   },
+   {
+    "question": "Was empfiehlt die Ärztin?",
+    "options": [
+     "Den eigenen Zahn zu erhalten",
+     "Den Zahn sofort zu ziehen",
+     "Eine zweite Meinung einzuholen"
+    ],
+    "correct": 0,
+    "why": "“Würde ich den eigenen Zahn erhalten” deydi."
+   },
+   {
+    "question": "Was soll der Patient vor der Behandlung tun?",
+    "options": [
+     "Eine Woche nichts essen",
+     "Den Kostenvoranschlag bei der Kasse einreichen",
+     "Neue Röntgenbilder machen lassen"
+    ],
+    "correct": 1,
+    "why": "“Den reichen Sie bitte bei Ihrer Kasse ein, bevor wir beginnen” deyiladi."
+   }
+  ]
+ }
+]

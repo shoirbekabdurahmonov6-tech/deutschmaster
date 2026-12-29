@@ -1,0 +1,148 @@
+A1|KH|n|der|Tisch|Tische|stol|Der Tisch steht in der Küche.|Stol oshxonada turibdi.
+A1|KH|n|der|Stuhl|Stühle|stul|Der Stuhl ist frei.|Stul bo‘sh.
+A1|KH|n|die|Familie|Familien|oila|Meine Familie wohnt in Taschkent.|Oilam Toshkentda yashaydi.
+A1|KH|n|die|Mutter|Mütter|ona|Meine Mutter kocht heute.|Onam bugun ovqat pishiryapti.
+A1|KH|n|der|Vater|Väter|ota|Mein Vater arbeitet viel.|Otam ko‘p ishlaydi.
+A1|KH|n|der|Bruder|Brüder|aka-uka|Mein Bruder ist 20 Jahre alt.|Akam 20 yoshda.
+A1|KH|n|die|Schwester|Schwestern|opa-singil|Meine Schwester lernt Deutsch.|Singlim nemis tilini o‘rganyapti.
+A1|KH|n|das|Kind|Kinder|bola|Das Kind spielt im Park.|Bola parkda o‘ynayapti.
+A1|KH|n|die|Eltern|Eltern|ota-ona|Meine Eltern sind zu Hause.|Ota-onam uyda.
+A1|KH|n|der|Freund|Freunde|do‘st|Mein Freund heißt Aziz.|Do‘stimning ismi Aziz.
+A1|KH|n|der|Name|Namen|ism|Mein Name ist Anna.|Mening ismim Anna.
+A1|KH|n|der|Tag|Tage|kun|Der Tag ist lang.|Kun uzun.
+A1|KH|n|die|Woche|Wochen|hafta|Die Woche hat sieben Tage.|Haftada yetti kun bor.
+A1|KH|n|der|Monat|Monate|oy (kalendar)|Der Monat hat 30 Tage.|Bu oyda 30 kun bor.
+A1|KH|n|das|Jahr|Jahre|yil|Das Jahr beginnt im Januar.|Yil yanvarda boshlanadi.
+A1|KH|n|die|Uhr|Uhren|soat (asbob)|Die Uhr ist neu.|Soat yangi.
+A1|KH|n|der|Morgen|Morgen|tong, ertalab|Am Morgen trinke ich Tee.|Ertalab choy ichaman.
+A1|KH|n|der|Abend|Abende|kechqurun, oqshom|Am Abend lese ich.|Kechqurun kitob o‘qiyman.
+A1|KH|n|das|Frühstück|Frühstücke|nonushta|Das Frühstück ist fertig.|Nonushta tayyor.
+A1|KH|n|das|Brot|Brote|non|Ich kaufe ein Brot.|Men bitta non sotib olaman.
+A1|KH|n|das|Wasser|—|suv|Das Wasser ist kalt.|Suv sovuq.
+A1|KH|n|die|Milch|—|sut|Die Milch ist im Kühlschrank.|Sut muzlatkichda.
+A1|KH|n|der|Apfel|Äpfel|olma|Der Apfel ist süß.|Olma shirin.
+A1|KH|n|das|Ei|Eier|tuxum|Ich esse zum Frühstück ein Ei.|Nonushtaga bitta tuxum yeyman.
+A1|KH|v||aufstehen|steht auf, ist aufgestanden|o‘rnidan turmoq|Ich stehe um sechs Uhr auf.|Men soat oltida turaman.
+A1|KH|v||schlafen|schläft, hat geschlafen|uxlamoq|Das Kind schläft schon.|Bola allaqachon uxlayapti.
+A1|KH|v||essen|isst, hat gegessen|yemoq|Wir essen zusammen.|Biz birga ovqatlanamiz.
+A1|KH|v||trinken|trinkt, hat getrunken|ichmoq|Ich trinke gern Tee.|Men choy ichishni yaxshi ko‘raman.
+A1|KH|v||kochen|kocht, hat gekocht|ovqat pishirmoq|Er kocht heute Suppe.|U bugun sho‘rva pishiryapti.
+A1|KH|v||gehen|geht, ist gegangen|bormoq (piyoda)|Ich gehe nach Hause.|Men uyga ketyapman.
+A1|KH|v||kommen|kommt, ist gekommen|kelmoq|Woher kommst du?|Sen qayerdansan?
+A1|KH|v||wohnen|wohnt, hat gewohnt|yashamoq (bir joyda)|Ich wohne in Samarkand.|Men Samarqandda yashayman.
+A1|KH|v||sprechen|spricht, hat gesprochen|gapirmoq|Sprechen Sie Deutsch?|Siz nemischa gapirasizmi?
+A1|KH|v||heißen|heißt, hat geheißen|ismi … bo‘lmoq|Wie heißen Sie?|Ismingiz nima?
+A1|KH|v||arbeiten|arbeitet, hat gearbeitet|ishlamoq|Sie arbeitet in einem Büro.|U ofisda ishlaydi.
+A1|KH|a||müde||charchagan|Ich bin heute müde.|Men bugun charchaganman.
+A1|KH|a||groß||katta|Das Haus ist groß.|Uy katta.
+A1|KH|a||klein||kichik|Mein Zimmer ist klein.|Xonam kichik.
+A1|KH|a||schnell||tez|Das Auto ist schnell.|Mashina tez yuradi.
+A1|KH|d||immer||doim, har doim|Er kommt immer pünktlich.|U har doim vaqtida keladi.
+A1|KH|d||heute||bugun|Heute habe ich frei.|Bugun men bo‘shman.
+A1|KH|d||morgen||ertaga|Morgen fahre ich nach Buchara.|Ertaga Buxoroga boraman.
+A1|KH|d||gestern||kecha|Gestern war ich krank.|Kecha kasal edim.
+A1|TA|n|das|Buch|Bücher|kitob|Das Buch ist interessant.|Kitob qiziqarli.
+A1|TA|n|das|Heft|Hefte|daftar|Ich schreibe ins Heft.|Men daftarga yozaman.
+A1|TA|n|der|Stift|Stifte|ruchka, qalam|Hast du einen Stift?|Ruchkang bormi?
+A1|TA|n|die|Tasche|Taschen|sumka|Die Tasche ist schwer.|Sumka og‘ir.
+A1|TA|n|der|Lehrer|Lehrer|o‘qituvchi (erkak)|Der Lehrer erklärt die Aufgabe.|O‘qituvchi topshiriqni tushuntiryapti.
+A1|TA|n|die|Lehrerin|Lehrerinnen|o‘qituvchi (ayol)|Die Lehrerin ist nett.|O‘qituvchi ayol yoqimtoy.
+A1|TA|n|der|Student|Studenten|talaba|Der Student lernt viel.|Talaba ko‘p o‘qiydi.
+A1|TA|n|die|Universität|Universitäten|universitet|Die Universität ist im Zentrum.|Universitet markazda joylashgan.
+A1|TA|n|der|Kurs|Kurse|kurs|Der Kurs beginnt um neun Uhr.|Kurs soat to‘qqizda boshlanadi.
+A1|TA|n|die|Hausaufgabe|Hausaufgaben|uy vazifasi|Ich mache meine Hausaufgabe.|Men uy vazifamni qilyapman.
+A1|TA|n|die|Prüfung|Prüfungen|imtihon|Die Prüfung ist am Montag.|Imtihon dushanba kuni.
+A1|TA|n|die|Frage|Fragen|savol|Ich habe eine Frage.|Mening bir savolim bor.
+A1|TA|n|die|Antwort|Antworten|javob|Die Antwort ist richtig.|Javob to‘g‘ri.
+A1|TA|n|das|Wort|Wörter|so‘z|Das Wort ist neu für mich.|Bu so‘z men uchun yangi.
+A1|TA|n|die|Sprache|Sprachen|til (nutq)|Deutsch ist eine schöne Sprache.|Nemis tili chiroyli til.
+A1|TA|n|die|Pause|Pausen|tanaffus|Die Pause dauert zehn Minuten.|Tanaffus o‘n daqiqa davom etadi.
+A1|TA|v||lernen|lernt, hat gelernt|o‘rganmoq|Ich lerne jeden Tag Deutsch.|Men har kuni nemis tilini o‘rganaman.
+A1|TA|v||lesen|liest, hat gelesen|o‘qimoq (matn)|Er liest einen Text.|U matn o‘qiyapti.
+A1|TA|v||schreiben|schreibt, hat geschrieben|yozmoq|Schreiben Sie bitte Ihren Namen.|Iltimos, ismingizni yozing.
+A1|TA|v||verstehen|versteht, hat verstanden|tushunmoq|Ich verstehe das nicht.|Men buni tushunmayapman.
+A1|TA|v||fragen|fragt, hat gefragt|so‘ramoq (savol)|Darf ich etwas fragen?|Bir narsa so‘rasam bo‘ladimi?
+A1|TA|v||hören|hört, hat gehört|eshitmoq|Wir hören einen Dialog.|Biz dialog eshityapmiz.
+A1|TA|a||richtig||to‘g‘ri|Das ist richtig.|Bu to‘g‘ri.
+A1|TA|a||falsch||noto‘g‘ri|Die Antwort ist falsch.|Javob noto‘g‘ri.
+A1|TA|a||schwierig||qiyin|Die Grammatik ist schwierig.|Grammatika qiyin.
+A1|TA|a||einfach||oson, oddiy|Die Übung ist einfach.|Mashq oson.
+A1|TI|n|der|Arzt|Ärzte|shifokor (erkak)|Der Arzt hat heute keine Zeit.|Shifokorning bugun vaqti yo‘q.
+A1|TI|n|die|Ärztin|Ärztinnen|shifokor (ayol)|Die Ärztin arbeitet im Krankenhaus.|Shifokor ayol kasalxonada ishlaydi.
+A1|TI|n|der|Zahnarzt|Zahnärzte|tish shifokori|Ich gehe zum Zahnarzt.|Men tish shifokoriga boryapman.
+A1|TI|n|der|Zahn|Zähne|tish|Mein Zahn tut weh.|Tishim og‘riyapti.
+A1|TI|n|der|Kopf|Köpfe|bosh (a’zo)|Mein Kopf tut weh.|Boshim og‘riyapti.
+A1|TI|n|die|Hand|Hände|qo‘l (panja)|Waschen Sie bitte die Hände.|Iltimos, qo‘lingizni yuving.
+A1|TI|n|das|Auge|Augen|ko‘z|Er hat braune Augen.|Uning ko‘zlari jigarrang.
+A1|TI|n|der|Mund|Münder|og‘iz|Öffnen Sie bitte den Mund.|Iltimos, og‘zingizni oching.
+A1|TI|n|der|Bauch|Bäuche|qorin|Mein Bauch tut weh.|Qornim og‘riyapti.
+A1|TI|n|das|Fieber|—|isitma|Das Kind hat Fieber.|Bolaning isitmasi bor.
+A1|TI|n|die|Apotheke|Apotheken|dorixona|Die Apotheke ist geöffnet.|Dorixona ochiq.
+A1|TI|n|die|Tablette|Tabletten|tabletka|Nehmen Sie eine Tablette.|Bitta tabletka iching.
+A1|TI|n|das|Krankenhaus|Krankenhäuser|kasalxona|Das Krankenhaus ist groß.|Kasalxona katta.
+A1|TI|n|der|Termin|Termine|belgilangan vaqt, qabul vaqti|Ich habe morgen einen Termin.|Ertaga qabulim bor.
+A1|TI|a||krank||kasal|Mein Bruder ist krank.|Ukam kasal.
+A1|TI|a||gesund||sog‘lom|Obst ist gesund.|Meva foydali.
+A1|MR|n|das|Restaurant|Restaurants|restoran|Das Restaurant ist voll.|Restoran to‘la.
+A1|MR|n|das|Hotel|Hotels|mehmonxona|Das Hotel liegt am Bahnhof.|Mehmonxona vokzal yonida joylashgan.
+A1|MR|n|das|Zimmer|Zimmer|xona|Das Zimmer hat zwei Fenster.|Xonaning ikkita derazasi bor.
+A1|MR|n|die|Speisekarte|Speisekarten|taomnoma, menyu|Die Speisekarte, bitte!|Menyuni bering, iltimos!
+A1|MR|n|der|Kellner|Kellner|ofitsiant (erkak)|Der Kellner bringt das Essen.|Ofitsiant ovqatni olib keladi.
+A1|MR|n|die|Rechnung|Rechnungen|hisob, chek|Die Rechnung, bitte!|Hisobni bering, iltimos!
+A1|MR|n|das|Getränk|Getränke|ichimlik|Das Getränk ist kostenlos.|Ichimlik bepul.
+A1|MR|n|der|Kaffee|Kaffees|qahva|Ich möchte einen Kaffee.|Men bir qahva istayman.
+A1|MR|n|die|Suppe|Suppen|sho‘rva|Die Suppe ist heiß.|Sho‘rva issiq.
+A1|MR|n|der|Salat|Salate|salat|Der Salat schmeckt gut.|Salat mazali.
+A1|MR|n|das|Fleisch|—|go‘sht|Ich esse kein Fleisch.|Men go‘sht yemayman.
+A1|MR|n|der|Schlüssel|Schlüssel|kalit|Hier ist Ihr Schlüssel.|Mana kalitingiz.
+A1|MR|v||bestellen|bestellt, hat bestellt|buyurtma bermoq|Ich möchte eine Pizza bestellen.|Men pitsa buyurtma qilmoqchiman.
+A1|MR|v||bezahlen|bezahlt, hat bezahlt|to‘lamoq|Kann ich mit Karte bezahlen?|Karta bilan to‘lasam bo‘ladimi?
+A1|MR|v||schmecken|schmeckt, hat geschmeckt|mazali bo‘lmoq, yoqmoq (ta’m)|Das Essen schmeckt sehr gut.|Ovqat juda mazali.
+A1|MR|a||lecker||mazali|Der Kuchen ist lecker.|Tort mazali.
+A1|MR|a||heiß||issiq, qaynoq|Vorsicht, der Tee ist heiß!|Ehtiyot bo‘ling, choy issiq!
+A1|MR|a||kalt||sovuq|Das Zimmer ist kalt.|Xona sovuq.
+A1|XA|n|das|Geld|Gelder|pul|Ich habe kein Geld dabei.|Yonimda pul yo‘q.
+A1|XA|n|der|Supermarkt|Supermärkte|supermarket|Der Supermarkt ist heute zu.|Supermarket bugun yopiq.
+A1|XA|n|der|Preis|Preise|narx|Der Preis ist hoch.|Narxi baland.
+A1|XA|n|das|Kleid|Kleider|ko‘ylak (ayollar)|Das Kleid ist rot.|Ko‘ylak qizil.
+A1|XA|n|die|Hose|Hosen|shim|Die Hose passt gut.|Shim yaxshi mos keladi.
+A1|XA|n|der|Schuh|Schuhe|poyabzal|Die Schuhe sind zu klein.|Poyabzal juda kichik.
+A1|XA|v||kaufen|kauft, hat gekauft|sotib olmoq|Ich kaufe Obst und Gemüse.|Men meva-sabzavot sotib olaman.
+A1|XA|v||kosten|kostet, hat gekostet|narxi … turmoq|Was kostet das?|Bu qancha turadi?
+A1|XA|a||billig||arzon|Das Brot ist billig.|Non arzon.
+A1|XA|a||teuer||qimmat|Die Uhr ist sehr teuer.|Soat juda qimmat.
+A1|SA|n|der|Bahnhof|Bahnhöfe|temiryo‘l vokzali|Wo ist der Bahnhof?|Vokzal qayerda?
+A1|SA|n|der|Zug|Züge|poyezd|Der Zug fährt um acht Uhr ab.|Poyezd soat sakkizda jo‘naydi.
+A1|SA|n|der|Bus|Busse|avtobus|Der Bus kommt gleich.|Avtobus hozir keladi.
+A1|SA|n|das|Auto|Autos|avtomobil, mashina|Das Auto ist kaputt.|Mashina buzilgan.
+A1|SA|n|die|Fahrkarte|Fahrkarten|chipta (transport)|Ich brauche eine Fahrkarte nach Berlin.|Menga Berlingacha chipta kerak.
+A1|SA|n|die|Straße|Straßen|ko‘cha|Die Straße ist ruhig.|Ko‘cha tinch.
+A1|SA|n|die|Stadt|Städte|shahar|Die Stadt ist sehr alt.|Shahar juda qadimiy.
+A1|SA|n|das|Land|Länder|mamlakat|Usbekistan ist ein schönes Land.|O‘zbekiston go‘zal mamlakat.
+A1|SA|v||fahren|fährt, ist gefahren|bormoq (transportda), haydamoq|Wir fahren mit dem Bus.|Biz avtobusda boramiz.
+A1|SA|v||reisen|reist, ist gereist|sayohat qilmoq|Sie reist gern.|U sayohat qilishni yoqtiradi.
+A1|SA|d||links||chapda, chapga|Die Bank ist links.|Bank chap tomonda.
+A1|SA|d||rechts||o‘ngda, o‘ngga|Gehen Sie bitte rechts.|Iltimos, o‘ngga yuring.
+A1|SA|d||geradeaus||to‘g‘riga|Gehen Sie immer geradeaus.|To‘g‘riga yuravering.
+A1|UJ|n|die|Wohnung|Wohnungen|kvartira|Die Wohnung hat drei Zimmer.|Kvartira uch xonali.
+A1|UJ|n|das|Haus|Häuser|uy (bino)|Das Haus ist neu.|Uy yangi.
+A1|UJ|n|die|Küche|Küchen|oshxona (xonadonda)|Die Küche ist hell.|Oshxona yorug‘.
+A1|UJ|n|das|Bad|Bäder|hammom|Das Bad ist klein.|Hammom kichik.
+A1|UJ|n|das|Bett|Betten|karavot|Das Bett ist bequem.|Karavot qulay.
+A1|UJ|n|das|Fenster|Fenster|deraza|Bitte öffnen Sie das Fenster.|Iltimos, derazani oching.
+A1|UJ|n|die|Tür|Türen|eshik|Die Tür ist offen.|Eshik ochiq.
+A1|IK|n|der|Beruf|Berufe|kasb|Was sind Sie von Beruf?|Kasbingiz nima?
+A1|IK|n|die|Arbeit|Arbeiten|ish|Die Arbeit beginnt um acht.|Ish soat sakkizda boshlanadi.
+A1|IK|n|das|Büro|Büros|ofis, idora|Er ist im Büro.|U ofisda.
+A1|IK|n|der|Chef|Chefs|boshliq|Der Chef ist nicht da.|Boshliq yo‘q.
+A1|IK|n|der|Kollege|Kollegen|hamkasb (erkak)|Mein Kollege hilft mir.|Hamkasbim menga yordam beradi.
+A1|TE|n|das|Handy|Handys|mobil telefon|Mein Handy ist neu.|Telefonim yangi.
+A1|TE|n|der|Computer|Computer|kompyuter|Der Computer ist langsam.|Kompyuter sekin ishlaydi.
+A1|TE|v||anrufen|ruft an, hat angerufen|qo‘ng‘iroq qilmoq|Ich rufe dich morgen an.|Ertaga senga qo‘ng‘iroq qilaman.
+A1|TB|n|das|Wetter|—|ob-havo|Das Wetter ist heute schön.|Bugun ob-havo yaxshi.
+A1|TB|n|die|Sonne|Sonnen|quyosh|Die Sonne scheint.|Quyosh charaqlayapti.
+A1|TB|n|der|Regen|—|yomg‘ir|Der Regen hört nicht auf.|Yomg‘ir to‘xtamayapti.
+A1|TB|n|der|Baum|Bäume|daraxt|Der Baum ist alt.|Daraxt qari.
+A1|HM|a||glücklich||baxtli|Ich bin heute sehr glücklich.|Men bugun juda baxtliman.
+A1|HM|a||traurig||xafa, g‘amgin|Warum bist du traurig?|Nega xafasan?
+A1|HM|v||lieben|liebt, hat geliebt|sevmoq|Ich liebe meine Familie.|Men oilamni sevaman.

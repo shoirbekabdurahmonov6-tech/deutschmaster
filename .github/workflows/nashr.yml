@@ -1,0 +1,143 @@
+# EXE va APK’ni GitHub’ning o‘z kompyuterlarida yig‘adi va xohlansa, ochiq “Releases” sahifasiga chiqaradi.
+# Ishga tushirish: Actions → Versiya chiqarish → Run workflow. Tartib va bir martalik sozlash: docs/versiya_chiqarish.md
+name: Versiya chiqarish
+
+on:
+  workflow_dispatch:
+    inputs:
+      chiqarish:
+        description: "Hammaga chiqarilsin (belgilanmasa, fayllar faqat sinash uchun yig‘iladi)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency: nashr
+
+env:
+  GOOGLE_MIJOZ: ${{ secrets.GOOGLE_MIJOZ }}  # google_client.json ning ichi: “Google bilan kirish” tugmasi shu bilan ishlaydi
+
+jobs:
+  sinov:
+    name: Testlar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --quiet -r requirements.txt "pytest<10" "pypdf<8"
+      - run: python -m pytest -q tests
+
+  kompyuter:
+    name: Windows EXE
+    needs: sinov
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --quiet -r requirements.txt "pyinstaller>=6.22,<7"
+      - name: Google mijozi
+        shell: bash
+        run: if [ -n "$GOOGLE_MIJOZ" ]; then printf '%s' "$GOOGLE_MIJOZ" > google_client.json; else echo "::warning::GOOGLE_MIJOZ yo‘q, Google’ga kirish eski (fayl bilan) yo‘lda ishlaydi"; fi
+      - run: python -m PyInstaller --noconfirm --clean --log-level WARN tools\ilova.spec
+      - name: O‘rnatgich
+        shell: pwsh
+        run: |
+          $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $nsis)) { choco install nsis --yes --no-progress }
+          $version = python -c "from core.config import APP_VERSION; print(APP_VERSION)"
+          & $nsis /V2 /INPUTCHARSET UTF8 "/DVERSION=$version" tools\ornatgich.nsi
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: dist/*_ornatish.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  telefon:
+    name: Android APK
+    needs: sinov
+    runs-on: ubuntu-24.04  # yangirog‘ida openjdk-8 yoki dalvik-exchange bo‘lmasligi mumkin: android/CLAUDE.md
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/deutschmaster_apk
+          key: apk-${{ hashFiles('android/build_apk.py', 'android/yigish.sh') }}
+      - name: Google mijozi
+        run: if [ -n "$GOOGLE_MIJOZ" ]; then printf '%s' "$GOOGLE_MIJOZ" > google_client.json; else echo "::warning::GOOGLE_MIJOZ yo‘q"; fi
+      - name: APK yig‘ish
+        env:
+          IMZO_BASE64: ${{ secrets.IMZO_FAYL }}
+          IMZO_PAROL: ${{ secrets.IMZO_PAROL }}
+          IMZO_FAYL: ${{ runner.temp }}/imzo.jks
+        run: |
+          if [ -z "$IMZO_BASE64" ]; then
+            echo "::warning::IMZO_FAYL secreti yo‘q, APK yig‘ilmadi: boshqa kalitdagi APK eskisining ustiga o‘rnatilmaydi"
+            exit 0
+          fi
+          printf '%s' "$IMZO_BASE64" | base64 -d > "$IMZO_FAYL"
+          trap 'rm -f "$IMZO_FAYL"' EXIT
+          bash android/yigish.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: telefon
+          path: android/dist/*.apk
+          if-no-files-found: ignore
+          retention-days: 14
+
+  nashr:
+    name: Ro‘yxat va chiqarish
+    needs: [kompyuter, telefon]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write  # faqat shu qadam reliz ocha oladi
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - run: python -m pip install --quiet "requests<3" "python-dotenv<2"
+      - run: python tools/nashr.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nashr
+          path: dist/*
+          retention-days: 14
+      - name: Ochiq sahifaga chiqarish
+        if: inputs.chiqarish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          repo: ${{ github.repository }}
+        run: |
+          version=$(python -c "from core import config; print(config.APP_VERSION)")
+          home=$(python -c "from core import config; print(config.UPDATE_PAGE.split('github.com/')[1].removesuffix('/releases'))")
+          if [ "$home" != "$repo" ]; then
+            echo "::error::Ilovalar yangi versiyani $home dan kutadi, bu repo esa $repo. Asl repoda chiqaring."
+            exit 1
+          fi
+          if [ -z "$GOOGLE_MIJOZ" ] || [ ! -e "dist/DeutschMaster_AI_$version.apk" ]; then
+            echo "::error::GOOGLE_MIJOZ yoki Android imzosi secretlari yo‘q: chala versiya hammaga chiqmasin. docs/versiya_chiqarish.md, “Bir martalik sozlash”."
+            exit 1
+          fi
+          if gh release view "v$version" --repo "$repo" > /dev/null 2>&1; then
+            echo "::error::$version allaqachon chiqarilgan yoki tugallanmagan qoralamasi qolgan (uni Releases sahifasida o‘chiring). Yangi versiya bo‘lsa, core/config.py da versiya raqamini oshiring."
+            exit 1
+          fi
+          # Avval qoralama: hamma fayl yuklanib bo‘lgunicha foydalanuvchilarda xabar chiqmaydi.
+          gh release create "v$version" --repo "$repo" --draft --target "$GITHUB_SHA" --title "DeutschMaster AI $version" --notes-file dist/izoh.md \
+            dist/DeutschMaster_AI_* dist/yangilanish.json
+          gh release edit "v$version" --repo "$repo" --draft=false --latest

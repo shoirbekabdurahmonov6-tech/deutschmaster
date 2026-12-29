@@ -1,0 +1,168 @@
+"""Bosqichli oyna asosi: chapda bosqichlar ro‘yxati, o‘ngda tanlangan bosqich.
+
+Dars (course.py) va suhbat mavzusi (unit_view.py) shundan meros oladi. Ular _steps(), _done() va _save() ni, har bosqich uchun esa
+_step_<id> metodini yozadi. So‘zlarni yodlash bosqichi ikkalasida bir xil, u shu yerda.
+"""
+from __future__ import annotations
+
+from typing import Callable
+
+import customtkinter as ctk
+
+from core import srs
+from core.progress import Step
+from ui import theme
+from ui.flashcards import CardTrainer, missed_words
+from ui.video_card import NotesBox
+from ui.widgets import View, WrapLabel, button, card, clear, label, plain, scroll
+
+
+class StepsView(View):
+    def __init__(self, page, back: Callable[[], None]) -> None:
+        super().__init__(page)
+        head = plain(self)
+        head.pack(fill="x", padx=22, pady=(18, 10))
+        button(head, "", back, kind="ghost", icon="arrow-left", width=42, height=42).pack(side="left", padx=(0, 8))
+        names = plain(head)
+        names.pack(side="left", fill="x", expand=True)
+        self._title = label(names, "", 21, bold=True)
+        self._title.pack(anchor="w")
+        self._subtitle = label(names, "", 14, theme.MUTED)
+        self._subtitle.pack(anchor="w")
+        body = plain(self)
+        body.pack(fill="both", expand=True, padx=(22, 24), pady=(0, 18))
+        self._steps_box = scroll(body, width=232)
+        self._steps_box.pack(side="left", fill="y", padx=(0, 12))
+        self._stage = plain(body)
+        self._stage.pack(side="left", fill="both", expand=True)
+        self._rows: dict[str, ctk.CTkButton] = {}
+        self._active = ""
+        self._notes: NotesBox | None = None
+
+    # --- meros oluvchi yozadi -------------------------------------------------------------
+    def _steps(self) -> list[Step]:
+        raise NotImplementedError
+
+    def _done(self) -> set[str]:
+        """Bajarilgan bosqichlar."""
+        raise NotImplementedError
+
+    def _save(self, score: int) -> None:
+        """Ochiq bosqich natijasini bazaga yozadi."""
+        raise NotImplementedError
+
+    def _repeats_note(self) -> str:
+        """So‘zlar yodlangach chiqadigan izoh: ular qachon qaytadi."""
+        raise NotImplementedError
+
+    # --- bosqichlar --------------------------------------------------------------------------
+    def _begin(self, title: str, subtitle: str, step: str) -> None:
+        self._title.configure(text=title)
+        self._subtitle.configure(text=subtitle)
+        steps = self._steps()
+        for name in self._rows.keys() - {item.id for item in steps}:
+            self._rows.pop(name).destroy()
+        for item in steps:
+            name = item.title.partition(":")[0]
+            if item.id not in self._rows:
+                self._rows[item.id] = button(self._steps_box, name, lambda step_id=item.id: self.open_step(step_id), kind="ghost", icon=item.icon,
+                                             height=38, anchor="w")
+            elif self._rows[item.id].cget("text") != name:
+                self._rows[item.id].configure(text=name)
+        for item in steps:  # bosqichi boshqa bo‘lgan mavzudan keyin ham tartib o‘z holida
+            self._rows[item.id].pack_forget()
+            self._rows[item.id].pack(fill="x", pady=1)
+        self.open_step(step)
+
+    def refresh_steps(self) -> None:
+        finished = self._done()
+        for item in self._steps():
+            active, done = item.id == self._active, item.id in finished
+            color = theme.GOOD if done else theme.ACCENT if active else theme.MUTED
+            self._rows[item.id].configure(image=theme.icon("circle-check" if done else item.icon, 18, color),
+                                          fg_color=theme.RAISED if active else "transparent",
+                                          text_color=theme.TEXT if active else theme.MUTED)
+
+    def leave(self) -> None:
+        if self._notes is not None:
+            self._notes.save()
+        self._notes = None
+
+    def open_step(self, step_id: str) -> None:
+        self.app.player.stop()
+        self.leave()
+        clear(self._stage)
+        self._active = step_id
+        self.refresh_steps()
+        self._show_step(step_id)
+
+    def _show_step(self, step_id: str) -> None:
+        getattr(self, f"_step_{step_id}")()
+
+    def _finish(self, score: int = 100) -> None:
+        """Ochiq bosqich bajarildi: natija yoziladi, chapdagi belgi va bugungi hisob yangilanadi."""
+        self._save(score)
+        self.refresh_steps()
+        self.app.refresh_today()
+
+    def _next_step(self) -> Step:
+        plan = self._steps()
+        position = next(index for index, item in enumerate(plan) if item.id == self._active)
+        return plan[min(position + 1, len(plan) - 1)]
+
+    def _go_on(self) -> None:
+        self.open_step(self._next_step().id)
+
+    def _finish_and_go(self) -> None:
+        self._finish()
+        self._go_on()
+
+    def _footer(self, text: str, extra: list[tuple[str, str, Callable[[], None]]] = (), command: Callable[[], None] | None = None,
+                icon: str = "arrow-right") -> None:
+        """Pastki qator. Asosiy tugma bosqichni tugatib, keyingisiga o‘tkazadi yoki command ni bajaradi."""
+        row = plain(self._stage)
+        row.pack(side="bottom", fill="x", pady=(10, 0))
+        button(row, text, command or self._finish_and_go, kind="primary", icon=icon, height=46).pack(side="right")
+        for title, icon_name, action in extra:
+            button(row, title, action, icon=icon_name, height=46).pack(side="right", padx=8)
+
+    def _stage_body(self) -> ctk.CTkScrollableFrame:
+        body = scroll(self._stage)
+        body.pack(fill="both", expand=True)
+        return body
+
+    # --- so‘zlar ---------------------------------------------------------------------------------
+    def _show_words(self, words: list[dict]) -> None:
+        self._footer("Kartochka bilan yodlash", [("Bilaman, o‘tkazib yuborish", "", self._finish_and_go)], lambda: self._learn_words(words), "layers")
+        body = self._stage_body()
+        for word in words:
+            box = card(body)
+            box.pack(fill="x", padx=2, pady=3)
+            speak = f"{srs.headword(word)}. {word['example_de']}"
+            button(box, "", lambda text=speak: self.app.speak_german(text), kind="ghost", icon="volume-2", width=40, height=40).pack(side="left", padx=8)
+            right = label(box, word["uz"], 15, theme.MUTED)
+            right.pack(side="right", padx=16)
+            texts = plain(box)
+            texts.pack(side="left", fill="x", expand=True, pady=8)
+            label(texts, srs.full_form(word), 16, theme.ARTICLE_COLORS[word["article"]], bold=True).pack(anchor="w")
+            WrapLabel(texts, f"{word['example_de']}  {word['example_uz']}", 13, theme.MUTED).pack(fill="x")
+
+    def _learn_words(self, words: list[dict]) -> None:
+        clear(self._stage)
+        trainer = CardTrainer(self._stage, self.app, lambda results: self._words_done(results, words), source="lesson")
+        trainer.pack(fill="both", expand=True)
+        trainer.start(words)
+
+    def _words_done(self, results: dict[int, bool], words: list[dict]) -> None:
+        self._finish(round(sum(results.values()) / max(1, len(results)) * 100))
+        clear(self._stage)
+        box = card(self._stage_body())
+        box.pack(fill="x", padx=2, pady=2)
+        WrapLabel(box, f"{len(results)} ta so‘zdan {sum(results.values())} tasi birinchi urinishda to‘g‘ri", 20, bold=True).pack(
+            fill="x", padx=24, pady=(24, 4))
+        WrapLabel(box, self._repeats_note(), 14, theme.MUTED).pack(fill="x", padx=24, pady=(0, 4))
+        missed_words(box, self.db, results)
+        row = plain(box)
+        row.pack(anchor="w", padx=20, pady=(18, 22))
+        button(row, self._next_step().title, self._go_on, kind="primary", icon="arrow-right", height=44).pack(side="left", padx=4)
+        button(row, "Yana bir marta", lambda: self._learn_words(words), icon="rotate-ccw", height=44).pack(side="left", padx=4)
