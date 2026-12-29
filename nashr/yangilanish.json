@@ -1,0 +1,22 @@
+{
+ "version": "3.0.0",
+ "notes": [
+  "Email va Esse bo‘limlarida “Qanday yoziladi” darslari: qoida, tayyor qolip, iboralar, tarjimali namuna va savollar.",
+  "Yozayotganda qolip yoningizda turadi, bir bosishda matn maydoniga tushadi.",
+  "A1 va A2 imtihoni 8 tadan variant: vaqti, tartibi va ballari Goethe sertifikatinikidek.",
+  "To‘liq imtihonda yozma bo‘limlar tanaffussiz ketadi, natijada esa sertifikatdagidek har bo‘limning bali chiqadi.",
+  "Kursning yarmidan keyin yozish darslari kunlik rejaga ham qo‘shiladi."
+ ],
+ "files": {
+  "windows": {
+   "name": "DeutschMaster_AI_3.0.0_ornatish.exe",
+   "size": 31705418,
+   "sha256": "2e54145fe45a11bc3f40cb84c631ad40fc4ec3b2f2165b2fe8f9908d7de79b38"
+  },
+  "android": {
+   "name": "DeutschMaster_AI_3.0.0.apk",
+   "size": 24948895,
+   "sha256": "f2e405e22ad6db474a4b878b0602d5c61c00a554281d4171066e9a058aabec07"
+  }
+ }
+}
