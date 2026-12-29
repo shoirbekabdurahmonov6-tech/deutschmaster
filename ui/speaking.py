@@ -1,13 +1,15 @@
 """Ovozli ustoz: STT -> LLM -> TTS suhbati, 6 ta ustoz (3 xarakter, erkak va ayol) va avatar.
 
-Nemischa suhbat lug‘at bilan birga boradi: ustoz oltita so‘zni navbat bilan so‘raydi (avval takrorlash vaqti kelgani va Xatolar banki).
-To‘g‘ri aytilgani takrorlangan hisoblanadi, bilinmagani Xatolar bankiga tushadi, yangi so‘z lug‘atga o‘zi yoziladi.
+Ustozning har bir gapi ikki tilda chiqadi va bitta savol bilan tugaydi (tuzilishi core/tutor.py da). Savol tagidagi tugma namuna javobni
+AI ni kutmasdan ko‘rsatadi: qattiqqo‘l ustozlarda avval boshini, keyin to‘lig‘ini.
+Nemischa suhbat lug‘at bilan birga boradi: ustoz oltita so‘zni navbat bilan so‘raydi. To‘g‘ri aytilgani takrorlangan hisoblanadi, xato
+ishlatilgani Xatolar bankiga tushadi, yangi so‘z lug‘atga o‘zi yoziladi. Yordam so‘rash xato hisoblanmaydi.
 """
 from __future__ import annotations
 
 import customtkinter as ctk
 
-from core import config, content, course, progress, srs, tts_stt, videos
+from core import config, content, course, own_words, progress, srs, tts_stt, tutor, videos
 from core.course import Lesson
 from core.videos import Unit
 from ui import theme
@@ -38,11 +40,12 @@ class SpeakingPage(Page):
         self._request = 0
         self._lesson: Lesson | None = None
         self._unit: Unit | None = None
-        self._pool: list[dict] = []  # avval shu so‘zlar mashq qilinadi: darsniki, mavzuniki yoki kartochkalardan kelgani
+        self._first: list[dict] = []  # kartochkalardan kelgan so‘zlar: avval shular mashq qilinadi
         self._batch: list[dict] = []
         self._results: dict[int, str] = {}  # {so‘z id: “used” yoki “missed”}, butun suhbat davomida
         self._seen: list[dict] = []
         self._tries = 0
+        self._asked = 0  # ustoz hozir qaysi so‘zni so‘rayapti (id)
         self._build_left()
         right = plain(self)
         right.pack(side="left", fill="both", expand=True, padx=(8, 24), pady=(22, 20))
@@ -163,14 +166,11 @@ class SpeakingPage(Page):
 
     # --- suhbatdagi so‘zlar --------------------------------------------------------------
     def _load_practice(self) -> None:
-        """Keyingi oltita so‘z: avval dars yoki mavzuniki, keyin takrorlash vaqti kelganlari. Boshqa tillarda so‘z mashqi yo‘q."""
-        self._batch, self._tries = [], 0
+        """Keyingi oltita so‘z, orasida o‘quvchining o‘zi qo‘shganlari ham bor (own_words.talk_words). Boshqa tillarda so‘z mashqi yo‘q."""
+        self._batch, self._tries, self._asked = [], 0, 0
         if self.db.setting("target_lang") == "de":
-            seen = {word["id"] for word in self._seen}
-            self._batch = [word for word in self._pool if word["id"] not in seen][:BATCH]
-            if len(self._batch) < BATCH:
-                skip = [*seen, *(word["id"] for word in self._batch)]
-                self._batch += self.db.practice_words(self._level.get(), limit=BATCH - len(self._batch), skip=skip)
+            spot = own_words.of_lesson(self._lesson.level, self._lesson.number) if self._lesson else own_words.of_unit(self._unit.number) if self._unit else None
+            self._batch = own_words.talk_words(self.db, self._level.get(), BATCH, [word["id"] for word in self._seen], spot, self._first)
         self._seen += self._batch
         self.practice = list(self._batch)
         self._draw_words()
@@ -192,8 +192,11 @@ class SpeakingPage(Page):
         self._words.pack(side="top", fill="x", pady=(0, 10), before=self._chat._parent_frame)
         self._words.arrange()
 
-    def _mark_words(self, used: list[int], missed: list[int]) -> None:
-        """Ishlatilgan so‘z lug‘atda takrorlangan hisoblanadi, bilinmagani Xatolar bankiga tushadi. Hammasi tugasa, keyingi oltitasi keladi."""
+    def _mark_words(self, used: list[int], missed: list[int], tried: bool) -> None:
+        """Ishlatilgan so‘z lug‘atda takrorlangan hisoblanadi, bilinmagani Xatolar bankiga tushadi. Hammasi tugasa, keyingi oltitasi keladi.
+
+        tried: javob berildi. Yordam so‘ralganda False: so‘z almashmaydi, ustoz uni osonroq qilib yana so‘raydi.
+        """
         names = {word["id"]: srs.headword(word) for word in self.practice}
         for word_id in used:
             self.db.review_word(word_id, 4, "speaking")
@@ -204,9 +207,9 @@ class SpeakingPage(Page):
             self._remark(f"{', '.join(names[word_id] for word_id in used)}: takrorlandi", "circle-check", theme.GOOD, mine=True)
         if missed:
             self._remark(f"{', '.join(names[word_id] for word_id in missed)}: xatolar bankiga tushdi, ertaga so‘raladi", "bookmark-x", theme.BAD, mine=True)
-        target = self.practice[0]["id"] if self.practice else 0
+        target = self._asked or (self.practice[0]["id"] if self.practice else 0)
         self.practice = [word for word in self.practice if word["id"] not in self._results]
-        self._tries = 0 if target in self._results else self._tries + 1
+        self._tries = 0 if target in self._results else self._tries + tried
         if self._tries >= TARGET_TRIES:  # suhbat bitta so‘zda qotib qolmasin
             self._tries, self.practice = 0, [*self.practice[1:], *self.practice[:1]]
         if self._batch and not self.practice:
@@ -214,6 +217,12 @@ class SpeakingPage(Page):
             self._load_practice()
         elif used or missed:
             self._draw_words()
+
+    def _aim_at(self, word_id: int) -> None:
+        """Ustoz shu so‘zni so‘radi: keyingi javobgacha u ro‘yxat boshida turadi."""
+        if word_id != self._asked:
+            self._asked, self._tries = word_id, 0
+        self.practice.sort(key=lambda word: word["id"] != word_id)
 
     # --- suhbat ------------------------------------------------------------------------
     def on_show(self) -> None:
@@ -247,8 +256,8 @@ class SpeakingPage(Page):
                     "Kalit kiritish", lambda: self.app.open_page("settings"), "warn").pack(fill="x", pady=(0, 14))
         label(self._chat, "Suhbatni boshlang", 20, bold=True).pack(anchor="w", pady=(6, 2))
         words = "Tepadagi so‘zlarni ustoz birma-bir so‘raydi, to‘g‘ri aytganingiz takrorlangan hisoblanadi. " if self._batch else ""
-        WrapLabel(self._chat, f"{words}O‘zbekcha savol bersangiz ham bo‘ladi: ustoz so‘zning nemischasini, artiklini va misolini aytadi. Nutqingiz "
-                              "noto‘g‘ri yozilsa, xabar ostidagi “Tuzatish” tugmasini bosing.", 14, theme.MUTED).pack(fill="x", pady=(0, 12))
+        WrapLabel(self._chat, f"{words}Har bir gap nemischa va o‘zbekcha chiqadi. Javobni bilmasangiz, savol tagidagi “Namuna” tugmasini bosing yoki "
+                              "“bilmayman” deb yozing. O‘zbekcha savol bersangiz ham bo‘ladi.", 14, theme.MUTED).pack(fill="x", pady=(0, 12))
         starters = STARTERS[self.db.setting("target_lang")]
         if self._lesson:
             starters = ("Suhbatni boshlaymiz. Menga birinchi savolni bering.", "Shu darsning qoidasini bitta misol bilan eslating.")
@@ -284,7 +293,7 @@ class SpeakingPage(Page):
         request, position = self._request, len(self.history)
         lang = self.db.setting("target_lang")
         self.history.append({"role": "user", "text": text, "starter": starter})
-        self._last_sent = self._bubble(text, mine=True, fix=(lambda: self._fix_heard(position, text)) if heard else None)
+        self._last_sent = self._bubble(text, fix=(lambda: self._fix_heard(position, text)) if heard else None)
         self._set_state("thinking")
         history, tutor_id, practice, lesson, unit = list(self.history), self.tutor_id, list(self.practice), self._lesson, self._unit
         level, explain = self._level.get(), self.db.setting("explain_lang")
@@ -322,16 +331,18 @@ class SpeakingPage(Page):
     def _show_reply(self, reply: dict, request: int, tutor_id: str, lang: str) -> None:
         if request != self._request:
             return
-        said, answered = self.history[-1]["text"], not self.history[-1]["starter"]
+        said, typed = self.history[-1]["text"], not self.history[-1]["starter"]
+        answered = typed and not reply["helped"]  # yordam so‘rash javob hisoblanmaydi
         if answered:
             self.db.add_message("user", lang, tutor_id, said)  # javobsiz qolgan gap kunlik hisobga kirmaydi
         self.db.add_message("assistant", lang, tutor_id, reply["text"], reply)
-        self.history.append({"role": "assistant", "text": reply["text"]})
+        self.history.append({"role": "assistant", "text": reply["text"], "example": reply["example"]})
         if reply["correction"]:
             self._correction(reply["correction"])
-        if answered:
-            self._mark_words(reply["used"], reply["missed"])
-        self._bubble(reply["text"], mine=False, segments=reply["segments"], tutor_id=tutor_id)
+        if typed:
+            self._mark_words(reply["used"], reply["missed"], answered)
+        self._aim_at(reply["asked"])
+        self._reply_bubble(reply, tutor_id)
         for word in reply["new_words"]:
             self._new_word(word)
         if answered:
@@ -364,17 +375,63 @@ class SpeakingPage(Page):
     def _wrap(self) -> int:
         return max(260, int(self._chat.winfo_width() / self._get_widget_scaling() * 0.72))
 
-    def _bubble(self, text: str, mine: bool, segments: list[dict] | None = None, tutor_id: str = "", fix=None) -> ctk.CTkFrame:
+    def _bubble(self, text: str, fix=None) -> ctk.CTkFrame:
+        """O‘quvchining xabari."""
         row = self._row()
-        box = ctk.CTkFrame(row, fg_color=theme.RAISED if mine else theme.CARD, corner_radius=14)
-        box.pack(side="right" if mine else "left", anchor="n")
-        label(box, text, 15, wraplength=self._wrap()).pack(padx=16, pady=(11, 4 if segments or fix else 11), anchor="w")
-        if segments:
-            button(box, "Qayta eshitish", lambda: self._speak(segments, tutor_id), kind="ghost", icon="volume-2", height=28,
-                   font=theme.font(13)).pack(anchor="w", padx=8, pady=(0, 8))
+        box = ctk.CTkFrame(row, fg_color=theme.RAISED, corner_radius=14)
+        box.pack(side="right", anchor="n")
+        label(box, text, 15, wraplength=self._wrap()).pack(padx=16, pady=(11, 4 if fix else 11), anchor="w")
         if fix:
             button(box, "Tuzatish", fix, kind="ghost", icon="pencil-line", height=28, font=theme.font(13)).pack(anchor="e", padx=8, pady=(0, 8))
         return row
+
+    def _reply_bubble(self, reply: dict, tutor_id: str) -> None:
+        """Ustozning javobi: har gapning tagida ma’nosi, savol qalin, tagida kerakli so‘z va namuna."""
+        bubble = self._row()
+        box = ctk.CTkFrame(bubble, fg_color=theme.CARD, corner_radius=14)
+        box.pack(side="left", anchor="n")
+        wrap = self._wrap()
+        for index, part in enumerate(reply["parts"]):
+            above = 11 if index == 0 else 6
+            if part["kind"] == tutor.EXPLAIN:
+                label(box, part["text"], 14, theme.INFO, wraplength=wrap).pack(padx=16, pady=(above, 0), anchor="w")
+                continue
+            label(box, part["text"], 16, bold=part["kind"] == tutor.QUESTION, wraplength=wrap).pack(padx=16, pady=(above, 0), anchor="w")
+            if part["meaning"]:
+                label(box, part["meaning"], 14, theme.MUTED, wraplength=wrap).pack(padx=16, anchor="w")
+        asked = next((word for word in self.practice if word["id"] == reply["asked"]), None)
+        if asked:
+            label(box, f"Javobda ishlating: {srs.meanings(asked['uz'])[0]}", 13, theme.ACCENT, wraplength=wrap).pack(padx=16, pady=(6, 0), anchor="w")
+        help_box = plain(box)
+        help_box.pack(fill="x")
+        row = plain(box)
+        row.pack(anchor="w", padx=8, pady=(4, 8))
+        button(row, "Qayta eshitish", lambda: self._speak(reply["segments"], tutor_id), kind="ghost", icon="volume-2", height=28,
+               font=theme.font(13)).pack(side="left")
+        if reply["example"]:
+            self._example_button(bubble, row, help_box, reply["example"], config.tutor(tutor_id)["help"] == tutor.STEP)
+
+    def _example_button(self, bubble, row, place, example: dict, in_steps: bool) -> None:
+        """Savolning namuna javobi. in_steps: avval faqat boshi (“Ich fahre mit …”), ikkinchi bosishda to‘lig‘i."""
+        stages = [("Ishora", tutor.hint(example)), ("To‘liq namuna", example)] if in_steps else [("Namuna", example)]
+
+        def show() -> None:
+            _name, found = stages.pop(0)
+            clear(place)
+            label(place, found["text"], 16, theme.GOOD, wraplength=self._wrap()).pack(padx=16, pady=(8, 0), anchor="w")
+            if found["meaning"]:
+                label(place, found["meaning"], 14, theme.MUTED, wraplength=self._wrap()).pack(padx=16, anchor="w")
+            if stages:
+                ask.configure(text=stages[0][0])
+            else:
+                ask.destroy()
+                if self.db.setting("target_lang") == "de":
+                    self.app.speak_german(found["text"], quiet=True)
+            if self._chat.winfo_children()[-1] is bubble:
+                self.after(60, lambda: scroll_to(self._chat, 1.0))
+
+        ask = button(row, stages[0][0], show, kind="ghost", icon="lightbulb", height=28, font=theme.font(13))
+        ask.pack(side="left", padx=4)
 
     def _correction(self, fix: dict) -> None:
         box = ctk.CTkFrame(self._row(), fg_color=theme.WARN_BG, corner_radius=12)
@@ -434,13 +491,8 @@ class SpeakingPage(Page):
             self._lang.set(content.LANGUAGES["de"])
             self.db.set_setting("target_lang", "de")
             self._fill_spoken()
-        self._lesson, self._unit, self._answers = lesson, unit, 0
-        if lesson:
-            self._pool, steps = self.db.lesson_words(lesson.level, lesson.number), self.db.lesson_steps(lesson.level).get(lesson.number, {})
-        elif unit:
-            self._pool, steps = self.db.unit_words(unit.number), self.db.lesson_steps(videos.STEPS).get(unit.number, {})
-        else:
-            self._pool, steps = words or [], {}
+        self._lesson, self._unit, self._answers, self._first = lesson, unit, 0, words or []
+        steps = self.db.lesson_steps(lesson.level if lesson else videos.STEPS).get((lesson or unit).number, {}) if lesson or unit else {}
         if "talk" in steps:
             self._answers = LESSON_ANSWERS
         self._show_topic()
@@ -479,7 +531,7 @@ class SpeakingPage(Page):
 
     def _leave_topic(self) -> None:
         self._lesson = self._unit = None
-        self._pool = []
+        self._first = []
         self._show_topic()
         self._new_chat()
 

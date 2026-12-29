@@ -16,7 +16,7 @@ from datetime import date, timedelta
 from random import Random
 from typing import TYPE_CHECKING
 
-from core import course, dates, exercises, videos
+from core import course, dates, exercises, own_words, videos
 from core.course import Lesson
 from core.items import Item
 
@@ -117,9 +117,11 @@ def coming(db: Database, days: int = 7) -> dict[date, list[Repeat]]:
 def next_days(db: Database, words: list[dict]) -> dict[int, date | None]:
     """{so‘z id: keyingi so‘raladigan kuni}. None: hamma takrori tugagan. Hali o‘rganilmagan so‘z natijaga kirmaydi."""
     rows = {(row["kind"], row["level"] if row["kind"] == WORDS else "", row["lesson"]): row for row in db.repeats() if row["kind"] != TOPIC}
-    intervals, today, found = db.gaps(WORDS), dates.today(), {}
+    intervals, today, found, own = db.gaps(WORDS), dates.today(), {}, db.own_places()
     for word in words:
-        rounds = [row for row in (rows.get((WORDS, word["level"], word["lesson"])), rows.get((TALK, "", word["unit"]))) if row]
+        places = [(WORDS, word["level"], word["lesson"]), (TALK, "", word["unit"])]
+        places += [(WORDS, *place) if isinstance(place, tuple) else (TALK, "", place) for place in own.get((word["pos"], word["article"], word["lemma"]), ())]
+        rounds = [rows[place] for place in dict.fromkeys(places) if place in rows]
         days = [date.fromisoformat(word["due_date"])] if word["due_date"] else []
         for row in (row for row in rounds if row["due_date"]):
             day, done = date.fromisoformat(row["due_date"]), row["done"] + 1
@@ -134,7 +136,7 @@ def next_days(db: Database, words: list[dict]) -> dict[int, date | None]:
 
 # --- mavzu takrori ---------------------------------------------------------------------
 def questions(db: Database, lesson: Lesson, done: int = 0, seed: int | None = None) -> list[Item]:
-    """Har mashqdan ikkitadan savol. Oldin xato qilingani albatta kiradi, qolgani har takrorda almashadi."""
+    """Har mashqdan ikkitadan savol. Oldin xato qilingani albatta kiradi, qolgani har takrorda almashadi. Ustiga o‘z so‘zlaringizdan savollar."""
     mixer = Random(seed)
     weak = set(db.weak_items(lesson.level, due_only=False))
     chosen, rest = [], []
@@ -147,6 +149,7 @@ def questions(db: Database, lesson: Lesson, done: int = 0, seed: int | None = No
         chosen += items[:2]
         rest += items[2:]
     chosen += rest[:max(0, QUESTIONS - len(chosen))]
+    chosen += own_words.questions(db, lesson, mixer)
     mixer.shuffle(chosen)
     return chosen
 

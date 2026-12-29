@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from string import Template
 
-from core import answers, checkpoint, config, content, exam, lexicon, schemas, sentences, srs, translation
+from core import answers, checkpoint, config, content, exam, exercises, lexicon, own_words, schemas, sentences, srs, translation, tutor
 from core.ai_client import AIClient, AIError, make_error
 from core.course import Lesson
 from core.exam import Attempt, Part, Teil
@@ -55,13 +55,18 @@ class AIEngine:
     def tutor_reply(self, history: list[dict], *, tutor_id: str, level: str, target_lang: str, explain_lang: str, practice: list[dict],
                     said: list[dict] = (), learned: list[dict] = (), known_grammar: list[str] = (), lesson: Lesson | None = None,
                     unit: Unit | None = None) -> dict:
-        """Ustozning javobi.
+        """Ustozning javobi: doim ikki tilda, oxirida bitta savol (tuzilishi core/tutor.py da).
 
-        practice: suhbatda aytilishi kerak bo‘lgan so‘zlar, ustoz hozirgi gapda aytilmaganining birinchisini so‘raydi. said: oldin aytib bo‘linganlari.
+        history: {"role", "text"}, ustoz xabarida “example” (oldingi javobning shu maydoni) ham tursa, yordam so‘ralganda o‘sha namuna beriladi.
+        practice: suhbatda aytilishi kerak bo‘lgan so‘zlar, ustoz avval birinchisini so‘raydi, gapga yopishmasa boshqasini tanlaydi. said: aytib bo‘linganlari.
         learned, known_grammar, lesson: kursda nimalar o‘tilgan, ustoz shu doirada gapiradi. unit: suhbat kursining mavzusi.
+
+        Qaytadi: {"parts", "segments", "text", "example", "asked", "helped", "correction", "new_words", "used", "missed"}.
+        asked: savolga javob berish uchun kerak so‘zning id si yoki 0. helped: “step”, “full” yoki bo‘sh.
         """
-        tutor, language = config.tutor(tutor_id), content.LANGUAGE_EN[target_lang]
-        lesson_block = unit_block = course_block = vocab_block = ""
+        who, language = config.tutor(tutor_id), content.LANGUAGE_EN[target_lang]
+        meaning_lang = "" if target_lang == "uz" else explain_lang if explain_lang != target_lang else "uz"
+        lesson_block = unit_block = course_block = vocab_block = now_block = ""
         if lesson:
             lesson_block = load_prompt("tutor_lesson", number=lesson.number, title=f"{lesson.title_de} ({lesson.title})", grammar=lesson.grammar, talk=lesson.talk)
         if unit:
@@ -72,51 +77,72 @@ class AIEngine:
         if practice:
             heard = {word["id"] for word in lexicon.words_in(history[-1]["text"], practice)}
             left = [word for word in practice if word["id"] not in heard]
-            aim = f"the word {_with_meaning(left[0])}" if left else "to use two of the practice words together in one sentence"
+            aim = _with_meaning(left[0]) if left else "none, all of them have been said: just go on with the talk"
             vocab_block = load_prompt("tutor_vocab", words="; ".join(map(_with_meaning, practice)), aim=aim,
                                       said="; ".join(map(srs.headword, said)) or "none yet")
+        wanted, example = tutor.help_wanted(history, tutor_id), tutor.last_example(history)
+        if wanted:
+            now_block = load_prompt(f"tutor_now_{wanted}", example=f"“{example['text']}” ({example['meaning']})" if example else "(build one yourself)")
+        names = {"target_lang": language, "meaning_lang": content.LANGUAGE_EN.get(meaning_lang, "")}
         system = load_prompt(
             "tutor",
-            name=tutor["name"],
-            gender="woman" if tutor["gender"] == "female" else "man",
-            persona=load_prompt(f"persona_{tutor['persona']}"),
+            name=who["name"],
+            gender="woman" if who["gender"] == "female" else "man",
+            persona=load_prompt(f"persona_{who['persona']}"),
             target_lang=language,
             explain_lang=content.LANGUAGE_EN[explain_lang],
             level=level,
+            languages_block=load_prompt("tutor_two_languages" if meaning_lang else "tutor_one_language", **names),
+            meaning_rule=f"meaning is the same sentence in {names['meaning_lang']}, never empty." if meaning_lang else "meaning stays empty.",
+            help_block=load_prompt(f"tutor_help_{who['help']}"),
             course_block=course_block,
             vocab_block=vocab_block,
+            now_block=now_block,
         )
-        recent = history[-HISTORY_LIMIT:]
+        recent = [{"role": message["role"], "text": message["text"]} for message in history[-HISTORY_LIMIT:]]
         while recent and recent[0]["role"] != "user":
             recent = recent[1:]
-        reply = self.client.ask_json("tutor", system, recent, schemas.TUTOR, effort="low", max_tokens=1400)
-        return self._clean_reply(reply, practice, recent[-1]["text"], target_lang)
-
-    @staticmethod
-    def _clean_reply(reply: dict, practice: list[dict], message: str, target_lang: str) -> dict:
-        segments = []
-        for segment in reply.get("segments", []):
-            text = speakable(segment.get("text", ""))
-            lang = segment.get("lang") if segment.get("lang") in content.LANGUAGES else target_lang
-            if not text:
-                continue
-            if segments and segments[-1]["lang"] == lang:
-                segments[-1]["text"] += " " + text
-            else:
-                segments.append({"lang": lang, "text": text})
-        if not segments:
+        reply = self.client.ask_json("tutor", system, recent, schemas.TUTOR, effort="low", max_tokens=1600)
+        lines = [found for line in reply.get("lines", [])[:3] if (found := tutor.pair(line, speakable, target_lang))["text"]]
+        question, answer = (tutor.pair(reply.get(name), speakable, target_lang) for name in ("question", "example"))
+        lines = tutor.helped_lines(lines, example, wanted)
+        if not lines and not question["text"]:
             raise make_error("bad_json")
+        if meaning_lang:
+            self._add_meanings([found for found in (*lines, question, answer) if found["text"] and not found["meaning"]], names)
+        parts = [{"kind": tutor.LINE, **line} for line in lines]
+        if explained := speakable(str(reply.get("explain") or "")):
+            parts.append({"kind": tutor.EXPLAIN, "text": explained, "meaning": ""})
+        if question["text"]:
+            parts.append({"kind": tutor.QUESTION, **tutor.one_question(question)})
         fix = reply.get("correction") or {}
-        has_error = bool(fix.get("has_error") and fix.get("correct"))
-        used, missed = _spoken_words(practice, message, reply)
+        used, missed = _spoken_words(practice, recent[-1]["text"], reply)
         return {
-            "segments": segments,
-            "text": " ".join(segment["text"] for segment in segments),
-            "correction": {key: str(fix.get(key, "")).strip() for key in ("you_said", "correct", "why")} if has_error else None,
+            "parts": parts,
+            "segments": tutor.segments(parts, target_lang, meaning_lang, explain_lang),
+            "text": tutor.as_text(parts),
+            "example": answer if answer["text"] and question["text"] else None,
+            "asked": next((word["id"] for word in practice if srs.headword(word) == _named(reply.get("asks_for"))), 0),
+            "helped": wanted,
+            "correction": {key: str(fix.get(key, "")).strip() for key in ("you_said", "correct", "why")} if fix.get("has_error") and fix.get("correct") else None,
             "new_words": [w for w in map(valid_word, reply.get("new_words", [])[:3]) if w] if target_lang == "de" else [],
             "used": [word["id"] for word in used],
-            "missed": [word["id"] for word in missed],
+            "missed": [] if wanted else [word["id"] for word in missed],  # yordam so‘rash xato emas: so‘z suhbatda yana so‘raladi
         }
+
+    def _add_meanings(self, found: list[dict], names: dict[str, str]) -> None:
+        """AI ma’nosini yozmay qoldirgan gaplar bitta qisqa so‘rov bilan tarjima qilinadi. Bo‘lmasa, suhbat to‘xtamaydi: gapning o‘zi ko‘rinadi."""
+        if not found:
+            return
+        system = load_prompt("tutor_meanings", **names)
+        lines = "\n".join(f"{number}. {one['text']}" for number, one in enumerate(found, 1))
+        try:
+            items = self.client.ask_json("sentence", system, [{"role": "user", "text": lines}], schemas.MEANINGS, effort="low", max_tokens=700).get("items", [])
+        except AIError:
+            return
+        if len(items) == len(found):
+            for one, meaning in zip(found, items):
+                one["meaning"] = speakable(re.sub(r"^\d+\.\s*", "", str(meaning)))
 
     # --- gap tuzish --------------------------------------------------------------
     def make_sentence(self, level: str, lesson: int, words: list[dict], grammar: str = "") -> dict:
@@ -170,6 +196,39 @@ class AIEngine:
         text = f"Learner's answer: {answers.polish(answer, item.answers[0]) if item.kind != 'fill' else answer}"
         result = self.client.ask_json("sentence", system, [{"role": "user", "text": text}], schemas.NOTE, effort="low", max_tokens=500)
         return {"ok": bool(result.get("ok")), "note": str(result.get("note", "")).strip()}
+
+    # --- foydalanuvchining o‘z so‘zlari (core/own_words.py) -------------------------------
+    def find_word(self, text: str, level: str, topic: str) -> dict | None:
+        """Videoda eshitilgan, balki xato yozilgan so‘zning lug‘at yozuvi, misoli bilan. Bunday so‘z bo‘lmasa None."""
+        result = self.client.ask_json("sentence", load_prompt("own_word", level=level, topic=topic), [{"role": "user", "text": text}],
+                                      schemas.OWN_WORD, effort="low", max_tokens=600)
+        found = valid_word(result) if result.get("found") else None
+        if found is None:
+            return None
+        forms = str(result.get("forms", "")).strip() if found["pos"] == "v" else ""
+        word = {"level": level, "topic": "", **found, "forms": forms}
+        example, meaning = (str(result.get(key, "")).strip() for key in ("example_de", "example_uz"))
+        fits = bool(example and meaning and lexicon.words_in(example, [word]))
+        return {**word, "example_de": example if fits else "", "example_uz": meaning if fits else ""}
+
+    def make_own_items(self, lesson: Lesson, words: list[dict]) -> list[dict]:
+        """Darsning tayyor mashqlariga o‘xshash, lekin shu so‘zlar bilan tuzilgan savollar. Tekshirilmagan: own_words.prepare() saralaydi."""
+        ready = "\n".join(f"{number} | {exercise.kind} | {exercise.title}\n" + "\n".join(f"   {_as_line(item)}" for item in exercise.items)
+                          for number, exercise in own_words.usable(lesson))
+        system = load_prompt("own_items", level=lesson.level, title=f"{lesson.title_de} ({lesson.title})", grammar=lesson.grammar,
+                             words="\n".join(f"- {srs.full_form(word)} ({word['uz']})" for word in words), exercises=ready,
+                             known="; ".join(sentences.known_words(lesson.level, lesson.number)))
+        result = self.client.ask_json("generate", system, [{"role": "user", "text": "Write the items now."}], schemas.OWN_ITEMS, effort="medium", max_tokens=3000)
+        return [item for item in result.get("items", []) if isinstance(item, dict)]
+
+    def solve_own_items(self, lesson: Lesson, items: list[Item]) -> list[bool]:
+        """Savollarni javobini ko‘rsatmasdan ikkinchi marta yechdiradi. True: gap to‘g‘ri va tabiiy, topilgan javob ham bir xil."""
+        lines = "\n".join(f"{number}. {_as_question(item)}" for number, item in enumerate(items, 1))
+        system = load_prompt("own_items_solve", level=lesson.level, grammar=lesson.grammar)
+        result = self.client.ask_json("evaluate", system, [{"role": "user", "text": lines}], schemas.OWN_ITEMS_SOLVED, effort="medium", max_tokens=2000)
+        solved = {one.get("number"): one for one in result.get("items", [])}
+        return [bool((found := solved.get(number, {})).get("good")) and exercises.check(item, str(found.get("answer", "")).strip()).status == "correct"
+                for number, item in enumerate(items, 1)]
 
     # --- email va esse -------------------------------------------------------------
     def make_writing_task(self, kind: str, level: str, group: str, avoid: list[str]) -> dict:
@@ -322,13 +381,34 @@ def _with_meaning(word: dict) -> str:
     return f"{srs.headword(word)} ({srs.meanings(word['uz'])[0]})"
 
 
+def _named(name) -> str:
+    """AI qaytargan so‘z nomi: “das Brot (non)” -> das Brot."""
+    return str(name or "").partition(" (")[0].strip()
+
+
 def _spoken_words(practice: list[dict], message: str, reply: dict) -> tuple[list[dict], list[dict]]:
     """O‘quvchi so‘nggi gapida to‘g‘ri ishlatgan va bilmagan so‘zlar. Shaklini ilovaning o‘zi ham taniydi: AI ko‘rmay qolsa ham sanaladi."""
-    named = {field: {str(name).partition(" (")[0].strip() for name in reply.get(field, [])} for field in ("learner_used", "learner_missed")}
+    named = {field: set(map(_named, reply.get(field, []))) for field in ("learner_used", "learner_missed")}
     heard = {word["id"] for word in lexicon.words_in(message, practice)}
     missed = [word for word in practice if srs.headword(word) in named["learner_missed"]]
     used = [word for word in practice if word not in missed and (word["id"] in heard or srs.headword(word) in named["learner_used"])]
     return used, missed
+
+
+def _as_line(item: Item) -> str:
+    """Tayyor savol AI ga namuna sifatida: “Das ist ein Tisch. ___ Tisch ist groß. = *Der / Ein / Den”."""
+    options = " / ".join(f"*{option}" if option in item.answers else option for option in item.options)
+    return f"{item.prompt} = {options or item.answers[0]}{f'  # {item.note}' if item.note else ''}"
+
+
+def _as_question(item: Item) -> str:
+    """Javobi ko‘rinmaydigan savol. Tarjimada nemischasi ham beriladi: u ma’nosiga mosligi tekshiriladi."""
+    title = item.title.removesuffix(f". {own_words.MARK}")
+    if item.kind in ("order", "translate"):
+        return f"Uzbek: {item.prompt} | German: {item.answers[0]}"
+    if item.kind == "fix":
+        return f"Sentence with a mistake: {item.prompt}"
+    return f"[{title}] {item.prompt}" + (f" | options: {' / '.join(sorted(item.options))}" if item.options else "")
 
 
 def _numbered(entries: list[dict], count: int, results=exam.SHARES) -> list[dict]:

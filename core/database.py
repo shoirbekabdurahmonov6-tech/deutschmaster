@@ -185,6 +185,33 @@ MIGRATIONS = [
     );
     ALTER TABLE words ADD COLUMN unit INTEGER NOT NULL DEFAULT 0;
     """,
+    # 2.9: foydalanuvchi dars yoki suhbat mavzusiga o‘zi qo‘shgan so‘zlar va AI shu so‘zlar bilan tuzgan mashqlar (core/own_words.py).
+    # Suhbat mavzusida level “SUHBAT”, lesson esa mavzu raqami, lesson_steps dagi kabi. So‘zning o‘zi words jadvalida bitta bo‘lib turadi.
+    """
+    CREATE TABLE own_words (
+        level TEXT NOT NULL,
+        lesson INTEGER NOT NULL,
+        pos TEXT NOT NULL,
+        article TEXT NOT NULL,
+        lemma TEXT NOT NULL,
+        added_at TEXT NOT NULL,
+        PRIMARY KEY (level, lesson, pos, article, lemma)
+    );
+    CREATE INDEX idx_own_words ON own_words (lemma, pos, article);
+    CREATE TABLE own_items (
+        key TEXT PRIMARY KEY,
+        level TEXT NOT NULL,
+        lesson INTEGER NOT NULL,
+        exercise INTEGER NOT NULL,
+        pos TEXT NOT NULL,
+        article TEXT NOT NULL,
+        lemma TEXT NOT NULL,
+        item TEXT NOT NULL,
+        used INTEGER NOT NULL DEFAULT 0,
+        updated_at TEXT NOT NULL
+    );
+    CREATE INDEX idx_own_items ON own_items (level, lesson);
+    """,
 ]
 WEAK_ITEM_GAPS = (1, 3)  # xato savol ertaga, keyin 3 kundan so‘ng qaytadi, ikkinchi to‘g‘ri javobdan keyin ro‘yxatdan chiqadi
 OWN_WORDS_PER_DAY = 10  # foydalanuvchi joylagan uzun ro‘yxat shunchadan bo‘lib so‘raladi
@@ -192,10 +219,16 @@ OWN_WORDS_PER_DAY = 10  # foydalanuvchi joylagan uzun ro‘yxat shunchadan bo‘
 OF_ROUND = """(repeats.kind = 'words' AND repeats.level = words.level AND repeats.lesson = words.lesson
                OR repeats.kind = 'talk' AND repeats.lesson = words.unit)"""
 IN_ROUNDS = f"EXISTS (SELECT 1 FROM repeats WHERE {OF_ROUND})"
-# So‘z bugun so‘raladi: yo o‘z sanasi kelgan, yo darsining takrori ochiq va u shu takrorda hali so‘ralmagan. Ikkala ? bugun.
+# Foydalanuvchi darsga o‘zi qo‘shgan so‘z: u darsi bilan birga ham so‘raladi, o‘z sanasi ham saqlanadi
+SAME_WORD = "own_words.lemma = words.lemma AND own_words.pos = words.pos AND own_words.article = words.article"
+OWN_ROUND = f"""(own_words.lesson = repeats.lesson AND (repeats.kind = 'words' AND repeats.level = own_words.level
+                 OR repeats.kind = 'talk' AND own_words.level = '{videos.STEPS}'))"""
+IS_OWN = f"EXISTS (SELECT 1 FROM own_words WHERE {SAME_WORD})"
+# So‘z bugun so‘raladi: yo o‘z sanasi kelgan, yo darsining takrori ochiq va u shu takrorda hali so‘ralmagan. Uchala ? bugun.
 ASKED = "COALESCE(substr(words.last_review, 1, 10), '') >= repeats.due_date"
 DUE = f"""(words.due_date <= ? OR EXISTS (SELECT 1 FROM repeats WHERE {OF_ROUND} AND repeats.due_date <> '' AND repeats.due_date <= ?
-          AND NOT {ASKED}))"""
+          AND NOT {ASKED}) OR EXISTS (SELECT 1 FROM own_words JOIN repeats ON {OWN_ROUND} WHERE {SAME_WORD}
+          AND repeats.due_date <> '' AND repeats.due_date <= ? AND NOT {ASKED}))"""
 
 
 def _now() -> str:
@@ -208,6 +241,13 @@ def _today() -> str:
 
 def _word_key(word: dict) -> str:
     return f"{word['pos']}|{word['article']}|{word['lemma']}"
+
+
+OF_WORD = "pos = ? AND article = ? AND lemma = ?"
+
+
+def _of_word(word: dict) -> tuple[str, str, str]:
+    return word["pos"], word["article"], word["lemma"]
 
 
 class Database:
@@ -273,6 +313,8 @@ class Database:
             return
         removed = {(row["kind"], row["key"]) for row in self._all("SELECT kind, key FROM removed")}
         keys = {_word_key(word) for word in words}
+        self._run(f"UPDATE words SET source = 'lesson' WHERE source = 'seed' AND last_review IS NULL AND {IS_OWN} AND id IN "
+                  f"({', '.join(str(row['id']) for row in self._all('SELECT * FROM words') if _word_key(row) not in keys)})")
         stale = [row["id"] for row in self._all("SELECT * FROM words WHERE source = 'seed' AND last_review IS NULL") if _word_key(row) not in keys]
         with self._lock, self._conn:
             self._conn.executemany("DELETE FROM words WHERE id = ?", [(word_id,) for word_id in stale])
@@ -320,7 +362,7 @@ class Database:
             params.append(level)
         elif only != "due":  # keyingi darajadagi so‘z faqat oldin o‘rganilgan yoki foydalanuvchi qo‘shgan bo‘lsa ko‘rinadi
             reached = content.levels_up_to(self.level)
-            clauses.append(f"(level IN ({', '.join('?' * len(reached))}) OR last_review IS NOT NULL OR source <> 'seed')")
+            clauses.append(f"(level IN ({', '.join('?' * len(reached))}) OR last_review IS NOT NULL OR due_date IS NOT NULL OR source <> 'seed')")
             params.extend(reached)
         if topic:
             clauses.append("topic = ?")
@@ -332,7 +374,7 @@ class Database:
             clauses.append("in_mistakes = 1")
         elif only == "due":
             clauses.append(DUE)
-            params.extend([_today()] * 2)
+            params.extend([_today()] * 3)
         elif only == "new":
             clauses.append(f"due_date IS NULL AND last_review IS NULL AND NOT {IN_ROUNDS}")
         elif only == "learned":
@@ -342,6 +384,10 @@ class Database:
     def words(self, level: str = "", topic: str = "", search: str = "", only: str = "", limit: int = 1000) -> list[dict]:
         where, params = self._word_filter(level, topic, search, only)
         return self._all(f"SELECT * FROM words WHERE {where} ORDER BY level, topic, lemma COLLATE NOCASE LIMIT ?", [*params, limit])
+
+    def all_words(self) -> list[dict]:
+        """Lug‘atdagi hamma so‘z, hali yetib borilmagan darajalarniki ham."""
+        return self._all("SELECT * FROM words")
 
     def count_words(self, level: str = "", topic: str = "", only: str = "") -> int:
         where, params = self._word_filter(level, topic, only=only)
@@ -355,14 +401,14 @@ class Database:
 
     def add_word(self, *, level: str, topic: str, pos: str, lemma: str, uz: str, article: str = "", plural: str = "",
                  forms: str = "", example_de: str = "", example_uz: str = "", source: str = "user", days: int = 0) -> int:
-        """days: necha kundan keyin birinchi marta so‘raladi (0 — bugun)."""
+        """days: necha kundan keyin birinchi marta so‘raladi (0 — bugun). Keyinga qoldirilgan so‘zning birinchi oralig‘i o‘tgan hisoblanadi: 1, 3, 7-kun."""
         word = importer.check_word({"level": level, "topic": topic, "pos": pos, "article": article, "lemma": lemma, "plural": plural,
                                     "forms": forms, "uz": uz, "example_de": example_de, "example_uz": example_uz})
         try:
             return self._run(
-                """INSERT INTO words (level, topic, pos, article, lemma, plural, forms, uz, example_de, example_uz, source, created_at, due_date)
-                   VALUES (:level, :topic, :pos, :article, :lemma, :plural, :forms, :uz, :example_de, :example_uz, :source, :created_at, :due_date)""",
-                {**word, "source": source, "created_at": _now(), "due_date": (dates.today() + timedelta(days=days)).isoformat()},
+                """INSERT INTO words (level, topic, pos, article, lemma, plural, forms, uz, example_de, example_uz, source, created_at, due_date, reps)
+                   VALUES (:level, :topic, :pos, :article, :lemma, :plural, :forms, :uz, :example_de, :example_uz, :source, :created_at, :due_date, :reps)""",
+                {**word, "source": source, "created_at": _now(), "due_date": (dates.today() + timedelta(days=days)).isoformat(), "reps": int(days > 0)},
             ).lastrowid
         except sqlite3.IntegrityError as error:
             raise ValueError("Bu so‘z lug‘atda allaqachon bor.") from error
@@ -386,7 +432,7 @@ class Database:
             return "known"
         word_id = known["id"] if known else self.add_word(
             level=level, topic=topic, source=source, example_de=example, **{key: word[key] for key in ("pos", "lemma", "uz", "article", "plural", "forms")})
-        self._run("UPDATE words SET due_date = ? WHERE id = ?", ((dates.today() + timedelta(days=days)).isoformat(), word_id))
+        self._run("UPDATE words SET due_date = ?, reps = MAX(reps, ?) WHERE id = ?", ((dates.today() + timedelta(days=days)).isoformat(), int(days > 0), word_id))
         return "planned" if known else "new"
 
     def drop_word(self, word: dict) -> None:
@@ -424,6 +470,8 @@ class Database:
         if word:
             self._run("INSERT OR REPLACE INTO removed (kind, key, removed_at) VALUES ('word', ?, ?)", (_word_key(word), _now()))
             self._run("DELETE FROM words WHERE id = ?", (word_id,))
+            for table in ("own_words", "own_items"):
+                self._run(f"DELETE FROM {table} WHERE {OF_WORD}", _of_word(word))
 
     def card_session(self, level: str = "", topic: str = "", only: str = "due", limit: int = 1000) -> list[dict]:
         """Kartochkalar. only: “due” — bugun so‘raladiganlar, “mistakes” — Xatolar banki, “new” — hali o‘rganilmaganlar, “learned” — hamma o‘tilganlar.
@@ -435,7 +483,8 @@ class Database:
         order = {}
         for place, row in enumerate(row for row in self.repeats() if row["kind"] != repeat.TOPIC and "" < row["due_date"] <= _today()):
             order[(row["level"], row["lesson"]) if row["kind"] == repeat.WORDS else row["lesson"]] = place
-        words.sort(key=lambda word: min(order.get((word["level"], word["lesson"]), len(order)), order.get(word["unit"], len(order))))
+        own = self.own_places()
+        words.sort(key=lambda word: min(order.get(place, len(order)) for place in ((word["level"], word["lesson"]), word["unit"], *own.get(_of_word(word), ()))))
         return words[:limit]
 
     def lesson_words(self, level: str, lesson: int) -> list[dict]:
@@ -444,6 +493,54 @@ class Database:
     def unit_words(self, unit: int) -> list[dict]:
         """Suhbat kursidagi mavzuning so‘zlari."""
         return self._all("SELECT * FROM words WHERE unit = ? ORDER BY id", (unit,))
+
+    # --- foydalanuvchi darsga o‘zi qo‘shgan so‘zlar (qoidasi core/own_words.py da) ------------
+    def own_words(self, level: str, lesson: int) -> list[dict]:
+        """Shu darsga (suhbat mavzusida level videos.STEPS) qo‘shilgan so‘zlar, qo‘shilish tartibida."""
+        return self._all(f"SELECT words.* FROM own_words JOIN words ON {SAME_WORD} WHERE own_words.level = ? AND own_words.lesson = ? "
+                         "ORDER BY own_words.added_at, words.id", (level, lesson))
+
+    def own_lessons(self) -> list[tuple[str, int]]:
+        """O‘z so‘zi bor joylar: (level, lesson), oxirgi qo‘shilgani birinchi."""
+        return [(row["level"], row["lesson"]) for row in self._all("SELECT level, lesson FROM own_words GROUP BY level, lesson ORDER BY MAX(added_at) DESC")]
+
+    def own_places(self) -> dict[tuple[str, str, str], list]:
+        """{(pos, article, lemma): joylar}. Darsda (level, raqam), suhbat mavzusida faqat raqam."""
+        found: dict[tuple[str, str, str], list] = {}
+        for row in self._all("SELECT * FROM own_words"):
+            found.setdefault(_of_word(row), []).append(row["lesson"] if row["level"] == videos.STEPS else (row["level"], row["lesson"]))
+        return found
+
+    def link_word(self, level: str, lesson: int, word: dict) -> bool:
+        """So‘zni darsga bog‘laydi. False: allaqachon bog‘langan."""
+        return self._run("INSERT OR IGNORE INTO own_words (level, lesson, pos, article, lemma, added_at) VALUES (?, ?, ?, ?, ?, ?)",
+                         (level, lesson, *_of_word(word), _now())).rowcount > 0
+
+    def unlink_word(self, level: str, lesson: int, word: dict) -> None:
+        place = (level, lesson, *_of_word(word))
+        self._run("INSERT OR REPLACE INTO removed (kind, key, removed_at) VALUES ('own', ?, ?)", ("|".join(map(str, place)), _now()))
+        for table in ("own_words", "own_items"):
+            self._run(f"DELETE FROM {table} WHERE level = ? AND lesson = ? AND {OF_WORD}", place)
+
+    def add_own_item(self, level: str, lesson: int, exercise: int, word: dict, key: str, item: dict) -> None:
+        self._run("INSERT OR IGNORE INTO own_items (key, level, lesson, exercise, pos, article, lemma, item, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                  (key, level, lesson, exercise, *_of_word(word), json.dumps(item, ensure_ascii=False), _now()))
+
+    def own_items(self, level: str, lesson: int) -> list[dict]:
+        """AI tuzgan, tekshirilgan savollar, kam so‘ralgani birinchi: {"key", "exercise", "pos", "article", "lemma", "item", "used", …}."""
+        return [{**row, "item": json.loads(row["item"])} for row in
+                self._all("SELECT * FROM own_items WHERE level = ? AND lesson = ? ORDER BY used, updated_at, key", (level, lesson))]
+
+    def use_own_item(self, key: str) -> bool:
+        """Savol so‘raldi. False: bu AI tuzgan savol emas."""
+        return self._run("UPDATE own_items SET used = used + 1, updated_at = ? WHERE key = ?", (_now(), key)).rowcount > 0
+
+    def own_talk_words(self, limit: int, skip: Iterable[int] = ()) -> list[dict]:
+        """Foydalanuvchi o‘zi qo‘shgan so‘zlar (ustoz va tarjimadan o‘zi yozilganlari emas): ustoz bilan suhbatda eng kam aytilgani birinchi."""
+        return self._all(
+            f"""SELECT * FROM words WHERE ({IS_OWN} OR source IN ('user', 'library', 'lesson')) AND id NOT IN ({', '.join(str(int(one)) for one in skip)})
+                ORDER BY in_mistakes DESC, (SELECT MAX(created_at) FROM reviews WHERE word_id = words.id AND reviews.source = 'speaking') IS NOT NULL,
+                         (SELECT MAX(created_at) FROM reviews WHERE word_id = words.id AND reviews.source = 'speaking'), RANDOM() LIMIT ?""", (limit,))
 
     def review_word(self, word_id: int, quality: int, source: str, user_answer: str = "", error_type: str = "") -> dict:
         """Javobni yozadi. Xato bo‘lsa, so‘z Xatolar bankiga tushadi. Darsining hamma so‘zi so‘ralgan bo‘lsa, dars keyingi takrorga o‘tadi."""
@@ -471,8 +568,7 @@ class Database:
                            VALUES (?, ?, ?, ?, ?, ?)""",
                         (word_id, source, error_type, user_answer, srs.full_form(word), _now()),
                     )
-            if not own:
-                self._close_rounds()
+            self._close_rounds()
             return self.word(word_id)
 
     # --- takrorlash jadvali (qoidasi core/repeat.py da) --------------------------
@@ -537,7 +633,8 @@ class Database:
     def _close_rounds(self) -> None:
         """Darsning hamma so‘zi shu takrorda so‘ralgan bo‘lsa, takror bajarilgan hisoblanadi."""
         rows = self._all(f"""SELECT level, lesson, kind FROM repeats WHERE kind <> 'topic' AND due_date <> '' AND due_date <= ?
-                             AND NOT EXISTS (SELECT 1 FROM words WHERE {OF_ROUND} AND NOT {ASKED})""", (_today(),))
+                             AND NOT EXISTS (SELECT 1 FROM words WHERE {OF_ROUND} AND NOT {ASKED})
+                             AND NOT EXISTS (SELECT 1 FROM own_words JOIN words ON {SAME_WORD} WHERE {OWN_ROUND} AND NOT {ASKED})""", (_today(),))
         for row in rows:
             self.finish_repeat(row["level"], row["lesson"], row["kind"])
 
@@ -577,7 +674,7 @@ class Database:
                 AND (last_review IS NOT NULL OR lesson > 0 AND (level <> ? OR lesson <= ?) OR source <> 'seed')
                 ORDER BY {DUE} DESC, in_mistakes DESC, level = ? AND lesson = ? DESC, last_review IS NULL,
                          (SELECT COUNT(*) FROM reviews WHERE word_id = words.id AND reviews.source = 'speaking'), RANDOM() LIMIT ?""",
-            [*params, self.level, self.open_lesson(), _today(), _today(), self.level, self.open_lesson(), limit],
+            [*params, self.level, self.open_lesson(), *[_today()] * 3, self.level, self.open_lesson(), limit],
         )
 
     def learned_words(self, limit: int = 80) -> list[dict]:

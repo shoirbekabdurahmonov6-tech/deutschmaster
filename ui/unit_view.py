@@ -1,10 +1,12 @@
 """Suhbat kursining bitta mavzusi: videosi, lug‘ati, iboralari va ustoz bilan suhbat. Mazmuni data_seed/video/suhbat/ da (core/videos.py)."""
 from __future__ import annotations
 
-from core import repeat, videos
+from core import own_words, repeat, videos
+from core.own_words import Spot
 from core.progress import Step
 from core.videos import Unit
 from ui import theme
+from ui.own_words_view import WordAdder
 from ui.steps_view import StepsView
 from ui.video_card import NotesBox, VideoCard, video_row
 from ui.widgets import WrapLabel, button, card, label
@@ -21,9 +23,13 @@ class UnitView(StepsView):
         self._begin(f"{one.number}. {one.title}", f"{one.title_de}, {one.level}, {one.lesson}-darsdan keyin",
                     next((step.id for step in steps if step.id not in done), steps[0].id))
 
+    def _spot(self) -> Spot:
+        return own_words.of_unit(self.unit.number)
+
     def _steps(self) -> list[Step]:
+        count = len(self.unit.words) + len(own_words.mine(self.db, self._spot()))
         return [Step(videos.VIDEO, "Video", "square-play"),
-                *([Step(videos.WORDS, f"Yangi so‘zlar: {len(self.unit.words)} ta", "layers")] if self.unit.words else []),
+                *([Step(videos.WORDS, f"Yangi so‘zlar: {count} ta", "layers")] if count else []),
                 Step(videos.TALK, "Ustoz bilan suhbat", "mic")]
 
     def _done(self) -> set[str]:
@@ -43,6 +49,7 @@ class UnitView(StepsView):
                   "YouTube’da ochiladi. Ko‘rib bo‘lgach, shu yerga qaytib davom eting.").pack(fill="x", padx=2)
         for video in one.videos[1:]:
             video_row(body, video.url, video.title, f"{video.number}-video, shu mavzuning davomi").pack(fill="x", padx=2, pady=(8, 0))
+        WordAdder(body, self.app, self._spot(), self._words_changed).pack(fill="x", padx=2, pady=(12, 0))
         if one.review:
             box = card(body)
             box.pack(fill="x", padx=2, pady=(12, 0))
@@ -50,9 +57,6 @@ class UnitView(StepsView):
             WrapLabel(box, ", ".join(one.review), 15, theme.MUTED).pack(fill="x", padx=18, pady=(2, 14))
         self._notes = NotesBox(body, self.db, first.url, first.title, one.topic, one.level)
         self._notes.pack(fill="x")
-
-    def _step_words(self) -> None:
-        self._show_words(self.db.unit_words(self.unit.number))
 
     def _step_talk(self) -> None:
         one, talk = self.unit, ("Suhbatni boshlash", "mic", lambda: self.app.open_page("speaking", unit=self.unit.number))

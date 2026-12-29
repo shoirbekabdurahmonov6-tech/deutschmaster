@@ -24,15 +24,28 @@ NOTE = shape(ok=FLAG, note=TEXT)
 
 TRANSCRIPT = shape(text=TEXT)
 
+SAID = shape(text=TEXT, meaning=TEXT)  # ustoz gapi va uning ma’nosi
 TUTOR = shape(
-    segments=many(shape(lang=one_of("de", "en", "ru", "uz"), text=TEXT)),
+    lines=many(SAID),
+    explain=TEXT,
+    question=SAID,
+    example=SAID,
+    asks_for=TEXT,
     correction=shape(has_error=FLAG, you_said=TEXT, correct=TEXT, why=TEXT),
     new_words=many(shape(lemma=TEXT, pos=one_of("n", "v", "a", "d", "x"), article=one_of("der", "die", "das", ""), plural=TEXT, uz=TEXT)),
     learner_used=many(TEXT),
     learner_missed=many(TEXT),
 )
 
+MEANINGS = shape(items=many(TEXT))
+
 WORD_NOTE = shape(lemma=TEXT, pos=one_of("n", "v", "a", "d", "x"), article=one_of("der", "die", "das", ""), plural=TEXT, forms=TEXT, uz=TEXT, note=TEXT)
+
+OWN_WORD = shape(found=FLAG, lemma=TEXT, pos=one_of("n", "v", "a", "d", "x"), article=one_of("der", "die", "das", ""), plural=TEXT, forms=TEXT, uz=TEXT,
+                 example_de=TEXT, example_uz=TEXT)
+
+OWN_ITEMS = shape(items=many(shape(exercise=NUMBER, word=TEXT, prompt=TEXT, answer=TEXT, wrong=many(TEXT), sentence=TEXT, note=TEXT)))
+OWN_ITEMS_SOLVED = shape(items=many(shape(number=NUMBER, answer=TEXT, good=FLAG)))
 
 TRANSLATION = shape(uz=TEXT, note=TEXT)
 

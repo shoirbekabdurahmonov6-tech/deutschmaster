@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Iterable
 
-from core import content, course, dates, srs, videos
+from core import content, course, dates, own_words, srs, videos
 from core.pdf import ARTICLE, BLACK, Cell, Pdf
 
 if TYPE_CHECKING:
@@ -41,12 +41,12 @@ class Section:
 def choices(db: Database, level: str) -> list[Choice]:
     """level: “Bitta daraja” uchun tanlangani."""
     lessons, units = videos.opened(db), videos.opened_units(db)
-    counts = {OPENED: sum(len(one.words) for one in (*lessons, *units)), LEVEL: len(_words(db, LEVEL, level)), ALL: len(_words(db, ALL)),
+    counts = {OPENED: sum(len(one.words) + len(_mine(db, one)) for one in (*lessons, *units)), LEVEL: len(_words(db, LEVEL, level)), ALL: len(_words(db, ALL)),
               MISTAKES: len(_words(db, MISTAKES)), OWN: len(_words(db, OWN))}
     talks = f", {len(units)} ta suhbat mavzusi" if units else ""
     notes = {OPENED: f"{len(lessons)} ta dars{talks}: har birining videosi (havola) va so‘zlari", LEVEL: f"{level}: hamma darslar va suhbat mavzularining so‘zlari",
              ALL: f"{content.LEVELS[0]} dan {content.LEVELS[-1]} gacha, darslar bo‘yicha", MISTAKES: "Hozir qayta-qayta so‘ralayotgan so‘zlar",
-             OWN: "Qo‘lda, kitobdan yoki suhbatdan qo‘shilgan so‘zlar"}
+             OWN: "Darsda, videoda, kitobda yoki suhbatda o‘zingiz qo‘shgan so‘zlar"}
     return [Choice(scope, title, notes[scope], counts[scope]) for scope, title in TITLES.items()]
 
 
@@ -89,12 +89,22 @@ def _words(db: Database, scope: str, level: str = "") -> list[dict]:
     if scope == MISTAKES:
         return db.recent_mistakes(LIMIT)
     rows = [word for one in ([level] if scope == LEVEL else content.LEVELS) for word in db.words(level=one, limit=LIMIT)]
-    return [word for word in rows if word["source"] != "seed"] if scope == OWN else rows
+    linked = db.own_places() if scope == OWN else {}
+    return [word for word in rows if word["source"] != "seed" or (word["pos"], word["article"], word["lemma"]) in linked] if scope == OWN else rows
+
+
+def _mine(db: Database, one: videos.Opened) -> list[dict]:
+    return own_words.mine(db, own_words.of_unit(one.unit) if one.unit else own_words.of_lesson(one.level, one.number))
 
 
 def _sections(db: Database, scope: str, level: str) -> list[Section]:
     if scope == OPENED:
-        return [Section(one.name, one.title_de, one.videos, one.words) for one in (*videos.opened(db), *videos.opened_units(db))]
+        sections = []
+        for one in (*videos.opened(db), *videos.opened_units(db)):
+            sections.append(Section(one.name, one.title_de, one.videos, one.words))
+            if mine := _mine(db, one):
+                sections.append(Section("Mening so‘zlarim", one.name, (), tuple(mine)))
+        return sections
     words = _words(db, scope, level)
     return _by_topic(words) if scope in (MISTAKES, OWN) else _by_lesson(words)
 

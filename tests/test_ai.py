@@ -3,7 +3,7 @@ import json
 import pytest
 import requests
 
-from core import ai_client, checkpoint, config, content, translation, videos
+from core import ai_client, checkpoint, config, content, translation, tutor, videos
 from core.ai_client import AIClient, AIError, parse_json
 from core.ai_engine import AIEngine, speakable, valid_word
 
@@ -121,32 +121,106 @@ def test_speech_text_and_new_words():
     assert valid_word({"lemma": "Lampe", "pos": "n", "article": "", "plural": "", "uz": "chiroq"}) is None
 
 
+def said(text, meaning=""):
+    return {"text": text, "meaning": meaning}
+
+
+BUS = said("Ich fahre mit dem Bus zur Arbeit.", "Men ishga avtobusda boraman.")
+
+
+def tutor_reply(**changes):
+    return gemini({"lines": [said("Gut!", "Yaxshi!")], "explain": "", "question": said("Wie fahren Sie zur Arbeit?", "Ishga nimada borasiz?"), "example": BUS, "asks_for": "",
+                   "correction": {"has_error": False, "you_said": "", "correct": "", "why": ""}, "new_words": [], "learner_used": [], "learner_missed": [], **changes})
+
+
+def tell(client, history, **options):
+    if isinstance(history, str):
+        history = [{"role": "user", "text": history}]
+    return AIEngine(client).tutor_reply(history, **{"tutor_id": "teacher_f", "level": "A1", "target_lang": "de", "explain_lang": "uz", "practice": [], **options})
+
+
+def rules(client, call=0):
+    return client._http.calls[call][1]["json"]["systemInstruction"]["parts"][0]["text"]
+
+
 @pytest.mark.parametrize("tutor_id", config.tutors()["order"])
 def test_tutor_prompt_for_every_tutor(keys, db, tutor_id):
-    reply = {"segments": [{"lang": "de", "text": "Hallo!"}, {"lang": "de", "text": "Wie geht es dir?"}, {"lang": "uz", "text": "Yaxshimi?"}],
-             "correction": {"has_error": False, "you_said": "", "correct": "", "why": ""}, "new_words": [], "learner_used": [], "learner_missed": []}
-    client = make_client(gemini(reply))
+    client = make_client(tutor_reply())
     words = db.practice_words("A1", limit=3)
-    result = AIEngine(client).tutor_reply([{"role": "user", "text": "Hallo"}], tutor_id=tutor_id, level="A1", target_lang="de",
-                                          explain_lang="uz", practice=words)
-    assert [segment["lang"] for segment in result["segments"]] == ["de", "uz"] and result["correction"] is None
-    system = client._http.calls[0][1]["json"]["systemInstruction"]["parts"][0]["text"]
-    assert "$" not in system and words[0]["lemma"] in system and config.tutor(tutor_id)["name"] in system
+    result = tell(client, "Hallo", tutor_id=tutor_id, practice=words)
+    assert [part["kind"] for part in result["parts"]] == ["line", "question"] and result["correction"] is None and result["example"] == BUS
+    assert "$" not in rules(client) and words[0]["lemma"] in rules(client) and config.tutor(tutor_id)["name"] in rules(client)
+
+
+def test_every_tutor_has_an_own_character():
+    tutors = config.tutors()["tutors"].values()
+    assert len({one["persona"] for one in tutors}) == len({one["title"] for one in tutors}) == 6
+    assert {one["name"] for one in tutors if one["help"] == tutor.STEP} == {"Temur", "Zarina"}  # foydalanuvchi shunday so‘ragan
+
+
+def test_talk_stays_in_two_languages(keys):
+    """Uzun suhbatda ham har bir nemischa gapning ma’nosi bor, AI uni yozmay qo‘ysa ham."""
+    result = tell(make_client(tutor_reply(explain="mit doim Dativ talab qiladi.")), "Hallo")
+    assert [(one["lang"], one["text"]) for one in result["segments"]] == [
+        ("de", "Gut!"), ("uz", "Yaxshi! mit doim Dativ talab qiladi."), ("de", "Wie fahren Sie zur Arbeit?"), ("uz", "Ishga nimada borasiz?")]
+    history = [message for _turn in range(12) for message in ({"role": "assistant", "text": result["text"], "example": BUS}, {"role": "user", "text": "Ich fahre mit dem Bus."})]
+    only_german = tutor_reply(lines=[said("Schön!", "Schön!")], question=said("Wann fahren Sie?"), example=said("Ich fahre um acht Uhr."))
+    client = make_client(only_german, gemini({"items": ["1. Chiroyli!", "Qachon yurasiz?", "Soat sakkizda yuraman."]}))
+    late = tell(client, history)
+    assert [(part["text"], part["meaning"]) for part in late["parts"]] == [("Schön!", "Chiroyli!"), ("Wann fahren Sie?", "Qachon yurasiz?")]
+    assert late["example"]["meaning"] == "Soat sakkizda yuraman." and "Two languages in every turn" in rules(client)
+    assert "Wie fahren Sie zur Arbeit? (Ishga nimada borasiz?)" in json.dumps(client._http.calls[0][1]["json"], ensure_ascii=False)  # tarix ham ikki tilda
+    swapped = tell(make_client(tutor_reply(question=said("Qachon yurasiz?", "Wann fahren Sie?"))), "Hallo")["parts"][-1]
+    assert (swapped["text"], swapped["meaning"]) == ("Wann fahren Sie?", "Qachon yurasiz?")
+    without = tell(make_client(only_german, requests.ConnectionError(), requests.ConnectionError()), "Hallo")
+    assert without["parts"][-1]["text"] == "Wann fahren Sie?"  # tarjima olinmasa ham suhbat to‘xtamaydi
+
+
+def test_only_one_question_is_asked(keys):
+    two = said("Was essen Sie? Und was trinken Sie?", "Nima yeysiz? Nima ichasiz?")
+    assert tell(make_client(tutor_reply(question=two)), "Hallo")["parts"][-1]["text"] == "Was essen Sie?"
+    longer = said("Sie sind im Café. Was trinken Sie?", "Siz kafedasiz. Nima ichasiz?")
+    assert tell(make_client(tutor_reply(question=longer)), "Hallo")["parts"][-1]["text"] == longer["text"]
+
+
+@pytest.mark.parametrize("text, asked", [
+    ("bilmayman", True), ("Bilmayapmanda, namuna tuzib bering", True), ("yordam bering", True), ("Ich weiß nicht.", True), ("?", True), ("не знаю", True),
+    ("Misol keltiring", True), ("o‘zingiz ayting", True), ("Kannst du mir helfen?", True),
+    ("Ich weiß nicht, wo er wohnt.", False), ("Mein Bruder hilft mir im Garten.", False), ("kema nima deyiladi", False), ("Ja.", False), ("7", False)])
+def test_request_for_help_is_recognised(text, asked):
+    assert tutor.asks_for_help(text) is asked
+
+
+def test_help_is_never_refused(keys, db):
+    """AI namuna bermagan bo‘lsa ham javobda u bor. Temur va Zarina avval faqat ishora beradi, yana so‘ralsa, to‘liq namuna."""
+    first = [{"role": "user", "text": "Hallo"}, {"role": "assistant", "text": "Wie fahren Sie?", "example": BUS}, {"role": "user", "text": "bilmayman"}]
+    again = [*first, {"role": "assistant", "text": "Ich fahre …", "example": BUS}, {"role": "user", "text": "namuna tuzib bering"}]
+    refusal = {"lines": [said("Nein!", "Yo‘q!")], "learner_missed": ["das Brot"]}
+    bread = db.find_word("Brot")
+    for tutor_id in config.tutors()["order"]:
+        client = make_client(tutor_reply(**refusal), tutor_reply(**refusal))
+        early, late = (tell(client, history, tutor_id=tutor_id, practice=[bread]) for history in (first, again))
+        steps = tutor_id in ("coach_m", "coach_f")
+        assert early["parts"][0]["text"] == ("Ich fahre mit …" if steps else BUS["text"]) and early["parts"][0]["meaning"] == BUS["meaning"]
+        assert late["parts"][0]["text"] == BUS["text"] and (early["helped"], late["helped"]) == ("step" if steps else "full", "full")
+        assert early["missed"] == [] and BUS["text"] in rules(client)  # yordam so‘rash xato emas
+    whole = tell(make_client(tutor_reply(lines=[BUS])), first, tutor_id="coach_m")
+    assert whole["parts"][0]["text"] == "Ich fahre mit …"
 
 
 def talk(db, message: str, **reply):
     """Ustoz uchta so‘zni so‘rayotgan suhbat. Qaytaradi: (javob, tizim ko‘rsatmasi, so‘zlar)."""
     words = [db.find_word(lemma) for lemma in ("Brot", "Tee", "lernen")]
-    client = make_client(gemini({"segments": [{"lang": "de", "text": "Gut!"}], "correction": {}, "new_words": [], "learner_used": [], "learner_missed": [], **reply}))
-    result = AIEngine(client).tutor_reply([{"role": "user", "text": message}], tutor_id="teacher_f", level="A1", target_lang="de", explain_lang="uz",
-                                          practice=words)
-    return result, client._http.calls[0][1]["json"]["systemInstruction"]["parts"][0]["text"], words
+    client = make_client(tutor_reply(**reply))
+    return tell(client, message, practice=words), rules(client), words
 
 
 def test_tutor_asks_for_the_next_word(keys, db):
-    assert "The aim of this turn is the word das Brot (non)" in talk(db, "Hallo!")[1]
-    assert "The aim of this turn is the word der Tee (choy)" in talk(db, "Ich esse Brot.")[1]  # hozir aytilgan so‘z qayta so‘ralmaydi
-    assert "two of the practice words together" in talk(db, "Ich lerne, esse Brot und trinke Tee.")[1]
+    assert "Next word: das Brot (non)" in talk(db, "Hallo!")[1]
+    assert "Next word: der Tee (choy)" in talk(db, "Ich esse Brot.")[1]  # hozir aytilgan so‘z qayta so‘ralmaydi
+    assert "all of them have been said" in talk(db, "Ich lerne, esse Brot und trinke Tee.")[1]
+    reply, _rules, (_bread, tea, _learn) = talk(db, "Hallo!", asks_for="der Tee (choy)")  # ustoz gapga mosroq so‘zni tanladi
+    assert reply["asked"] == tea["id"] and talk(db, "Hallo!")[0]["asked"] == 0
 
 
 def test_spoken_words_are_counted_even_if_the_ai_does_not_see_them(keys, db):
@@ -160,11 +234,15 @@ def test_spoken_words_are_counted_even_if_the_ai_does_not_see_them(keys, db):
 
 def test_conversation_topic_reaches_the_tutor(keys, db):
     unit = next(one for one in videos.units() if one.phrases)
-    client = make_client(gemini({"segments": [{"lang": "de", "text": "Gut!"}], "correction": {}, "new_words": [], "learner_used": [], "learner_missed": []}))
-    AIEngine(client).tutor_reply([{"role": "user", "text": "Hallo!"}], tutor_id="teacher_f", level="A1", target_lang="de", explain_lang="uz",
-                                 practice=db.unit_words(unit.number)[:6], known_grammar=["Präsens"], unit=unit)
-    system = client._http.calls[0][1]["json"]["systemInstruction"]["parts"][0]["text"]
-    assert unit.title_de in system and unit.phrases[0][0] in system and "$" not in system
+    client = make_client(tutor_reply())
+    tell(client, "Hallo!", practice=db.unit_words(unit.number)[:6], known_grammar=["Präsens"], unit=unit)
+    assert unit.title_de in rules(client) and unit.phrases[0][0] in rules(client) and "$" not in rules(client)
+
+
+def test_talk_in_uzbek_has_no_translation(keys):
+    client = make_client(tutor_reply(lines=[], question=said("Bugun nima qildingiz?"), example=said("Kitob o‘qidim.")))
+    reply = tell(client, "Salom", target_lang="uz")
+    assert reply["segments"] == [{"lang": "uz", "text": "Bugun nima qildingiz?"}] and len(client._http.calls) == 1 and "$" not in rules(client)
 
 
 # --- tarjima arenasi va oraliq imtihon ------------------------------------------------------

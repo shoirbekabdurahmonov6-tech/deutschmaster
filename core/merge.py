@@ -9,7 +9,7 @@ from __future__ import annotations
 import sqlite3
 from dataclasses import dataclass
 
-from core.database import Database
+from core.database import IN_ROUNDS, IS_OWN, SAME_WORD, Database
 
 FORMAT = 1
 SETTINGS = ("level", "tutor", "explain_lang", "speech_lang", "speak_replies", "speak_cards", "check_plural", "repeat_words", "repeat_topic",
@@ -54,6 +54,9 @@ TABLES = {
                         update=_newer(("streak", "due_date", "updated_at"), "weak_items", "updated_at")),
     "repeats": Table(("level", "lesson", "kind", "done", "due_date", "started_at", "last_at"), ("level", "lesson", "kind"),
                      update=_newer(("done", "due_date", "started_at", "last_at"), "repeats", "last_at")),
+    "own_words": Table(("level", "lesson", *WORD, "added_at"), ("level", "lesson", *WORD), update="UPDATE SET added_at = MAX(added_at, excluded.added_at)"),
+    "own_items": Table(("key", "level", "lesson", "exercise", *WORD, "item", "used", "updated_at"), ("key",),
+                       update=_newer(("used", "updated_at"), "own_items", "updated_at")),
     "accepted_answers": Table(("key", "answer", "created_at"), ("key", "answer")),
     "game_scores": Table(("game", "plays", "best", "played_at"), ("game",), update="UPDATE SET plays = MAX(plays, excluded.plays), "
                          "best = MAX(best, excluded.best), played_at = MAX(played_at, excluded.played_at)"),
@@ -66,6 +69,13 @@ FORGET = (
        AND (words.source = 'seed' OR removed_at >= words.created_at))""",
     """DELETE FROM videos WHERE EXISTS (SELECT 1 FROM removed WHERE kind = 'video' AND key = videos.url
        AND (videos.lesson > 0 OR removed_at >= videos.created_at))""",
+    """DELETE FROM own_words WHERE EXISTS (SELECT 1 FROM removed WHERE kind = 'own' AND removed_at >= own_words.added_at
+       AND key = own_words.level || '|' || own_words.lesson || '|' || own_words.pos || '|' || own_words.article || '|' || own_words.lemma)""",
+    *(f"DELETE FROM {table} WHERE NOT EXISTS (SELECT 1 FROM words WHERE words.lemma = {table}.lemma AND words.pos = {table}.pos "
+      f"AND words.article = {table}.article)" for table in ("own_words", "own_items")),
+    # Boshqa qurilmada mavzuga ulangan kurs so‘zi bu yerda ham ertasidan so‘raladi
+    f"""UPDATE words SET reps = 1, due_date = (SELECT date(MAX(added_at), '+1 day') FROM own_words WHERE {SAME_WORD})
+        WHERE due_date IS NULL AND last_review IS NULL AND {IS_OWN} AND NOT {IN_ROUNDS}""",
 )
 
 

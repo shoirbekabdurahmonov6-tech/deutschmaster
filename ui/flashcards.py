@@ -5,7 +5,7 @@ from typing import Callable
 
 import customtkinter as ctk
 
-from core import content, dates, repeat, srs
+from core import content, dates, own_words, repeat, srs
 from ui import theme
 from ui.widgets import (TopicFilter, UmlautBar, WrapLabel, bind_enter, button, card, clear, focus_soon, label, menu, plain, scroll,
                         status_banner)
@@ -57,7 +57,7 @@ class CardTrainer(ctk.CTkFrame):
 
         box = card(self._stage)
         box.pack(fill="x", padx=4)
-        place = f"{word['lesson']}-dars" if word["lesson"] else f"{word['unit']}-suhbat" if word["unit"] else content.TOPICS.get(word["topic"], "")
+        place = own_words.place_name(self.db, word) or content.TOPICS.get(word["topic"], "")
         note = f"{content.POS[word['pos']]}, {word['level']}, {place}"
         if word["in_mistakes"]:
             note += ", xatolar bankidan"

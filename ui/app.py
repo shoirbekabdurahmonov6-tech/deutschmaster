@@ -15,6 +15,7 @@ from core.ai_client import AIClient, AIError
 from core.ai_engine import AIEngine
 from core.database import Database
 from core.google_drive import GoogleAccount
+from core.own_words import Maker
 from core.single import Instance
 from core.sync import CloudSync
 from ui import theme
@@ -51,6 +52,7 @@ class App(ctk.CTk):
         self.player = Player()
         self.recorder = Recorder()
         self.sync = CloudSync(self.db, GoogleAccount())
+        self.maker = Maker(self.db, self.engine)
         self.updater = Updater(self)
 
         self._pages: dict[str, ctk.CTkFrame] = {}
@@ -182,6 +184,8 @@ class App(ctk.CTk):
         self._next_alarm = reminders.next_ring(reminders.load(self.db), now)
         if self.sync.due():
             self.save_to_cloud()
+        if self.maker.due():  # foydalanuvchining o‘z so‘zlari bilan mashqlar oldindan tayyorlanadi
+            self.tasks.run(self.maker.run)
         self.updater.check_when_due()
         self.after(5000, self._every_few_seconds)
 

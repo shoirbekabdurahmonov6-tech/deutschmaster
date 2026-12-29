@@ -9,15 +9,17 @@ import webbrowser
 
 import customtkinter as ctk
 
-from core import checkpoint, cloze, content, course, dates, exam, exercises, progress, repeat, video_info, videos
+from core import checkpoint, cloze, content, course, dates, exam, exercises, own_words, progress, repeat, video_info, videos
 from core.checkpoint import Checkpoint
 from core.course import Lesson
+from core.own_words import Spot
 from core.progress import CLOZE, TEST, VIDEO, Progress
 from ui import theme
 from ui.checkpoint_view import CheckpointView
 from ui.cloze_view import Actions, ClozeView
 from ui.dialog_view import DialogView
 from ui.exercise_view import ExerciseView, Results, result_card, score_of
+from ui.own_words_view import WordAdder
 from ui.repeat_view import ReviewView, TopicView
 from ui.richtext import RichText
 from ui.stage_view import StageView
@@ -248,6 +250,7 @@ class LessonView(StepsView):
     def __init__(self, page: CoursePage) -> None:
         super().__init__(page, page.show_path)
         self._video_url = self._video_title = ""
+        self._adder: WordAdder | None = None
 
     def open(self, lesson: Lesson, step: str = "") -> None:
         self.leave()  # oldingi darsning konspekti
@@ -257,6 +260,9 @@ class LessonView(StepsView):
 
     def _state(self) -> Progress:
         return Progress(self.db, self.lesson.level)
+
+    def _spot(self) -> Spot:
+        return own_words.of_lesson(self.lesson.level, self.lesson.number)
 
     def _steps(self) -> list[progress.Step]:
         return progress.steps(self.lesson)
@@ -295,6 +301,8 @@ class LessonView(StepsView):
                       f"{source} YouTube’da ochiladi. Ko‘rib bo‘lgach, shu yerga qaytib davom eting.").pack(fill="x", padx=2)
         for video in found[1:]:
             video_row(body, video.url, video.title, _source(video)).pack(fill="x", padx=2, pady=(8, 0))
+        if self._video_url:
+            WordAdder(body, self.app, self._spot()).pack(fill="x", padx=2, pady=(12, 0))
         label(body, "Bu darsdan keyin", 15, bold=True).pack(anchor="w", padx=6, pady=(18 if self._video_url else 2, 4))
         for goal in lesson.goals:
             line = plain(body)
@@ -348,24 +356,31 @@ class LessonView(StepsView):
 
     # --- 2. grammatika -------------------------------------------------------------------------
     def _step_grammar(self) -> None:
-        self._footer("Tushundim", [("Ustozdan so‘rash", "message-circle", self._ask_tutor)])
+        self._footer("Tushundim", [("Ustozdan so‘rash", "message-circle", self._ask_tutor), ("So‘z qo‘shish", "book-plus", lambda: self._toggle_adder(text))])
+        self._adder = None
         text = RichText(self._stage, self.app.speak_german)
         text.pack(fill="both", expand=True)
         text.show(self.lesson.blocks)
+
+    def _toggle_adder(self, text: RichText) -> None:
+        """Qoida o‘qilayotganda ham so‘z qo‘shish mumkin: kartochka matn tagida ochiladi va yopiladi."""
+        if self._adder is None:
+            self._adder = WordAdder(self._stage, self.app, self._spot(), small=True)
+            self._adder.pack(side="bottom", fill="x", pady=(10, 0), before=text)
+            self._adder.focus_entry()
+        else:
+            self._adder.destroy()
+            self._adder = None
 
     def _ask_tutor(self) -> None:
         self.app.open_page("speaking", lesson=self.lesson.number, level=self.lesson.level,
                            question=f"Menga “{self.lesson.title}” mavzusini sodda misollar bilan tushuntiring.")
 
-    # --- 3. so‘zlar -------------------------------------------------------------------------------
-    def _step_words(self) -> None:
-        self._show_words(self.db.lesson_words(self.lesson.level, self.lesson.number))
-
-    # --- 4. mashqlar ---------------------------------------------------------------------------------
+    # --- 3. so‘zlar steps_view.py da, 4. mashqlar ---------------------------------------------------------
     def _step_exercise(self, number: int) -> None:
         view = ExerciseView(self._stage, self.app, self.lesson.level)
         view.pack(fill="both", expand=True)
-        view.start(list(self.lesson.exercises[number - 1].items), lambda results: self._exercise_done(results, number))
+        view.start(own_words.exercise_items(self.db, self.lesson, number), lambda results: self._exercise_done(results, number))
 
     def _exercise_done(self, results: Results, number: int) -> None:
         score = score_of(results)
@@ -441,7 +456,7 @@ class LessonView(StepsView):
         clear(self._stage)
         view = ExerciseView(self._stage, self.app, self.lesson.level)
         view.pack(fill="both", expand=True)
-        view.start(exercises.test_items(self.lesson), self._test_done, repeat=False)
+        view.start(own_words.test_items(self.db, self.lesson), self._test_done, repeat=False)
 
     def _test_done(self, results: Results) -> None:
         score, lesson, was_finished = score_of(results), self.lesson, self._state().finished(self.lesson)

@@ -170,6 +170,24 @@ def scroll_to(frame: ctk.CTkScrollableFrame, share: float) -> None:
     frame._parent_canvas.yview_moveto(share)
 
 
+def reveal(widget: tkinter.Misc) -> None:
+    """Pastda ochilgan qism ko‘rinib turishi uchun aylantiriladigan sahifa keragicha suriladi. Ko‘rinib turgan bo‘lsa, joyida qoladi."""
+    def move() -> None:
+        if not widget.winfo_exists():
+            return
+        canvas = widget.master
+        while canvas is not None and not isinstance(canvas, tkinter.Canvas):
+            canvas = canvas.master
+        if canvas is None:
+            return
+        whole = canvas.bbox("all")
+        hidden = widget.winfo_rooty() + widget.winfo_height() + 12 - canvas.winfo_rooty() - canvas.winfo_height()
+        if whole and hidden > 0:
+            canvas.yview_moveto((canvas.canvasy(0) - whole[1] + hidden) / max(1, whole[3] - whole[1]))
+
+    widget.after(40, move)  # yangi qismning o‘lchami chizilgandan keyin ma’lum bo‘ladi
+
+
 class Tile(ctk.CTkFrame):
     """Bosiladigan kartochka: ikonka, sarlavha, izoh va o‘ng chetda yulduzlar yoki qisqa yozuv.
 

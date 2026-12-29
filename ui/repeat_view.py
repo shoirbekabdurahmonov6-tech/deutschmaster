@@ -1,13 +1,14 @@
 """Kursdagi takrorlashlar: xato qilingan savollar (ReviewView) va muddati kelgan mavzu (TopicView). Jadval qoidasi core/repeat.py da."""
 from __future__ import annotations
 
-from core import cloze, dates, exercises, progress, repeat
+from core import cloze, dates, exercises, own_words, progress, repeat
 from core.course import Lesson
 from ui import theme
 from ui.cloze_view import Actions
 from ui.exercise_view import Results, result_card, score_of
+from ui.own_words_view import TopicWords
 from ui.stage_view import StageView
-from ui.widgets import WrapLabel, button, card, label
+from ui.widgets import WrapLabel, button, card, clear, label, plain, scroll
 
 
 class ReviewView(StageView):
@@ -39,7 +40,7 @@ class ReviewView(StageView):
 
 
 class TopicView(StageView):
-    """Bitta mavzu takrori: shu darsdan savollar, keyin uning matni. Natija jadvaldagi keyingi sanani belgilaydi."""
+    """Bitta mavzu takrori: lug‘atiga bir qarash, shu darsdan savollar, keyin uning matni. Natija jadvaldagi keyingi sanani belgilaydi."""
 
     def start(self, lesson: Lesson) -> None:
         self._lesson, self._results, self.running = lesson, [], True
@@ -47,7 +48,20 @@ class TopicView(StageView):
         waiting = one and one.due
         note = f"{one.number}-takror, jami {one.total} ta" if waiting else "Jadvaldan tashqari mashq"
         self._show_head(f"Mavzu takrori: {lesson.number}-dars. {lesson.title}", f"{lesson.level}, {lesson.title_de}. {note}")
-        self._ask(repeat.questions(self.db, lesson, one.done if one else 0), lesson.level, self._asked)
+        items = repeat.questions(self.db, lesson, one.done if one else 0)
+        footer = self._words_first(lesson)
+        button(footer, f"Savollarga o‘tish: {len(items)} ta", lambda: self._ask(items, lesson.level, self._asked), kind="primary", icon="arrow-right",
+               height=46).pack(side="right")
+
+    def _words_first(self, lesson: Lesson):
+        """Savollardan oldin mavzuning lug‘ati va shu mavzuda qo‘shilgan so‘zlar yonma-yon ko‘rinadi."""
+        clear(self._stage)
+        footer = plain(self._stage)
+        footer.pack(side="bottom", fill="x", pady=(10, 0))
+        body = scroll(self._stage)
+        body.pack(fill="both", expand=True)
+        TopicWords(body, self.app, own_words.of_lesson(lesson.level, lesson.number)).pack(fill="x", padx=2)
+        return footer
 
     def _asked(self, results: Results) -> None:
         self._results = list(results)

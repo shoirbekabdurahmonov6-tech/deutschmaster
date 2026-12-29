@@ -1,40 +1,40 @@
 {
-  "_izoh": "Yangi ustoz qo‘shish: 'order' va 'tutors' ga yozuv + assets/avatars/<id>/ (idle.png, talking.png, thinking.png). 'persona' prompts/persona_<nom>.md fayliga ishora qiladi. 'rate' va 'pitch' edge-tts sozlamasi, 'alarm' budilnik oynasidagi gapi. 'timbre' ovoz tembri: 1.0 dan kichik bo‘lsa yo‘g‘on, katta bo‘lsa ingichka. O‘zbek va rus tilida bepul ovoz faqat bittadan erkak va ayol, tembr ularni bir-biridan farqlaydi.",
+  "_izoh": "Yangi ustoz qo‘shish: 'order' va 'tutors' ga yozuv + assets/avatars/<id>/ (idle.png, talking.png, thinking.png). 'persona' prompts/persona_<nom>.md fayliga ishora qiladi: har ustozning o‘z fe’l-atvori bor. 'help': yordam so‘ralganda “full” darhol to‘liq namuna beradi, “step” avval ishora, yana so‘ralsa to‘liq namuna (hech biri rad etmaydi). 'rate' va 'pitch' edge-tts sozlamasi, 'alarm' budilnik oynasidagi gapi. 'timbre' ovoz tembri: 1.0 dan kichik bo‘lsa yo‘g‘on, katta bo‘lsa ingichka. O‘zbek va rus tilida bepul ovoz faqat bittadan erkak va ayol, tembr ularni bir-biridan farqlaydi.",
   "order": ["coach_m", "friend_m", "teacher_m", "coach_f", "friend_f", "teacher_f"],
   "tutors": {
     "coach_m": {
       "alarm": "Tur o‘rningdan! Bugungi mashq hali tugamagan. Bahona qabul qilinmaydi.",
-      "name": "Temur", "title": "Jahldor Coach", "tagline": "Qattiqqo‘l. Dangasalikka yo‘l yo‘q.", "persona": "coach", "gender": "male", "color": "#F0616D",
+      "name": "Temur", "title": "Jahldor Coach", "tagline": "Qattiqqo‘l, lekin adolatli. Avval ishora beradi, keyin javob.", "persona": "coach_m", "help": "step", "gender": "male", "color": "#F0616D",
       "rate": 15, "pitch": "-5Hz", "timbre": 0.88,
       "voices": {"de": "de-DE-ConradNeural", "en": "en-US-ChristopherNeural", "ru": "ru-RU-DmitryNeural", "uz": "uz-UZ-SardorNeural"}
     },
     "friend_m": {
       "alarm": "Do‘stim, nemischa vaqti bo‘ldi! O‘n daqiqa ajratsang bo‘ldi, ketdik.",
-      "name": "Jasur", "title": "Hazilkash Do‘st", "tagline": "Ko‘cha ohangi, hazil va samimiy gap.", "persona": "friend", "gender": "male", "color": "#F4B740",
+      "name": "Jasur", "title": "Hazilkash Do‘st", "tagline": "Ko‘cha ohangi, hazil va samimiy gap.", "persona": "friend_m", "help": "full", "gender": "male", "color": "#F4B740",
       "rate": 5, "pitch": "+3Hz", "timbre": 1.1,
       "voices": {"de": "de-DE-KillianNeural", "en": "en-US-GuyNeural", "ru": "ru-RU-DmitryNeural", "uz": "uz-UZ-SardorNeural"}
     },
     "teacher_m": {
       "alarm": "Assalomu alaykum. Bugungi nemis tili darsimizni boshlasak bo‘ladi.",
-      "name": "Karim aka", "title": "Rasmiy Teacher", "tagline": "Hurmat bilan, qoidalarni aniq tushuntiradi.", "persona": "teacher", "gender": "male", "color": "#5AA9FF",
+      "name": "Karim aka", "title": "Rasmiy Teacher", "tagline": "Bosiq. Qoidani batafsil, qiyoslab tushuntiradi.", "persona": "teacher_m", "help": "full", "gender": "male", "color": "#5AA9FF",
       "rate": -5, "pitch": "+0Hz", "timbre": 0.99,
       "voices": {"de": "de-DE-FlorianMultilingualNeural", "en": "en-GB-RyanNeural", "ru": "ru-RU-DmitryNeural", "uz": "uz-UZ-SardorNeural"}
     },
     "coach_f": {
       "alarm": "Qani, telefonni qo‘y! Nemis tili o‘zi o‘rganilib qolmaydi. Boshladik!",
-      "name": "Zarina", "title": "Jahldor Coach", "tagline": "Talabchan. Bahona qabul qilinmaydi.", "persona": "coach", "gender": "female", "color": "#F0616D",
+      "name": "Zarina", "title": "Talabchan Coach", "tagline": "Tez va aniq. Avval ishora beradi, keyin javob.", "persona": "coach_f", "help": "step", "gender": "female", "color": "#F0616D",
       "rate": 15, "pitch": "-5Hz", "timbre": 0.9,
       "voices": {"de": "de-DE-KatjaNeural", "en": "en-US-MichelleNeural", "ru": "ru-RU-SvetlanaNeural", "uz": "uz-UZ-MadinaNeural"}
     },
     "friend_f": {
       "alarm": "Voy, vaqt bo‘ldi! Kel, birga ozgina nemischa gaplashamiz.",
-      "name": "Lola", "title": "Hazilkash Do‘st", "tagline": "Quvnoq dugona. Xatodan uyalmaysiz.", "persona": "friend", "gender": "female", "color": "#F4B740",
+      "name": "Lola", "title": "Quvnoq Dugona", "tagline": "Hayotingizga qiziqadi, xatodan qo‘rqitmaydi.", "persona": "friend_f", "help": "full", "gender": "female", "color": "#F4B740",
       "rate": 5, "pitch": "+3Hz", "timbre": 1.09,
       "voices": {"de": "de-DE-AmalaNeural", "en": "en-US-JennyNeural", "ru": "ru-RU-SvetlanaNeural", "uz": "uz-UZ-MadinaNeural"}
     },
     "teacher_f": {
       "alarm": "Assalomu alaykum. Darsimiz vaqti keldi, bugungi vazifalar sizni kutyapti.",
-      "name": "Nilufar opa", "title": "Rasmiy Teacher", "tagline": "Muloyim va tartibli. Sababini tushuntiradi.", "persona": "teacher", "gender": "female", "color": "#5AA9FF",
+      "name": "Nilufar opa", "title": "Mehribon Teacher", "tagline": "Sabrli. Kichik qadamlar bilan olib boradi.", "persona": "teacher_f", "help": "full", "gender": "female", "color": "#5AA9FF",
       "rate": -5, "pitch": "+0Hz", "timbre": 0.99,
       "voices": {"de": "de-DE-SeraphinaMultilingualNeural", "en": "en-GB-SoniaNeural", "ru": "ru-RU-SvetlanaNeural", "uz": "uz-UZ-MadinaNeural"}
     }

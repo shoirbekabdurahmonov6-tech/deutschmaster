@@ -5,7 +5,7 @@ import random
 import re
 import unicodedata
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Sequence
 
 from core import answers, lexicon, srs
 from core.course import Exercise, Lesson
@@ -84,8 +84,8 @@ def _plain(answer: str) -> str:
 def record(db: Database, level: str, item: Item, ok: bool, answer: str = "") -> None:
     """Natijani o‘rganish tizimiga yozadi: dars savoli takrorlash ro‘yxatiga, so‘z esa Xatolar bankiga."""
     if item.word:
-        word = None if ok else db.find_word(item.word)
-        if word:
+        made_by_ai, word = db.use_own_item(item.key), None if ok else db.find_word(item.word)
+        if word and not (made_by_ai and lexicon.words_in(answer, [word])):  # so‘zning o‘zi to‘g‘ri yozilgan bo‘lsa, xato qoidada
             db.review_word(word["id"], 2, "test", answer, "so‘z")
     elif item.lesson:
         db.answer_item(item.level or level, item.key, ok)
@@ -134,7 +134,8 @@ def word_items(words: list[dict], count: int, mixer: random.Random, pool: list[d
                               title="Artiklini toping", word=word["lemma"]))
             continue
         others = [srs.headword(other) for other in pool if other["uz"] != word["uz"] and other["pos"] == word["pos"]]
-        others = others or [srs.headword(other) for other in pool if other["uz"] != word["uz"]]
+        if len(others) < 2:
+            others = [srs.headword(other) for other in pool if other["uz"] != word["uz"]]
         options = [srs.headword(word), *mixer.sample(others, min(2, len(others)))]
         mixer.shuffle(options)
         items.append(Item("choice", word["uz"], (srs.headword(word),), tuple(options), note=word.get("example_de", ""),
@@ -151,12 +152,16 @@ def as_question(exercise: Exercise, item: Item, mixer: random.Random) -> Item:
     return replace(item, kind="choice", options=tuple(options), title="Mosini toping")
 
 
-def test_items(lesson: Lesson, seed: int | None = None) -> list[Item]:
-    """Dars yakunidagi sinov: 6 ta grammatika va 4 ta so‘z savoli. Har urinishda boshqacha tuziladi."""
+def test_items(lesson: Lesson, seed: int | None = None, own: Sequence[Item] = ()) -> list[Item]:
+    """Dars yakunidagi sinov: 6 ta grammatika va 4 ta so‘z savoli. Har urinishda boshqacha tuziladi.
+
+    own: foydalanuvchining o‘z so‘zlaridan savollar (core/own_words.py), ular shuncha tayyor savol o‘rniga kiradi.
+    """
     mixer = random.Random(seed)
     pool = [as_question(exercise, item, mixer) for exercise in lesson.exercises if exercise.kind != "dictation"  # sinov internetsiz ham o‘tsin
             for item in exercise.items]
-    grammar = mixer.sample(pool, min(TEST_SIZE - TEST_WORDS, len(pool)))
-    questions = grammar + word_items(list(lesson.words), TEST_WORDS, mixer)
+    rules = sum(item.level != "" for item in own)  # AI qoida bo‘yicha tuzgan savol, qolganlari so‘zning o‘zi haqida
+    grammar = mixer.sample(pool, min(TEST_SIZE - TEST_WORDS - rules, len(pool)))
+    questions = [*own, *grammar, *word_items(list(lesson.words), TEST_WORDS - (len(own) - rules), mixer)]
     mixer.shuffle(questions)
     return [replace(item, lesson=lesson.number) for item in questions]

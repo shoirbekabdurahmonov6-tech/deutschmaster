@@ -9,10 +9,12 @@ from typing import Callable
 
 import customtkinter as ctk
 
-from core import srs
+from core import own_words
+from core.own_words import Spot
 from core.progress import Step
 from ui import theme
 from ui.flashcards import CardTrainer, missed_words
+from ui.own_words_view import TopicWords
 from ui.video_card import NotesBox
 from ui.widgets import View, WrapLabel, button, card, clear, label, plain, scroll
 
@@ -47,6 +49,10 @@ class StepsView(View):
         """Bajarilgan bosqichlar."""
         raise NotImplementedError
 
+    def _spot(self) -> Spot:
+        """Shu yerda qo‘shilgan so‘zlar qaysi mavzuga yozilishi."""
+        raise NotImplementedError
+
     def _save(self, score: int) -> None:
         """Ochiq bosqich natijasini bazaga yozadi."""
         raise NotImplementedError
@@ -59,6 +65,10 @@ class StepsView(View):
     def _begin(self, title: str, subtitle: str, step: str) -> None:
         self._title.configure(text=title)
         self._subtitle.configure(text=subtitle)
+        self._list_steps()
+        self.open_step(step)
+
+    def _list_steps(self) -> None:
         steps = self._steps()
         for name in self._rows.keys() - {item.id for item in steps}:
             self._rows.pop(name).destroy()
@@ -72,7 +82,11 @@ class StepsView(View):
         for item in steps:  # bosqichi boshqa bo‘lgan mavzudan keyin ham tartib o‘z holida
             self._rows[item.id].pack_forget()
             self._rows[item.id].pack(fill="x", pady=1)
-        self.open_step(step)
+
+    def _words_changed(self) -> None:
+        """Birinchi o‘z so‘zi qo‘shilgan mavzuda so‘z yodlash bosqichi paydo bo‘ladi."""
+        self._list_steps()
+        self.refresh_steps()
 
     def refresh_steps(self) -> None:
         finished = self._done()
@@ -132,20 +146,17 @@ class StepsView(View):
         return body
 
     # --- so‘zlar ---------------------------------------------------------------------------------
-    def _show_words(self, words: list[dict]) -> None:
-        self._footer("Kartochka bilan yodlash", [("Bilaman, o‘tkazib yuborish", "", self._finish_and_go)], lambda: self._learn_words(words), "layers")
-        body = self._stage_body()
-        for word in words:
-            box = card(body)
-            box.pack(fill="x", padx=2, pady=3)
-            speak = f"{srs.headword(word)}. {word['example_de']}"
-            button(box, "", lambda text=speak: self.app.speak_german(text), kind="ghost", icon="volume-2", width=40, height=40).pack(side="left", padx=8)
-            right = label(box, word["uz"], 15, theme.MUTED)
-            right.pack(side="right", padx=16)
-            texts = plain(box)
-            texts.pack(side="left", fill="x", expand=True, pady=8)
-            label(texts, srs.full_form(word), 16, theme.ARTICLE_COLORS[word["article"]], bold=True).pack(anchor="w")
-            WrapLabel(texts, f"{word['example_de']}  {word['example_uz']}", 13, theme.MUTED).pack(fill="x")
+    def _step_words(self) -> None:
+        """Mavzu lug‘ati va foydalanuvchining o‘zi qo‘shganlari yonma-yon, kartochkalarda ham birga."""
+        self._footer("Kartochka bilan yodlash", [("Bilaman, o‘tkazib yuborish", "", self._finish_and_go)], self._learn_all, "layers")
+        TopicWords(self._stage_body(), self.app, self._spot(), self._words_changed).pack(fill="x", padx=2)
+
+    def _learn_all(self) -> None:
+        words = [*own_words.course(self.db, self._spot()), *own_words.mine(self.db, self._spot())]
+        if words:
+            self._learn_words(words)
+        else:
+            self._finish_and_go()
 
     def _learn_words(self, words: list[dict]) -> None:
         clear(self._stage)

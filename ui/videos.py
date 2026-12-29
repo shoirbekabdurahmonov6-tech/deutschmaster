@@ -9,13 +9,14 @@ from typing import Callable
 
 import customtkinter as ctk
 
-from core import course, dates, exercises, repeat, videos
+from core import course, dates, exercises, own_words, repeat, videos
 from core.progress import Progress
 from core.videos import GrammarVideo
 from ui import theme
 from ui.exercise_view import Results, result_card, score_of
 from ui.opened_videos import OpenedVideos
 from ui.own_videos import OwnVideos
+from ui.own_words_view import WordAdder
 from ui.stage_view import StageView
 from ui.steps_view import StepsView
 from ui.unit_view import UnitView
@@ -188,6 +189,7 @@ class GrammarView(StageView):
         body.pack(fill="both", expand=True)
         VideoCard(body, self.app, one.url, one.title, "Ibrat Farzandlari. YouTube’da ochiladi. Ko‘rib bo‘lgach, shu yerga qaytib davom eting.").pack(
             fill="x", padx=2)
+        WordAdder(body, self.app, own_words.of_video(one.number)).pack(fill="x", padx=2, pady=(12, 0))
         self._rule(body) if self._extra else self._lessons(body)
         place = videos.place(one)
         self._notes = NotesBox(body, self.db, one.url, one.title, course.lesson(place.level, place.lesson).topic, place.level)

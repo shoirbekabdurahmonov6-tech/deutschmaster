@@ -13,7 +13,7 @@ from pathlib import Path
 from dotenv import dotenv_values, set_key
 
 APP_NAME = "DeutschMaster AI"
-APP_VERSION = "2.8.0"
+APP_VERSION = "2.9.0"
 
 FROZEN = bool(getattr(sys, "frozen", False))
 PROJECT_DIR = Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parent.parent

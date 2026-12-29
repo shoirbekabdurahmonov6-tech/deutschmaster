@@ -51,6 +51,8 @@ android/: a WebView front end over the same core/ and data_seed/ (Python runs in
 - **One next step.** The app decides what to study; a page never leaves the user with a list of choices and no recommendation.
 - **Checking is lenient on purpose.** Punctuation, capital letters and small typos are not mistakes; articles, verb forms and word order are. The owner asked for this.
 - **The window never freezes.** Anything slower than a moment runs in `app.tasks`.
+- **The tutor always helps and always speaks both languages.** Every German line has its Uzbek meaning beside it, there is one clear question, and a request for help is never refused. Temur and Zarina give a hint first and the full answer on the second request. The owner asked for this; `core/tutor.py` enforces it whatever the model answers.
+- **Own words renew the exercises, they do not replace them.** Ready items stay; items made by the AI are checked by code and solved blind by a second request before anyone sees them, and they are prepared in the background (`own_words.Maker`), so an exercise never waits for the internet.
 - **Repetition days** (1, 3, 7, 14, 30, 70 for words; 1, 2, 7 for topics) come from the owner.
 - **The EXE is not code-signed** (a certificate costs money), so Windows warns once when it is downloaded by hand.
 
@@ -81,8 +83,10 @@ android/: a WebView front end over the same core/ and data_seed/ (Python runs in
 | AI model, provider order, waiting time | `models.json`: `routes` names a pool (`fast`, `smart`, `stt`) that each provider lists; after `patience` seconds the next model starts beside the slow one, `limit` is the total |
 | How the AI behaves or grades | `prompts/*.md` (`$name` placeholders are filled by `core/ai_engine.py`) |
 | Fields of an AI answer | `core/schemas.py`, then the matching `_clean_*` in `core/ai_engine.py` and the page |
-| Tutor: name, voice, timbre, alarm line | `tutors.json` + `prompts/persona_<persona>.md` + `assets/avatars/<id>/{idle,talking,thinking}.png` |
-| Words the tutor asks, what counts as said | `Database.practice_words`, `prompts/tutor_vocab.md`, `_spoken_words` in `core/ai_engine.py`, `ui/speaking.py` |
+| The user's own words of a lesson, talk topic or grammar video (“Mening so‘zlarim”): finding, adding, exercises, test, repetition, tutor | `core/own_words.py` (`Spot` is the place; tables `own_words`, `own_items`); the word card and the two lists: `ui/own_words_view.py`; AI: `prompts/own_word.md`, `own_items.md`, `own_items_solve.md` |
+| Tutor: name, voice, timbre, alarm line, `help` (`full` or `step`: first a hint) | `tutors.json` + `prompts/persona_<id>.md`, six different characters + `assets/avatars/<id>/{idle,talking,thinking}.png` |
+| What the tutor says in one turn (two languages, one question, help) | `prompts/tutor.md` and its parts `tutor_*.md`, `schemas.TUTOR`; what the code guarantees: `core/tutor.py`; the bubble: `ui/speaking.py` `_reply_bubble` |
+| Words the tutor asks, what counts as said | `own_words.talk_words`, `Database.practice_words`, `prompts/tutor_vocab.md`, `_spoken_words` in `core/ai_engine.py`, `ui/speaking.py` |
 | Speech recognition; microphone and player | `core/ai_engine.py` `transcribe`, `prompts/transcribe*.md`; `ui/audio.py` |
 | Alarm | `core/reminders.py` (Windows Task Scheduler), `ui/alarm_window.py`, `ui/reminder.py` (settings) |
 | Google sign-in | `core/google_drive.py` (`connect`), texts of the steps in `ui/cloud.py` (`GUIDE`). With the app's own client `google_client.json` in the app root (`config.GOOGLE_CLIENT_PATH`) it is one step (`one_step`); without it the user fetches a personal client file (steps file, sign_in, drive) |
