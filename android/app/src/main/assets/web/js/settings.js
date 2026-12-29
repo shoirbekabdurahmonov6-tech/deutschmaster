@@ -88,8 +88,12 @@ PAGES.settings = {title: 'Sozlamalar', async show(box, ctx, token) {
     sign_in: one => [h('h3', one ? 'Google akkauntingizni tanlang' : 'Google’da ruxsat bering'), steps([one ? 'Ochilgan sahifada Gmail akkauntingizni tanlang.' : 'Akkauntingizni tanlang: fayl qaysi Gmail bilan olingan bo‘lsa, o‘shani.', '“Continue” yoki “Allow” ni bosing. Katakcha chiqsa, belgilang.', 'Keyin ilova o‘zi ochiladi. Ochilmasa, unga qayting.']), one && h('p.small.muted', 'Google “Access blocked” desa, emailingiz hali sinov ro‘yxatida yo‘q: ilova muallifidan qo‘shishni so‘rang.'), reopen('Sahifani qayta ochish')],
     drive: () => [h('h3', 'Google Drive’ni yoqing'), steps(['Ochilgan sahifada “Enable” tugmasini bosing.', 'Ilovaga qayting va 1–2 daqiqa kuting.']), reopen('Sahifani qayta ochish')],
   };
+  const keysFlag = state => toggle('AI kalitlarim ham saqlansin, boshqa qurilmada qayta kiritmayman', state.keys, async on => {
+    try { const next = await call('cloud_keys_switch', {on}); toast(on ? 'AI kalitlari Drive’ga saqlandi.' : 'AI kalitlari Drive’dan o‘chirildi.', 'good'); if (alive(token)) drawCloud(next); } catch (error) { fail(error); }
+  });
   const drawCloud = state => {
     clearTimeout(watcher);
+    if (state.notice) { toast(state.notice, 'good'); return reload(); } // kalitlar ro‘yxati ham yangilansin
     watcher = state.step ? setTimeout(watch, 1000) : 0;
     if (state.outcome.text) toast(state.outcome.text, state.outcome.ok ? 'good' : 'bad');
     if (state.step && state.step === drawnStep) return; // yo‘riqnoma o‘zgarmagan
@@ -106,7 +110,8 @@ PAGES.settings = {title: 'Sozlamalar', async show(box, ctx, token) {
         if (alive(token)) { drawCloud(await call('cloud')); if (error.kind === 'drive_api') cloudBox.append(h('div.gap', btn('Drive API ni yoqish', () => connect(), {icon: 'external-link', wide: true}))); }
       }
     }, {kind: state.outdated ? '' : 'primary', icon: 'cloud-upload', wide: true});
-    cloudBox.replaceChildren(...[h('div.row', icon('cloud', 'good', 26), h('div.grow', h('b', state.email || 'Google akkaunt'), status)), h('p.small.muted.gap', 'API kalitlari, budilnik va kitob fayllari saqlanmaydi.'), state.outdated && note('Kirish endi bitta tugma bilan bo‘ladi. Telefon va kompyuter bitta nusxani ko‘rishi uchun bir marta qayta kiring. Natijalaringiz joyida qoladi.', 'warn', 'Qayta kirish', () => connect()), flag('Avtomatik saqlash', 'cloud_auto'),
+    cloudBox.replaceChildren(...[h('div.row', icon('cloud', 'good', 26), h('div.grow', h('b', state.email || 'Google akkaunt'), status)), h('p.small.muted.gap', 'Budilnik va kitob fayllari saqlanmaydi.'), state.outdated && note('Kirish endi bitta tugma bilan bo‘ladi. Telefon va kompyuter bitta nusxani ko‘rishi uchun bir marta qayta kiring. Natijalaringiz joyida qoladi.', 'warn', 'Qayta kirish', () => connect()), flag('Avtomatik saqlash', 'cloud_auto'), keysFlag(state),
+      h('p.tiny.muted', {style: 'margin:0 0 12px'}, 'Kalitlar o‘zingizning Drive’ingizda, faqat ilova ko‘radigan yashirin papkada turadi. O‘chirsangiz, Drive’dagi nusxasi ham o‘chadi.'),
       h('div.stack', store, btn('Akkauntni uzish', async () => { try { drawCloud(await call('cloud_sign_out')); toast('Akkaunt uzildi. Telefondagi natijalar joyida qoladi.', 'good'); } catch (error) { fail(error); } }, {kind: 'danger', icon: 'log-out', wide: true}))].filter(Boolean));
   };
 
@@ -121,7 +126,7 @@ PAGES.settings = {title: 'Sozlamalar', async show(box, ctx, token) {
   if (!put(token, h('h2', {style: 'margin-top:4px'}, 'Bepul AI kalitlari'), keys, alarmTitle, alarmCard, repeatTitle, repeatCard, cloudTitle, cloudBox, file,
     h('h2', 'O‘rganish va ovoz'), card(h('div.stack', h('p.tiny.muted', 'Tushuntirish tili'), pick(data.languages, values.explain_lang, value => save('explain_lang', value), 'Tushuntirish tili'), h('p.tiny.muted', 'AI tanlovi'), pick({auto: 'Avtomatik (tavsiya)', gemini: 'Avval Gemini', groq: 'Avval Groq'}, values.ai_preference, value => save('ai_preference', value), 'AI tanlovi'),
       flag('Mashq va kartochkada javobni ovozda o‘qish', 'speak_cards'), h('p.tiny.muted', 'Ustozlar ovozini tinglab ko‘ring'), h('div.chips', data.tutors.map(one => h('button.chip.small', {onclick: () => Sound.play(call('say_tutor', {tutor: one.id, segments: [{lang: 'uz', text: `Salom, men ${one.name}. Birga nemischa gaplashamiz!`}, {lang: 'de', text: 'Hallo! Schön, dass du da bist.'}]}))}, one.name))))),
-    h('h2', 'Ilova versiyasi'), news, card(h('div.row', h('span.grow.small.muted', `DeutschMaster AI ${data.version}, Android`), seek)))) return;
+    h('h2', 'Ilova versiyasi'), news, card(h('div.row', h('span.grow.small.muted', `DeutschMaster AI ${data.version}, Android`), seek), flag('Yangi versiyani o‘zi tekshirsin va bosh sahifada aytsin', 'update_auto')))) return;
   drawAlarms(); showNext(data.alarms.next); drawPermits(); drawCloud(data.cloud);
   if (ctx.section === 'alarm') alarmTitle.scrollIntoView();
   if (ctx.section === 'repeat') repeatTitle.scrollIntoView();

@@ -6,15 +6,15 @@ import logging
 import threading
 from datetime import datetime
 
-from core import config, content, dates, google_drive, plan, reminders, repeat, srs
+from core import cloud_keys, config, content, dates, google_drive, plan, reminders, repeat, srs
 from mobile import views
-from mobile.state import State, api, level
+from mobile.state import State, api, level, notice, sync_now
 
 log = logging.getLogger(__name__)
 ALARM_TASKS = 5  # budilnik oynasida ko‘rinadigan vazifalar, qolganlari bir qatorda aytiladi
 REPEATS = ("repeat_words", "repeat_topic")
 EDITABLE = {"tutor", "target_lang", "explain_lang", "speech_lang", "speak_replies", "speak_cards", "check_plural", "ai_preference",
-            "alarm_sound", "alarm_snooze", "alarm_skip_done", "cloud_auto", "reader_size", "reader_speed"}
+            "alarm_sound", "alarm_snooze", "alarm_skip_done", "cloud_auto", "reader_size", "reader_speed", "update_auto"}
 
 
 @api
@@ -50,7 +50,7 @@ def repeat_save(setting: str, text: str) -> str:
 def key_save(provider: str, value: str) -> str:
     """Kalitni saqlaydi va tekshiradi. Qaytadi: ishlagan model nomi, kalit o‘chirilgan bo‘lsa bo‘sh."""
     value = "".join(value.split())
-    config.save_api_key(config.models()["providers"][provider]["env_key"], value)
+    cloud_keys.save(State.db, config.models()["providers"][provider]["env_key"], value)
     State.client.reset()
     return State.client.test_provider(provider) if value else ""
 
@@ -117,7 +117,7 @@ class _Link:
 def cloud() -> dict:
     account = State.sync.account
     saved, outcome, _Link.outcome = account.saved_at, _Link.outcome, {}
-    return {"has_client": account.has_client, "signed_in": account.signed_in, "email": account.email, "one_step": account.one_step, "outdated": account.outdated, "step": _Link.step, "outcome": outcome,
+    return {"has_client": account.has_client, "signed_in": account.signed_in, "email": account.email, "one_step": account.one_step, "outdated": account.outdated, "step": _Link.step, "outcome": outcome, "notice": notice() if not _Link.step else "", "keys": cloud_keys.enabled(State.db),
             "setup": google_drive.SETUP_PAGE, "saved": f"{datetime.fromisoformat(saved):%d.%m.%Y %H:%M}" if saved else ""}
 
 
@@ -135,7 +135,7 @@ def _connect(afresh: bool) -> None:
         email = State.sync.account.connect(_show, afresh)
         State.host.signedIn()
         _Link.step = "save"
-        State.fresh = State.sync.run() or State.fresh
+        sync_now()
         outcome = {"text": f"Google akkaunt ulandi: {email}", "ok": True}
     except google_drive.GoogleError as error:
         if error.kind != "cancelled":
@@ -183,7 +183,15 @@ def cloud_cancel() -> None:
 
 @api
 def cloud_save() -> dict:
-    State.sync.run()
+    sync_now()
+    return cloud()
+
+
+@api
+def cloud_keys_switch(on: bool) -> dict:
+    """AI kalitlari Drive’dan darhol o‘chsin yoki darhol saqlansin."""
+    cloud_keys.switch(State.db, on)
+    sync_now()
     return cloud()
 
 

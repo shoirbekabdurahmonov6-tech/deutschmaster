@@ -5,25 +5,26 @@ P=str(Path(__file__).resolve().parents[1])
 sys.path.insert(0,P); H='/tmp/dev'; shutil.rmtree(H,ignore_errors=True); os.makedirs(H); os.environ['DEV_HOME']=H
 import dev_server as d
 from mobile import state
-import types,time as _t
-U=types.ModuleType('core.updates')
-class UE(Exception): pass
-U.UpdateError=UE
-def ck(p):
-    m=open('/tmp/upd').read().strip() if os.path.exists('/tmp/upd') else ''
-    if m=='net': raise UE('Internet yo‘q.')
-    return types.SimpleNamespace(version='2.8.0',notes='',size=24700000) if m else None
-def dl(r,f,p,c):
-    for i in range(0,101,10):
-        if c(): raise UE('bekor')
-        if i==50 and open('/tmp/upd').read().strip()=='bad': raise UE('Yuklangan fayl buzilgan. Qayta urinib ko‘ring.')
-        p(i); _t.sleep(.3)
-    q=f/f'DeutschMaster_AI_{r.version}.apk'; q.write_bytes(b'x'); return q
-U.check=ck; U.download=dl
-if not os.path.exists(P+'/app/src/main/python/core/updates.py') or os.path.exists('/tmp/stubupd'):
-    import core; sys.modules['core.updates']=U; core.updates=U
+# Yangi versiyalar sahifasi: haqiqiy core/updates.py shu yerdagi soxta relizni yuklaydi. /tmp/upd: "ok", "bad" (buzilgan fayl), "net" (aloqa yo‘q), bo‘sh (yangisi yo‘q)
+import hashlib,json,threading,time
+from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+APK=os.urandom(3_000_000)
+class Releases(BaseHTTPRequestHandler):
+    def do_GET(self):
+        mode=open('/tmp/upd').read().strip() if os.path.exists('/tmp/upd') else ''
+        if mode=='net': self.connection.close(); return
+        if self.path.endswith('.json'):
+            body=json.dumps(dict(version='99.0.0' if mode else config.APP_VERSION,notes=['Sinov izohi'],files=dict(android=dict(name='DeutschMaster_AI_99.0.0.apk',size=len(APK),sha256=hashlib.sha256(APK).hexdigest())))).encode()
+        else: body=APK if mode!='bad' else bytes(len(APK))
+        self.send_response(200); self.send_header('Content-Length',str(len(body))); self.end_headers()
+        try:
+            for k in range(0,len(body),300_000): self.wfile.write(body[k:k+300_000]); time.sleep(.25)
+        except OSError: pass
+    def log_message(self,*a): pass
+page=ThreadingHTTPServer(('127.0.0.1',0),Releases); threading.Thread(target=page.serve_forever,daemon=True).start()
 state.start(H,str(d.MAIN/'assets/res'),d.Browser())
 from core import tts_stt,config
+config.UPDATE_PAGE=f'http://127.0.0.1:{page.server_port}'
 from core.ai_client import AIError
 wav=(d.MAIN/'assets/res/assets/sounds/marimba.wav').read_bytes()[:30000]
 def syn(ph):

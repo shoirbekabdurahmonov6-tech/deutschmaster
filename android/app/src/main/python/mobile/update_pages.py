@@ -9,7 +9,7 @@ from core import config, updates
 from mobile.state import State, api
 
 log = logging.getLogger("mobile.update")
-FOLDER = config.DATA_DIR / "update"  # SharedFiles.java shu papkadagi APK ni o‘rnatuvchiga beradi, App.java yangilangach tozalaydi
+FOLDER = config.UPDATES_DIR  # SharedFiles.java shu papkadagi APK ni o‘rnatuvchiga beradi, App.java yangilangach tozalaydi
 FRESH = 3 * 3600  # shu soniya ichida qayta so‘ralmaydi
 
 
@@ -27,7 +27,8 @@ class _Update:
 @api
 def update_check(force: bool = False) -> dict:
     """Yangi versiya bormi. Bosh sahifa indamay so‘raydi: internet bo‘lmasa, xato ko‘rsatilmaydi."""
-    if not _Update.step and (force or not _Update.asked or time.monotonic() - _Update.asked > FRESH):
+    due = State.db.setting("update_auto") == "1" and (not _Update.asked or time.monotonic() - _Update.asked > FRESH)
+    if not _Update.step and (force or due):
         try:
             _Update.release, _Update.asked = updates.check("android"), time.monotonic()
         except updates.UpdateError as error:

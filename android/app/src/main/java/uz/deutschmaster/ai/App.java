@@ -116,7 +116,7 @@ public class App extends Application {
         File mark = new File(target, "version.txt");
         if (mark.exists() && version.equals(read(mark))) return;
         delete(target);
-        delete(new File(getFilesDir(), "data/update")); // o‘rnatib bo‘lingan APK
+        delete(new File(getFilesDir(), "data/yangilanish")); // o‘rnatib bo‘lingan APK
         try (BufferedReader names = new BufferedReader(new InputStreamReader(getAssets().open("res/files.txt"), StandardCharsets.UTF_8))) {
             for (String name = names.readLine(); name != null; name = names.readLine()) {
                 File file = new File(target, name);

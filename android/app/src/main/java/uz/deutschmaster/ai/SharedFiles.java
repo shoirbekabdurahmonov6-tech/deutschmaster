@@ -22,7 +22,7 @@ public class SharedFiles extends ContentProvider {
     }
 
     static File file(Context context, String name) throws FileNotFoundException {
-        File file = new File(context.getFilesDir(), (name.endsWith(".apk") ? "data/update/" : "data/pdf/") + name);
+        File file = new File(context.getFilesDir(), (name.endsWith(".apk") ? "data/yangilanish/" : "data/pdf/") + name);
         if (!name.matches("[\\w-]+\\.pdf|\\w[\\w.-]*\\.apk") || !file.isFile()) throw new FileNotFoundException(name);
         return file;
     }

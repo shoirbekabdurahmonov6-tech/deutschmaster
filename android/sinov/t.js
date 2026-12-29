@@ -24,13 +24,13 @@ const cloze=async(right=true)=>{await p.waitForSelector('.cloze');await p.waitFo
 await step('update',async()=>{const W=x=>require('fs').writeFileSync('/tmp/upd',x);const ins=[];
  await p.exposeFunction('_ins',f=>ins.push(f));await p.evaluate(()=>{const o=toast;window._t=[];window.toast=(a,b)=>{_t.push(a);o(a,b)};});
  W('');await page('settings');await p.locator('text=Tekshirish').last().click();await p.waitForTimeout(300);if(!(await p.evaluate(()=>_t.join())).includes('eng yangi'))throw Error('no newest');
- W('net');await p.locator('text=Tekshirish').last().click();await p.waitForTimeout(400);if(!(await p.evaluate(()=>_t.join())).includes('Internet'))throw Error('no net msg');
- W('bad');await p.locator('text=Tekshirish').last().click();await p.waitForSelector('text=Yangi versiya keldi: 2.8.0');await shot('set');
+ W('net');await p.locator('text=Tekshirish').last().click();await p.waitForTimeout(400);if(!(await p.evaluate(()=>_t.join())).includes('Internetga'))throw Error('no net msg');
+ W('bad');await p.locator('text=Tekshirish').last().click();await p.waitForSelector('text=Yangi versiya keldi: 99.0.0');await shot('set');
  await page('home');await p.waitForSelector('text=Yangi versiya keldi');await shot('home');
- await p.click('text=Yangilash (');await p.waitForTimeout(1000);await shot('load');await p.waitForTimeout(2000);if(!(await p.evaluate(()=>_t.join())).includes('buzilgan'))throw Error('no bad msg');
+ await p.click('text=Yangilash (');await p.waitForTimeout(1000);await shot('load');await p.waitForTimeout(2000);if(!(await p.evaluate(()=>_t.join())).includes('o‘zgargan'))throw Error('no bad msg');
  W('ok');await p.click('text=Yangilash (');await p.waitForTimeout(900);await p.click('text=Bekor qilish');await p.waitForSelector('text=Yangilash (');
  const before=await p.evaluate(()=>_t.length);await p.click('text=Yangilash (');await p.waitForSelector('text=O‘rnatish >> nth=0',{timeout:8000});await shot('ready');
- const m=await p.evaluate(b=>_t.slice(b),before);if(m.length!==1||!m[0].includes('2.8.0.apk'))throw Error('install '+m)});
+ const m=await p.evaluate(b=>_t.slice(b),before);if(m.length!==1||!m[0].includes('99.0.0.apk'))throw Error('install '+m)});
 await step('course',async()=>{await page('course');await shot('course')});
 await step('lesson',async()=>{await page('lesson',{number:5});await shot('lesson');
  for(const s of ['video','grammar','words','cloze','listening','talk','test']){await page('lesson',{number:5,step:s});await p.waitForTimeout(200);await shot('st_'+s)}

@@ -7,6 +7,34 @@ Read only the file a change needs. Every file is small, has one job and explains
 The course is the backbone: `core/progress.py` knows the current lesson, and every section (words, tutor, listening, sentences, translation, exam, daily tasks) asks it.
 What was learned comes back by itself: `core/repeat.py` holds the schedule, `core/plan.py` turns it into the plan of the day, and every result screen leads on with `App.next_action()`.
 
+## How it fits together
+
+```
+main.py ── ui/app.py (App: window, menu, shared services) ── ui/registry.py ── ui/<page>.py
+                 │                                                   │
+                 ├── core/plan.py → what to do now                   ├── core/<feature>.py: rules, no window
+                 ├── core/ai_engine.py → core/ai_client.py           ├── data_seed/: lessons, texts, exams (plain files)
+                 ├── core/sync.py → core/google_drive.py             └── core/database.py: SQLite, the only place with SQL
+                 └── ui/background.py: work in threads, answers in the window's thread
+android/: a WebView front end over the same core/ and data_seed/ (Python runs in the phone through Chaquopy)
+```
+
+- **Start:** `main.py` allows one copy of the app (`core/single.py`), offers old results (`core/upgrade.py`), then opens `App`. `--eslatma` is the alarm window, `--saqlash` saves to the cloud after the window has closed.
+- **Content becomes data:** files in `data_seed/` are read by the module named after them. Words are imported into the table `words` when a file changes; lessons, texts and exams are read from the files each time.
+- **User data on disk:** `data/deutschmaster.db` (everything learned), `.env` (AI keys), `google.json` (sign-in), `data/xatolar.log` (errors), all under `config.HOME_DIR`.
+- **Devices:** there is no server. Each device merges its database with one file in the hidden app folder of the user's own Google Drive.
+
+## Decisions to keep, and why
+
+- **Free only.** No paid API, server or hosting. Gemini and Groq work with the user's own free key, speech is edge-tts, everything else is offline.
+- **For the owner's own use.** No app store, no accounts of our own. Keep it simple rather than general.
+- **Small, targeted changes.** Fix the file that is wrong, do not rewrite working parts. No placeholder code: every function is complete.
+- **One next step.** The app decides what to study; a page never leaves the user with a list of choices and no recommendation.
+- **Checking is lenient on purpose.** Punctuation, capital letters and small typos are not mistakes; articles, verb forms and word order are. The owner asked for this.
+- **The window never freezes.** Anything slower than a moment runs in `app.tasks`.
+- **Repetition days** (1, 3, 7, 14, 30, 70 for words; 1, 2, 7 for topics) come from the owner.
+- **The EXE is not code-signed** (a certificate costs money), so Windows warns once when it is downloaded by hand.
+
 ## Where to change what
 
 | Change | File |
@@ -74,3 +102,7 @@ What was learned comes back by itself: `core/repeat.py` holds the schedule, `cor
 ## Check
 
 `python -m pip install pytest pypdf`, then `python -m pytest -q tests` (about 10 seconds, no network, no keys). The tests read every lesson, game and exam file, so run them after editing content too.
+
+See the window: `python tools/ekran.py home settings` saves pictures of pages to `dist/ekran/` (`--size 980x600` for the smallest window; on Linux without a screen put `xvfb-run -a -s "-screen 0 1536x864x24"` in front). Look at them after every change in `ui/`.
+
+Build and release: `docs/versiya_chiqarish.md`. GitHub builds the EXE on real Windows and the APK on Ubuntu, so no Windows computer is needed.

@@ -7,7 +7,7 @@ from core import checkpoint, dates, library, plan, reminders, repeat, shelf, tra
 from core.plan import DailyTask
 from core.progress import Progress
 from mobile import views
-from mobile.state import State, api, level
+from mobile.state import State, api, level, notice
 
 KINDS = {"sentence": "Gap tuzish", "email": "Email", "essay": "Esse", "listening": "Eshitish", "exam": "Imtihon", library.KIND: "Kutubxona",
          repeat.KIND: "Mavzu takrori", checkpoint.KIND: "Oraliq imtihon", translation.KIND: "Tarjima", videos.KIND: "Video savollari"}
@@ -28,7 +28,7 @@ def home() -> dict:
     following = plan.now(db, tasks)
     State.fresh = False
     return {
-        "date": dates.uz_date(now.date()), "german_date": dates.de_date(now.date()), "alarm": reminders.next_text(reminders.load(db), now),
+        "notice": notice(), "date": dates.uz_date(now.date()), "german_date": dates.de_date(now.date()), "alarm": reminders.next_text(reminders.load(db), now),
         "has_key": State.client.has_any_key(), "signed_in": State.sync.account.signed_in, "done": done, "total": total, "stats": db.summary(),
         "now": _task(following), "can_wait": bool(following) and following.group == plan.PRACTICE_GROUP and total - done > 1,
         "groups": [{"id": group, "title": title, "tasks": [_task(task) for task in tasks if task.group == group]} for group, title in plan.GROUPS.items()],

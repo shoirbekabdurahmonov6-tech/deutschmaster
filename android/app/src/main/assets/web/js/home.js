@@ -2,6 +2,7 @@
 'use strict';
 PAGES.home = {title: 'DeutschMaster AI', async show(box, ctx, token) {
   const data = await call('home');
+  if (data.notice) toast(data.notice, 'good');
   const clock = h('div.clock');
   const tick = () => { const now = new Date(); clock.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`; };
   tick();

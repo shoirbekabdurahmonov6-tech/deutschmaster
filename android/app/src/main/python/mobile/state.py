@@ -24,6 +24,7 @@ class State:
     engine: Any = None
     sync: Any = None
     host: Any = None  # Android tomoni: openUrl(url), connecting(matn), signedIn(), downloading(matn)
+    notice = ""  # bosh sahifada bir marta ko‘rsatiladigan xabar
     fresh = False  # bulutdan yangi natija keldi, sahifani yangilash kerak
 
 
@@ -73,10 +74,24 @@ def _background() -> None:
         time.sleep(30)
 
 
+def sync_now() -> None:
+    """Bulut bilan birlashtiradi. Boshqa qurilmadan AI kaliti kelgan bo‘lsa, u darhol ishlatiladi."""
+    State.fresh = State.sync.run() or State.fresh
+    if State.sync.keys_arrived:
+        State.sync.keys_arrived = False
+        State.client.reset()
+        State.notice = "AI kaliti Google Drive’dan keldi, qayta kiritish shart emas."
+
+
+def notice() -> str:
+    text, State.notice = State.notice, ""
+    return text
+
+
 def save_to_cloud() -> None:
     """Indamay saqlash. Internet bo‘lmasa, keyingi safar qayta uriniladi."""
     try:
-        State.fresh = State.sync.run() or State.fresh
+        sync_now()
     except Exception as error:  # noqa: BLE001 - fon ishi ilovani to‘xtatmasin
         log.warning("Bulutga saqlanmadi: %s", error)
 

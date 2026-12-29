@@ -19,7 +19,7 @@ for n in range(1,7):
         assert not l['test_open']
     t=c('cloze_text',level='A1',number=n)
     from itertools import permutations
-    import sys; from pathlib import Path; sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'app/src/main/python'))
+    import sys; from pathlib import Path; sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'app/src/main/python')); sys._MEIPASS=str(Path(__file__).resolve().parents[1]/'app/src/main/assets/res')
     from core import cloze
     good=[g.answers[0] for g in cloze.of('A1',n).gaps]
     q=c('cloze_check',level='A1',number=n,answers=good); assert q['score']==100
