@@ -40,7 +40,7 @@ Claude uchun:
 3. `main` dan `chiqarish/<versiya>` tarmog‘ini oching, unda faqat `nashr/yangilanish.json` o‘zgaradi (`dist/yangilanish.json` ning nusxasi).
 4. **Ruxsat berilgan versiya** jarayonini shu tarmoqda qo‘lda ishga tushiring: u fayllarni ro‘yxat bilan solishtiradi, hech narsa chiqarmaydi.
 5. `main` ga pull request oching: nomi “2.9.0 ni hammaga chiqarish” kabi, ichida “nima yangi” qatorlari. Havolasini egasiga yuboring. **O‘zingiz Merge qilmang**, bu egasining ruxsati.
-6. Oldingi versiyaning so‘rovi hali ochiq bo‘lsa, `main` ni yangilashdan oldin uni yoping (Close) va `chiqarish/…`, `fayllar/…` tarmoqlarini o‘chiring: yangi kod ustiga eski ro‘yxat qo‘shilsa, tekshiruv o‘tmaydi. Egasiga qaysi havola qolganini ayting.
+6. Oldingi versiyaning so‘rovi hali ochiq bo‘lsa, `main` ni yangilashdan oldin uni yoping (Close): yangi kod ustiga eski ro‘yxat qo‘shilsa, tekshiruv o‘tmaydi. Eski `chiqarish/…` va `fayllar/…` tarmoqlari turaversa ham zarari yo‘q. Egasiga qaysi havola qolganini ayting.
 
 Merge bosilgach, `.github/workflows/ruxsat.yml` fayllarni yana tekshiradi, relizni ochadi va vaqtinchalik `fayllar/…` tarmog‘ini o‘chiradi.
 
