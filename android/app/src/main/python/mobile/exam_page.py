@@ -19,12 +19,12 @@ def _level() -> str:
 @api
 def exam_hub() -> dict:
     chosen = _level()
-    form, best = exam.FORMATS[chosen], exam.best_scores(State.db.attempts("exam", 300), chosen)
+    form, best = exam.FORMATS[chosen], exam.best_scores(State.db.attempts("exam", exam.HISTORY), chosen)
     opened, total = State.db.open_lesson(), len(course.lessons(chosen))
     return {
         "level": chosen, "course": level(),
         "name": form.name, "rule": form.rule, "pass_score": form.pass_score, "minutes": form.minutes, "open_lesson": opened, "lessons": total,
-        "suggested": exam.suggestion(chosen, best)[0].number,
+        "passed": exam.passed(best, chosen), "suggested": exam.suggestion(chosen, best)[0].number,
         "variants": [{"number": one.number, "title": one.title, "full": best.get((one.number, FULL)), "sections": [
             {"id": section.id, "title": section.title, "uz": section.uz, "minutes": section.minutes, "icon": section.icon,
              "best": best.get((one.number, section.id))} for section in form.sections]} for one in exam.variants(chosen)],
@@ -37,9 +37,9 @@ def exam_start(variant: int, section: str = "") -> dict:
     _run.clear()
     _run.update(attempt=attempt, notes={})
     return {"title": attempt.variant.title, "sections": [{
-        "id": one.id, "title": one.title, "uz": one.uz, "minutes": one.minutes, "icon": one.icon,
+        "id": one.id, "title": one.title, "uz": one.uz, "minutes": one.minutes, "icon": one.icon, "nonstop": not section and one.id in attempt.format.nonstop,
         "points": sum(unit.most for part in attempt.variant.of(one.id) for unit in part.units),
-        "teile": [{"view": teil.view, "title": teil.title, "note": teil.note, "plays": teil.plays, "words": teil.words, **_part(attempt, part, teil)}
+        "teile": [{"view": teil.view, "title": teil.title, "note": teil.note, "plays": teil.plays, "words": teil.words, "least": teil.least, **_part(attempt, part, teil)}
                   for teil, part in zip(one.teile, attempt.variant.of(one.id))]} for one in attempt.sections]}
 
 
@@ -116,8 +116,9 @@ def _finish() -> dict:
     german, uzbek = attempt.format.grade(score)
     weakest = attempt.weakest()
     points, most = attempt.points(weakest.id)
+    total, highest = attempt.certificate([one.id for one in attempt.sections])
     return {
-        "name": name, "full": full, "score": score, "passed": attempt.passed, "grade": f"{german} ({uzbek})",
+        "name": name, "full": full, "score": score, "certificate": {"points": total, "most": highest, "sections": {one.id: attempt.certificate([one.id])[0] for one in attempt.sections}, "each": attempt.format.most}, "passed": attempt.passed, "grade": f"{german} ({uzbek})",
         "rule": attempt.format.rule if full else f"O‘tish chegarasi {attempt.format.pass_score} %.",
         "notes": [{"title": attempt.group_name(group), "text": note["summary"]} for group, note in notes.items() if note.get("summary")],
         "variant": attempt.variant.number, "mode": "" if full else attempt.mode,

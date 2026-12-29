@@ -36,7 +36,7 @@ Gemini kalitingiz va o‘rganish natijalaringiz ilovada qoladi, ularni Claude’
 ## Har kuni qanday o‘qiladi
 
 1. **Bosh sahifa**ni oching va **Boshlash** ni bosing. Nima qilishni ilovaning o‘zi aytadi: tepada doim bitta vazifa turadi, tugatsangiz keyingisi chiqadi. Hozir iloji bo‘lmasa (masalan, ovoz chiqarib gapira olmaysiz), “Keyinroq” uni bugungi ro‘yxatning oxiriga suradi.
-2. Kun tartibi: avval **takrorlash** (muddati kelgan lug‘at, mavzular va xato savollar), keyin **yangi dars** yoki oraliq imtihon, oxirida ikkita **mashq** (suhbat videosi, gap tuzish, tarjima, ustoz, kitob, eshitish). Mashqlar har kuni almashadi.
+2. Kun tartibi: avval **takrorlash** (muddati kelgan lug‘at, mavzular va xato savollar), keyin **yangi dars** yoki oraliq imtihon, oxirida ikkita **mashq** (suhbat videosi, gap tuzish, tarjima, ustoz, kitob, eshitish, kursning yarmidan keyin email va esse). Mashqlar har kuni almashadi.
 3. **Dars** 12 bosqich: video yoki kirish, grammatika, 12 ta yangi so‘z, 5 xil mashq (har birida 4 ta topshiriq), matnni to‘ldirish, eshitish, ustoz bilan suhbat va sinov.
    Dars, grammatika yoki suhbat videosida yangi so‘z eshitsangiz, o‘sha sahifadagi **Yangi so‘z qo‘shish** ga yozing: artikli va ma’nosini ilova topadi. So‘z “Mening so‘zlarim” ro‘yxatida mavzu lug‘ati yonida turadi, ertadan boshlab mavzusi bilan birga so‘raladi. AI kaliti bo‘lsa, shu so‘zlar bilan mashqlarga yangi savollar ham qo‘shiladi.
 4. Yangi darsning so‘zlari lug‘atga, grammatikasi gap tuzishga, ovozlari eshitish o‘yinlariga o‘zi qo‘shiladi.
@@ -124,9 +124,9 @@ Oldin shaxsiy fayl bilan ulanganlar Sozlamalarda **Qayta kirish** ni bir marta b
 | Eshitish | 12 ta o‘yin: so‘z topish, o‘xshash tovushlar, harflab aytish, diktant, raqam ovi, e’lonlar, soat, dialog va boshqalar. 5 tasi boshidan ochiq, qolgani darslar bilan ochiladi |
 | Gap tuzish | 797 ta tayyor gap, faqat o‘tilgan darslarning so‘zlari va grammatikasidan. Kutmasdan chiqadi, to‘g‘ri javob darhol tan olinadi. Xato bo‘lsa, AI artikl, so‘z tartibi, fe’l va kelishikni tahlil qiladi |
 | Tarjima | 48 ta matn: ertak, hikoya va gazeta xabari. Gapma-gap o‘zbekchaga o‘girasiz, AI baholaydi va tushunmagan so‘zingizni ertaga so‘raydi. Matnlar darslar bilan birga ochiladi |
-| Email yozish | Leitpunkte, 5 ta Redemittel, so‘z sanagich, imtihon taymeri, 100 ballik baho |
-| Esse yozish | Tuzilma, konnektorlar va lug‘at tahlili, 100 ballik baho |
-| Imtihon | Goethe-Zertifikat A1, A2, B1 va B2 tuzilishida, har darajada 3 ta variant: Hören, Lesen, Schreiben, Sprechen. Taymer, 100 ballik natija, har darajaning rasmiy o‘tish qoidasi |
+| Email yozish | “Qanday yoziladi” darslari (qoida, qolip, iboralar, namuna, savollar), Leitpunkte, so‘z sanagich, imtihon taymeri, 100 ballik baho |
+| Esse yozish | “Qanday yoziladi” darslari, tuzilma, konnektorlar va lug‘at tahlili, 100 ballik baho |
+| Imtihon | Goethe-Zertifikat A1, A2, B1 va B2 tuzilishida: A1 va A2 da 8 tadan, B1 va B2 da 3 tadan variant. Hören, Lesen, Schreiben, Sprechen. Taymer, 100 ballik natija, har darajaning rasmiy o‘tish qoidasi |
 
 Imtihon topshiriqlari shu ilova uchun yozilgan. Rasmiy sertifikat faqat Goethe-Institut imtihonida beriladi.
 

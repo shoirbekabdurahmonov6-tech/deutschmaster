@@ -265,6 +265,8 @@ READERS = {"questions": _questions, "ads": _questions, "match": _match, "form": 
 
 # --- topshirish va ballash ---------------------------------------------------------------
 FULL = "full"
+HISTORY = 1000  # eng yaxshi natijalar shuncha oxirgi topshirish ichidan olinadi
+GRADES = "ABCDE"
 SHARES = {"full": 1.0, "half": 0.5, "none": 0.0, "A": 1.0, "B": 0.75, "C": 0.5, "D": 0.25, "E": 0.0}  # AI bahosi -> ballning qancha qismi
 
 
@@ -303,7 +305,7 @@ class Attempt:
         return bool(part.model)
 
     def check(self) -> None:
-        """Aniq javobli savollarni tekshiradi. Javobsiz ochiq topshiriqqa darhol 0 ball qo‘yiladi."""
+        """Aniq javobli savollarni tekshiradi. Javobsiz ochiq topshiriqqa va juda qisqa matnga darhol 0 ball qo‘yiladi."""
         for part in self.parts:
             for unit in part.units:
                 given = self.answers.get(part.key if self.is_letter(part) else unit.key, "").strip()
@@ -311,6 +313,8 @@ class Attempt:
                     self.marks[unit.key] = Mark(unit.most if exercises.check(unit.item, given).ok else 0, unit.item.note)
                 elif not given:
                     self.marks[unit.key] = Mark(0, "Javob berilmadi.")
+                elif self.is_letter(part) and len(given.split()) < self.teil(part).least:
+                    self.marks[unit.key] = Mark(0, f"Matn juda qisqa: {self.teil(part).least} so‘zdan kam yozilsa, imtihonda 0 ball qo‘yiladi.")
 
     def waiting(self) -> dict[str, list[Unit]]:
         """AI yoki o‘quvchi baholashi kerak bo‘lgan joylar: {guruh: [...]}. Har yozma ish alohida guruh, gapirish bitta guruh."""
@@ -331,6 +335,10 @@ class Attempt:
         letter = self.letter(group)
         return f"{self.format.section(letter.section).title}, Teil {letter.number}" if letter else self.format.section(group).title
 
+    def share(self, letter: Part | None, result: str) -> float:
+        """AI bahosi (A dan E gacha yoki full, half, none) ballning qancha qismini beradi."""
+        return self.teil(letter).scale[GRADES.index(result)] if letter and result in GRADES else SHARES[result]
+
     def mark(self, unit: Unit, share: float, comment: str = "", better: str = "") -> None:
         self.marks[unit.key] = Mark(unit.most * share, comment, better)
 
@@ -338,6 +346,11 @@ class Attempt:
         """(to‘plangan, eng ko‘p) xom ball"""
         units = [unit for part in self.variant.of(section_id) for unit in part.units]
         return sum(self.marks[unit.key].points for unit in units if unit.key in self.marks), sum(unit.most for unit in units)
+
+    def certificate(self, section_ids: list[str] | tuple[str, ...]) -> tuple[float, int]:
+        """(ball, eng ko‘p ball) sertifikatdagi hisobda: A1 va A2 da har bo‘lim 25 ball, modulli imtihonlarda 100."""
+        shares = [points / most for points, most in map(self.points, section_ids)]
+        return round(sum(shares) * self.format.most, 1), self.format.most * len(shares)
 
     def _percent(self, section_ids: list[str] | tuple[str, ...]) -> int:
         """Bo‘limlarning o‘rtacha natijasi: Goethe imtihonida har bo‘lim teng vaznga ega."""
@@ -364,6 +377,11 @@ class Attempt:
 
 def percent(points: float, most: float) -> int:
     return int(100 * points / most + 0.5)
+
+
+def passed(best: dict[tuple[int, str], int], level: str) -> int:
+    """Nechta variantning to‘liq imtihonidan o‘tilgan."""
+    return sum(best.get((one.number, FULL), 0) >= FORMATS[level].pass_score for one in variants(level))
 
 
 def level_for(level: str) -> str:

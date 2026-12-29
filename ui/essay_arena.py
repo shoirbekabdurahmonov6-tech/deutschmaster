@@ -2,13 +2,13 @@
 from __future__ import annotations
 
 from core import content
-from ui.writing_base import WritingArena
+from ui.writing_base import WritingPage
 
 
-class EssayPage(WritingArena):
+class EssayPage(WritingPage):
     kind = "essay"
     title = "Esse yozish"
-    subtitle = "Fikr bildirish va dalillash: Einleitung, Hauptteil, Schluss."
+    subtitle = "Fikr bildirish va dalillash: qoida, qolip va namuna, keyin yozish."
     groups = content.ESSAY_THEMES
     phrases_title = "Redemittel va bog‘lovchilar"
     checks_title = "Tuzilishi"

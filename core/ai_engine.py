@@ -300,7 +300,7 @@ class AIEngine:
                                          [{"role": "user", "text": "Grade the answers now."}], shape, effort="low", max_tokens=3200)
             entries = grade.get("answers", [])
         for unit, entry in zip(units, _numbered(entries, len(units))):
-            attempt.mark(unit, exam.SHARES[entry["result"]], str(entry.get("comment", "")).strip(), str(entry.get("better", "")).strip())
+            attempt.mark(unit, attempt.share(letter, entry["result"]), str(entry.get("comment", "")).strip(), str(entry.get("better", "")).strip())
         if letter and attempt.teil(letter).criteria and attempt.marks[units[0].key].points == 0:
             for unit in units:  # rasmiy qoida: topshiriq bajarilmagan bo‘lsa, matnga umuman ball berilmaydi
                 attempt.mark(unit, 0, attempt.marks[unit.key].comment)

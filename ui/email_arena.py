@@ -2,13 +2,13 @@
 from __future__ import annotations
 
 from core import content
-from ui.writing_base import WritingArena
+from ui.writing_base import WritingPage
 
 
-class EmailPage(WritingArena):
+class EmailPage(WritingPage):
     kind = "email"
     title = "Email yozish"
-    subtitle = "Goethe va telc formatidagi topshiriqlar."
+    subtitle = "Qoida, qolip va namuna, keyin Goethe va telc formatida yozish."
     groups = content.EMAIL_SITUATIONS
     checks_title = "Leitpunkte bajarilishi"
 

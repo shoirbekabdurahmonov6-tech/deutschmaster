@@ -5,11 +5,12 @@ import random
 from dataclasses import dataclass, field
 from itertools import count
 
-from core import config, content, course, exercises, library, listening, own_words, progress, sentences, srs, tts_stt, tutor as replies, videos
+from core import config, content, course, exercises, library, listening, own_words, progress, sentences, srs, tts_stt, tutor as replies, videos, writing_guide
 from core.ai_client import AIError
 from core.items import Item
 from mobile import stage_pages, views
 from mobile.course_pages import lesson_of, lesson_steps
+from mobile.guide_pages import guide_of, guide_steps
 from mobile.own_pages import spot_of
 from mobile.state import State, api
 from mobile.state import level as now_level
@@ -34,9 +35,10 @@ _numbers = count(1)
 
 # --- mashq --------------------------------------------------------------------------------
 @api
-def exercise_start(type: str, lesson: int = 0, number: int = 0, game: str = "", book: str = "", level: str = "") -> dict:
+def exercise_start(type: str, lesson: int = 0, number: int = 0, game: str = "", book: str = "", level: str = "", kind: str = "") -> dict:
     """type: exercise (dars mashqi) | test (sinov) | review (xatolar) | game (eshitish o‘yini) | book (kitobning number-bobi) | video (qo‘shimcha
-    grammatika videosi) | topic, questions, tasks (boshlangan mavzu takrori yoki oraliq imtihonning qismi, stage_pages.py)"""
+    grammatika videosi) | guide (yozish darsi, kind: email yoki essay)
+    | topic, questions, tasks (boshlangan mavzu takrori yoki oraliq imtihonning qismi, stage_pages.py)"""
     db, title, seed, level = State.db, "", random.randrange(10 ** 6), level or now_level()
     if type == "exercise":
         items = own_words.exercise_items(db, lesson_of(lesson, level), number)
@@ -48,6 +50,8 @@ def exercise_start(type: str, lesson: int = 0, number: int = 0, game: str = "", 
         items, level = list(videos.extras()[number].items), videos.extras()[number].place.level
     elif type == "review":
         items = progress.weak_items(db)[:REVIEW_LIMIT]
+    elif type == "guide":
+        items = guide_of(kind, level, number).items
     elif type == "book":
         items = list(library.book(book).chapter(number).questions)
     else:
@@ -57,7 +61,7 @@ def exercise_start(type: str, lesson: int = 0, number: int = 0, game: str = "", 
         items, title = listening.play(chosen, level, db.open_lesson()), chosen.title
     items = [exercises.shuffled(one, seed) for one in items]
     session = next(_numbers)
-    _sessions[session] = Session(items, {"type": type, "lesson": lesson, "number": number, "game": game, "book": book, "title": title}, level)
+    _sessions[session] = Session(items, {"type": type, "lesson": lesson, "number": number, "game": game, "book": book, "kind": kind, "title": title}, level)
     for old in list(_sessions)[:-8]:
         del _sessions[old]
     return {"session": session, "title": title, "repeat": type not in ("test", stage_pages.QUESTIONS, stage_pages.TASKS), "speak": db.setting("speak_cards") == "1",
@@ -128,6 +132,10 @@ def exercise_finish(session: int) -> dict:
     elif kind == "review":
         db.add_attempt("review", level, "Xatolarni takrorlash", score, {"items": [item.key for item, _ok in results]})
         answer["left"] = len(progress.weak_items(db))
+    elif kind == "guide":
+        one = guide_of(source["kind"], level, source["number"])
+        writing_guide.save(db, one, writing_guide.PRACTICE, score)
+        answer["guide"] = guide_steps(one)
     elif kind == "book":
         book = library.book(source["book"])
         library.finish_chapter(db, book, book.chapter(source["number"]), score)

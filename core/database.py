@@ -886,8 +886,10 @@ class Database:
         counts = {row["kind"]: row["times"] for row in
                   self._all("SELECT kind, COUNT(*) AS times FROM attempts WHERE created_at LIKE ? GROUP BY kind", (today,))}
         counts["speaking"] = self._value("SELECT COUNT(*) FROM chat_messages WHERE role = 'user' AND created_at LIKE ?", (today,))
-        counts["course"] = self._value("SELECT COUNT(*) FROM lesson_steps WHERE level <> 'SUHBAT' AND done_at LIKE ?", (today,))
+        counts["course"] = self._value(f"SELECT COUNT(*) FROM lesson_steps WHERE level IN {content.LEVELS} AND done_at LIKE ?", (today,))
         counts["unit"] = self._value("SELECT COUNT(*) FROM lesson_steps WHERE level = 'SUHBAT' AND done_at LIKE ?", (today,))
+        counts["guide"] = self._value("SELECT COUNT(*) FROM lesson_steps WHERE (level LIKE 'EMAIL %' OR level LIKE 'ESSAY %') AND step = 'practice' "
+                                      "AND done_at LIKE ?", (today,))
         counts["cards"] = self._value("SELECT COUNT(DISTINCT word_id) FROM reviews WHERE source = 'cards' AND created_at LIKE ?", (today,))
         return counts
 

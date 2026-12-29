@@ -122,10 +122,12 @@ def read_word(line: str, level: str, topic: str) -> dict:
 
 
 def parse(text: str, level: str, name: str = "dars") -> Lesson:
-    return _Parser(text, level, name).lesson()
+    return Parser(text, level, name).lesson()
 
 
-class _Parser:
+class Parser:
+    """“## ” bo‘limli dars fayli. Yozish darslari ham shu bilan o‘qiladi (core/writing_guide.py)."""
+
     def __init__(self, text: str, level: str, name: str) -> None:
         self.level, self.name = level, name
         self.line_number = 0
@@ -146,14 +148,14 @@ class _Parser:
     def fail(self, message: str) -> CourseError:
         return CourseError(f"{self.name}, {self.line_number}-qator: {message}")
 
-    def _section(self, title: str) -> tuple[list[str], list[tuple[int, str]]]:
+    def section(self, title: str) -> tuple[list[str], list[tuple[int, str]]]:
         for head, lines in self.sections:
             parts = [part.strip() for part in head.split("|")]
             if parts[0] == title:
                 return parts, [(number, line) for number, line in lines if line]
         raise self.fail(f"“{title}” bo‘limi yo‘q")
 
-    def _field(self, name: str) -> str:
+    def field(self, name: str) -> str:
         if not self.fields.get(name):
             raise self.fail(f"“{name}:” yozilmagan")
         return self.fields[name][0]
@@ -163,24 +165,24 @@ class _Parser:
         if not head:
             raise self.fail("birinchi qator “# raqam | nomi | nemischa nomi” bo‘lsin")
         self.number = int(head.group(1))
-        topic = self._field("topic")
+        topic = self.field("topic")
         if topic not in content.TOPICS:
             raise self.fail(f"mavzu noma’lum: {topic}")
-        if not re.fullmatch(r"[\w-]{11}", self._field("video")):
+        if not re.fullmatch(r"[\w-]{11}", self.field("video")):
             raise self.fail("video id 11 ta belgidan iborat bo‘lsin")
-        exercises = tuple(self._exercise(head_, lines) for head_, lines in self.sections if head_.startswith("Mashq:"))
+        exercises = tuple(self.exercise(head_, lines) for head_, lines in self.sections if head_.startswith("Mashq:"))
         kinds = [exercise.kind for exercise in exercises]
         if len(exercises) != EXERCISES_PER_LESSON or len(set(kinds)) != len(kinds):
             raise self.fail(f"{EXERCISES_PER_LESSON} ta turli mashq kerak, bu yerda: {', '.join(kinds)}")
-        video = self._field("video").replace(NO_VIDEO, "")
+        video = self.field("video").replace(NO_VIDEO, "")
         return Lesson(
-            self.level, self.number, head.group(2), head.group(3), video, self._field("stage"), topic, self._field("grammar"),
-            tuple(self.fields.get("goal", ())), tuple(self._blocks()), tuple(self._words(topic)), exercises, self._listening(), self._talk())
+            self.level, self.number, head.group(2), head.group(3), video, self.field("stage"), topic, self.field("grammar"),
+            tuple(self.fields.get("goal", ())), tuple(self.blocks("Grammatika")), tuple(self._words(topic)), exercises, self._listening(), self._talk())
 
     # --- grammatika ---------------------------------------------------------------
-    def _blocks(self) -> list[tuple]:
+    def blocks(self, title: str) -> list[tuple]:
         blocks: list[tuple] = []
-        for self.line_number, line in self._section("Grammatika")[1]:
+        for self.line_number, line in self.section(title)[1]:
             if line.startswith("### "):
                 blocks.append(("head", line[4:]))
             elif line.startswith("= "):
@@ -208,12 +210,12 @@ class _Parser:
 
     def _words(self, topic: str) -> list[dict]:
         words = []
-        for self.line_number, line in self._section("So‘zlar")[1]:
+        for self.line_number, line in self.section("So‘zlar")[1]:
             words.append({**self._checked(read_word, line, self.level, topic), "lesson": self.number})
         return words
 
     # --- mashqlar ---------------------------------------------------------------------
-    def _exercise(self, head: str, lines: list[tuple[int, str]]) -> Exercise:
+    def exercise(self, head: str, lines: list[tuple[int, str]]) -> Exercise:
         parts = [part.strip() for part in head.removeprefix("Mashq:").split("|")]
         kind, title = parts[0], parts[1] if len(parts) > 1 else ""
         self.line_number = lines[0][0] if lines else self.line_number
@@ -263,7 +265,7 @@ class _Parser:
 
     # --- eshitish va suhbat ---------------------------------------------------------------
     def _listening(self) -> Listening:
-        parts, lines = self._section("Eshitish")
+        parts, lines = self.section("Eshitish")
         if len(parts) != 3:
             raise self.fail("“## Eshitish | sarlavha | kirish” ko‘rinishida bo‘lsin")
         spoken, questions = [], []
@@ -277,7 +279,7 @@ class _Parser:
         return Listening(parts[1], parts[2], tuple(spoken), tuple(questions))
 
     def _talk(self) -> str:
-        return " ".join(line for _number, line in self._section("Suhbat")[1])
+        return " ".join(line for _number, line in self.section("Suhbat")[1])
 
 
 def seed_words() -> list[dict]:

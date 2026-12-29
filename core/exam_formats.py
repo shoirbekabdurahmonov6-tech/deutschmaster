@@ -20,6 +20,8 @@ class Teil:
     joker: str = ""  # match: hech biri mos kelmasa tanlanadigan belgi
     labels: tuple[str, str] = ("Richtig", "Falsch")  # to‘g‘ri va noto‘g‘ri tugmalarining nomi
     criteria: tuple[tuple[str, int], ...] = ()  # yozma ish mezonlari va ballari. Bo‘sh: har band alohida baholanadi (A1)
+    least: int = 0  # yozma ishda bundan kam so‘z yozilsa, rasmiy qoidaga ko‘ra 0 ball
+    scale: tuple[float, ...] = (1, 0.75, 0.5, 0.25, 0)  # A, B, C, D, E bahosi mezon ballining qancha qismini beradi
 
     @property
     def names(self) -> dict[str, str]:
@@ -44,6 +46,8 @@ class Format:
     groups: tuple[tuple[str, ...], ...]  # har bir guruhning o‘rtacha natijasi alohida pass_score dan kam bo‘lmasin
     sections: tuple[Section, ...]
     pass_score: int = 60
+    most: int = 100  # har bo‘limning sertifikatdagi eng ko‘p bali: A1 va A2 da 25, modulli imtihonlarda 100
+    nonstop: tuple[str, ...] = ()  # to‘liq imtihonda orasida tanaffus berilmaydigan bo‘limlar
     grades: tuple[tuple[int, str, str], ...] = (  # (eng kam ball, nemischa baho, o‘zbekcha baho)
         (90, "sehr gut", "a’lo"), (80, "gut", "yaxshi"), (70, "befriedigend", "qoniqarli"), (60, "ausreichend", "yetarli"))
 
@@ -77,6 +81,7 @@ def _sprechen(minutes: int, *teile: Teil) -> Section:
 ABC = "Was ist richtig? a, b oder c?"
 JA_NEIN = ("Ja", "Nein")
 A2_TEXT = (("Aufgabenerfüllung", 5), ("Sprache", 5))
+A2_SCALE = (1, 0.7, 0.4, 0.1, 0)  # 5; 3,5; 2; 0,5; 0 ball
 B1_TEXT = (("Erfüllung", 10), ("Kohärenz", 10), ("Wortschatz", 10), ("Strukturen", 10))
 B1_SHORT_TEXT = (("Erfüllung", 5), ("Kohärenz", 5), ("Wortschatz", 5), ("Strukturen", 5))
 B2_FORUM = (("Erfüllung", 15), ("Kohärenz", 15), ("Wortschatz", 15), ("Strukturen", 15))
@@ -89,6 +94,8 @@ FORMATS = {
         name="Goethe-Zertifikat A1: Start Deutsch 1",
         rule="O‘tish uchun 100 balldan 60 ball kerak.",
         groups=(("hoeren", "lesen", "schreiben", "sprechen"),),
+        most=25,
+        nonstop=("hoeren", "lesen", "schreiben"),
         sections=(
             _hoeren(
                 20,
@@ -120,6 +127,8 @@ FORMATS = {
         name="Goethe-Zertifikat A2",
         rule="O‘tish uchun 100 balldan 60 ball kerak: yozma bo‘limlardan kamida 45, gapirishdan kamida 15.",
         groups=(("lesen", "hoeren", "schreiben"), ("sprechen",)),
+        most=25,
+        nonstop=("lesen", "hoeren", "schreiben"),
         sections=(
             _lesen(
                 30,
@@ -139,9 +148,9 @@ FORMATS = {
             _schreiben(
                 30, "email",
                 Teil("letter", "Schreiben Sie eine SMS (20–30 Wörter).", "Do‘stingizga qisqa xabar yozing. Uchala bandni ham yoriting.",
-                     words=25, criteria=A2_TEXT),
+                     words=25, criteria=A2_TEXT, least=10, scale=A2_SCALE),
                 Teil("letter", "Schreiben Sie eine E-Mail (30–40 Wörter).", "Rasmiyroq xat yozing. Uchala bandni yoriting, murojaat va xayrlashuvni unutmang.",
-                     words=35, criteria=A2_TEXT),
+                     words=35, criteria=A2_TEXT, least=15, scale=A2_SCALE),
             ),
             _sprechen(
                 15,

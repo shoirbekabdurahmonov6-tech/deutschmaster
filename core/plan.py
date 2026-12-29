@@ -15,7 +15,7 @@ import math
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Callable
 
-from core import checkpoint, config, content, dates, exam, exercises, library, listening, repeat, shelf, translation, videos
+from core import checkpoint, config, content, course, dates, exam, exercises, library, listening, repeat, shelf, translation, videos, writing_guide
 from core.progress import Progress, weak_items
 
 if TYPE_CHECKING:
@@ -159,7 +159,7 @@ def _exam(db: Database, course_progress: Progress, done: int) -> list[DailyTask]
     level = db.level
     if level not in exam.FORMATS or not course_progress.complete:
         return []
-    variant, section = exam.suggestion(level, exam.best_scores(db.attempts("exam", 300), level))
+    variant, section = exam.suggestion(level, exam.best_scores(db.attempts("exam", exam.HISTORY), level))
     form = exam.FORMATS[level]
     name, minutes = ("to‘liq imtihon", form.minutes) if section == exam.FULL else (form.section(section).title, form.section(section).minutes)
     return [DailyTask("exam", "Imtihonga tayyorlaning", f"Navbatdagi mashq: {variant.title}, {name}.", "trophy", "exam", done, 1,
@@ -197,7 +197,7 @@ def _extra(db: Database, counts: dict[str, int]) -> DailyTask | None:
 
 def _speaking(db: Database, counts: dict[str, int]) -> DailyTask | None:
     done = counts.get("speaking", 0)
-    if not done and not any(config.api_key(provider["env_key"]) for provider in config.models()["providers"].values()):
+    if not done and not _has_key():
         return None  # kalitsiz ustoz javob bera olmaydi
     return DailyTask("speaking", "Ustoz bilan gaplashing", f"{MESSAGES_PER_DAY} ta javob ayting. Ustoz takrorlanayotgan so‘zlaringizni so‘raydi.", "mic",
                      "speaking", done, MESSAGES_PER_DAY, {"talk": True})
@@ -235,7 +235,29 @@ def _library(db: Database, counts: dict[str, int]) -> DailyTask | None:
     return replace(task, title="Kitob o‘qildi", note="Kutubxonaga yangi kitob qo‘shishingiz mumkin.") if done else None
 
 
-PRACTICE: tuple[Callable[[Database, dict[str, int]], DailyTask | None], ...] = (_unit, _sentence, _translate, _speaking, _library, _listening, _extra)
+def _writing(db: Database, counts: dict[str, int]) -> DailyTask | None:
+    """“Qanday yoziladi” darslari: oldingi darajalarniki va kursning yarmi o‘tilgach shu darajaniki. Hammasi o‘zlashtirilsa, email va esse yozish."""
+    done = sum(counts.get(name, 0) for name in ("guide", *writing_guide.KINDS))
+    if done:
+        return DailyTask("writing", "Yozish mashqi bajarildi", "Email yoki esse ustida ishladingiz.", "mail", "email", done, done, {})
+    ready = [level for level in content.levels_up_to(db.level) if level != db.level or db.open_lesson() > len(course.lessons(level)) // 2]
+    for level in ready:
+        for kind, name in writing_guide.KINDS.items():
+            if one := writing_guide.suggestion(db, level, kind):
+                return DailyTask("writing", f"{name} darsi. {one.title}", f"{level}: qoida, qolip, namuna va {len(one.items)} ta savol.",
+                                 "mail" if kind == "email" else "file-text", kind, 0, 1, {"guide": one.number, "level": level}, minutes=12)
+    if not ready or not _has_key():
+        return None
+    kind = tuple(writing_guide.KINDS)[dates.today().toordinal() // len(PRACTICE) % len(writing_guide.KINDS)]
+    return DailyTask("writing", f"{writing_guide.KINDS[kind]} yozing", "Qolip va iboralar yoningizda turadi, AI matnni tekshiradi.",
+                     "mail" if kind == "email" else "file-text", kind, 0, 1, {"tab": "write"}, minutes=15)
+
+
+def _has_key() -> bool:
+    return any(config.api_key(provider["env_key"]) for provider in config.models()["providers"].values())
+
+
+PRACTICE: tuple[Callable[[Database, dict[str, int]], DailyTask | None], ...] = (_unit, _sentence, _translate, _speaking, _library, _listening, _extra, _writing)
 
 
 def _join(names: list[str]) -> str:

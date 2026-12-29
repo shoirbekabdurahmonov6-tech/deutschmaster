@@ -78,3 +78,4 @@ input[type=time]{color-scheme:dark;padding:10px}input[type=time]::-webkit-calend
 .hint{min-height:40px;border-top:1px solid var(--border);padding-top:8px}#dock .hint{border:0;padding:0}
 .remark{display:flex;align-items:center;gap:6px;margin:6px 4px}.remark svg,.remark .icon,.remark .btn{flex:none}.remark.mine{justify-content:flex-end}.remark .btn{min-height:34px;padding:4px 10px;font-size:13px}.words{padding:8px 12px 12px}.words .btn{min-height:36px;padding:4px 8px;font-size:13px}.chip.used{background:var(--good-bg)}.chip.missed{background:var(--bad-bg)}
 .nowrap{white-space:nowrap}
+.variants{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.variants button{border:1px solid transparent;background:var(--card);color:var(--text);border-radius:12px;padding:8px 4px;min-height:56px;text-align:center}.variants b{display:block;font-size:18px}.variants .on{border-color:var(--accent)}

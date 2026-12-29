@@ -12,6 +12,8 @@ Kompyuter versiyasi bilan bitta `core/` ishlatiladi. Bu papkada faqat telefon uc
 | `SharedFiles.java`, `mobile/handout_pages.py`, `js/pdf.js` | Lug‘at PDF: `core/handout.py` yasaydi, foydalanuvchi ochadi, ulashadi yoki saqlaydi |
 | `MainActivity.java` (`installUpdate`), `mobile/update_pages.py`, `js/update.js` | Yangi versiya: `core/updates.py` tekshiradi va yuklaydi, Android o‘rnatish oynasini ochadi |
 | `mobile/own_pages.py`, `js/own.js` | Mening so‘zlarim: `core/own_words.py`. `wordAdder(joy)` dars, grammatika va suhbatda so‘z qo‘shadi, `topicWords(joy)` ularni mavzu lug‘ati bilan birga ko‘rsatadi. Fon ishi (`Maker`) `state.py` da |
+| `mobile/guide_pages.py`, `mobile/writing_pages.py`, `js/writing.js` | Email va esse: “Qanday yoziladi” darslari (`core/writing_guide.py`) va yozish varag‘i |
+| `mobile/exam_page.py`, `js/exam.js` | Imtihon: variantlar, topshirish, natija. Vaqt, ball va tanaffus qoidasi `core/exam_formats.py` da |
 | `PdfPages.java`, `mobile/pdf_text.py` | PDF kitob: sahifa rasmini Android chizadi, bosiladigan matnni pypdf oladi |
 | `python/core/`, `assets/res/` | `sync_core.py` ko‘chiradigan nusxa. Bu yerda tuzatmang, asl `core/` da tuzating |
 

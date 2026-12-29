@@ -5,25 +5,17 @@ undan keyingi dars ochilmaydi.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from core import checkpoint, cloze, content, course, exercises, questions
 from core.checkpoint import Checkpoint
 from core.course import Lesson
-from core.items import KINDS, Item
+from core.items import KINDS, Item, Step
 
 if TYPE_CHECKING:
     from core.database import Database
 
 VIDEO, CLOZE, TEST = "video", "cloze", "test"
-
-
-@dataclass(frozen=True)
-class Step:
-    id: str
-    title: str
-    icon: str
 
 
 def steps(lesson: Lesson) -> list[Step]:

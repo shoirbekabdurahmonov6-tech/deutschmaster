@@ -12,6 +12,7 @@ from ui.exam_parts import VIEWS, reading, speaking_card
 from ui.widgets import (Busy, ExamTimer, Page, Tile, WrapLabel, button, callout, card, clear, header, label, plain, scroll, scroll_to, set_text,
                         text_value)
 
+NONSTOP_SECONDS = 30
 RATES = (("To‘liq", 1.0), ("Qisman", 0.5), ("Yo‘q", 0.0))
 
 
@@ -72,15 +73,19 @@ class HubView(ctk.CTkFrame):
         super().__init__(page, fg_color="transparent")
         self._page, self.db, self.level = page, page.db, level
         self._format, self._variants = exam.FORMATS[level], exam.variants(level)
-        side = header(self, "Imtihon", f"{self._format.name} tuzilishida. {self._format.rule}")
-        names = [one.title for one in self._variants]
-        self._names = ctk.CTkSegmentedButton(side, values=names, height=38, font=theme.font(14), command=lambda _name: self._show_variant())
-        self._names.pack()
-        self._names.set(exam.suggestion(level, exam.best_scores(self.db.attempts("exam", 300), level))[0].title)
+        header(self, "Imtihon", f"{self._format.name} tuzilishida. {self._format.rule}")
+        self._chosen = exam.suggestion(level, exam.best_scores(self.db.attempts("exam", exam.HISTORY), level))[0]
         self._body = scroll(self)
         self._body.pack(fill="both", expand=True, padx=(22, 14), pady=(0, 16))
         self._advice = plain(self._body)
         self._advice.pack(fill="x", padx=6)
+        row = plain(self._body)
+        row.pack(fill="x", padx=4, pady=(0, 10))
+        self._numbers = {one.number: button(row, str(one.number), lambda one=one: self._choose(one), height=40, width=54) for one in self._variants}
+        for number in self._numbers.values():
+            number.pack(side="left", padx=3)
+        self._passed = label(row, "", 14, theme.MUTED)
+        self._passed.pack(side="left", padx=12)
         self._full = card(self._body)
         self._full.pack(fill="x", padx=6, pady=(0, 16))
         label(self._body, "Bo‘limlarni alohida mashq qilish", 17, bold=True).pack(anchor="w", padx=8, pady=(0, 6))
@@ -89,16 +94,17 @@ class HubView(ctk.CTkFrame):
         grid.grid_columnconfigure((0, 1), weight=1, uniform="sections")
         self._tiles: dict[str, Tile] = {}
         for index, section in enumerate(self._format.sections):
-            self._tiles[section.id] = Tile(grid, lambda section_id=section.id: page.start(self._variant(), section_id), height=72)
+            self._tiles[section.id] = Tile(grid, lambda section_id=section.id: page.start(self._chosen, section_id), height=72)
             self._tiles[section.id].grid(row=index // 2, column=index % 2, sticky="ew", padx=6, pady=5)
         WrapLabel(self._body, "Topshiriqlar shu ilova uchun yozilgan. Rasmiy sertifikat faqat Goethe-Institut o‘tkazadigan imtihonda beriladi.", 13,
                   theme.FAINT).pack(fill="x", padx=8, pady=(16, 0))
 
-    def _variant(self) -> Variant:
-        return next(one for one in self._variants if one.title == self._names.get())
+    def _choose(self, one: Variant) -> None:
+        self._chosen = one
+        self._show_variant()
 
     def refresh(self) -> None:
-        self._best = exam.best_scores(self.db.attempts("exam", 300), self.level)
+        self._best = exam.best_scores(self.db.attempts("exam", exam.HISTORY), self.level)
         opened, total = self.db.open_lesson(), len(course.lessons(self.level))
         clear(self._advice)
         if self.level != self.db.level:
@@ -110,7 +116,13 @@ class HubView(ctk.CTkFrame):
         self._show_variant()
 
     def _show_variant(self) -> None:
-        variant = self._variant()
+        variant, form = self._chosen, self._format
+        for number, one in self._numbers.items():
+            chosen, ended = number == variant.number, self._best.get((number, FULL), 0) >= form.pass_score
+            color = theme.ON_ACCENT if chosen else theme.GOOD if ended else theme.TEXT
+            one.configure(fg_color=theme.ACCENT if chosen else theme.RAISED, hover_color=theme.ACCENT_HOVER if chosen else theme.HOVER, text_color=color,
+                          image=theme.icon("check", 16, color) if ended else None)
+        self._passed.configure(text=f"{exam.passed(self._best, self.level)} / {len(self._variants)} variantdan o‘tdingiz")
         clear(self._full)
         best = self._best.get((variant.number, FULL))
         ctk.CTkLabel(self._full, text="", image=theme.icon("trophy", 34, theme.ACCENT)).pack(side="left", padx=(24, 16), pady=22)
@@ -118,7 +130,9 @@ class HubView(ctk.CTkFrame):
         texts = plain(self._full)
         texts.pack(side="left", fill="x", expand=True)
         label(texts, f"To‘liq imtihon: {variant.title}", 20, bold=True).pack(anchor="w")
-        note = f"{self._format.minutes} daqiqa, {len(self._format.sections)} bo‘lim ketma-ket, natija 100 ballik."
+        written = sum(section.minutes for section in form.sections if section.id in form.nonstop)
+        note = (f"Haqiqiy imtihondagidek: yozma qism {written} daqiqa tanaffussiz, keyin gapirish {form.minutes - written} daqiqa." if written else
+                f"{form.minutes} daqiqa, {len(form.sections)} bo‘lim ketma-ket, natija 100 ballik.")
         WrapLabel(texts, note if best is None else f"{note} Eng yaxshi natijangiz: {best} ball.", 14, theme.MUTED).pack(fill="x")
         for section in self._format.sections:
             done = self._best.get((variant.number, section.id))
@@ -154,6 +168,7 @@ class RunView(ctk.CTkFrame):
         self._body = scroll(self)
         self._body.pack(fill="both", expand=True, padx=(22, 14))
         self._section_index = 0
+        self._waiting = ""  # bo‘lim o‘zi boshlanishini kutayotgan hisob
         self._introduce()
 
     @property
@@ -189,8 +204,26 @@ class RunView(ctk.CTkFrame):
             WrapLabel(box, teil.note, 14, theme.MUTED).pack(fill="x", padx=24)
         plain(box, height=22).pack()
         self._buttons("Tayyor bo‘lsangiz, boshlang. Vaqt shundan keyin hisoblanadi.", "Boshlash", "play", self._begin)
+        before = self.attempt.sections[self._section_index - 1].id if self._section_index else ""
+        if {before, section.id} <= set(self.attempt.format.nonstop):
+            self._count_down(NONSTOP_SECONDS)
+
+    def _count_down(self, left: int) -> None:
+        """Yozma bo‘limlar orasida tanaffus yo‘q: keyingisi topshiriqni o‘qib chiqishga yetadigan vaqtdan keyin o‘zi boshlanadi."""
+        if left == 0:
+            self._begin()
+            return
+        self._count.configure(text=f"Yozma qismda tanaffus yo‘q: {left} soniyadan keyin bu bo‘lim o‘zi boshlanadi.")
+        self._waiting = self.after(1000, self._count_down, left - 1)
+
+    def _stop_count(self) -> bool:
+        waiting, self._waiting = self._waiting, ""
+        if waiting:
+            self.after_cancel(waiting)
+        return bool(waiting)
 
     def _begin(self) -> None:
+        self._stop_count()
         self._timer.reset(self._section.minutes)
         self._timer.pack(side="right")
         self._timer.start()
@@ -267,6 +300,8 @@ class RunView(ctk.CTkFrame):
     def page_left(self) -> None:
         for voice in self.voices:
             voice.cancel()
+        if self._stop_count():
+            self._count.configure(text="Tayyor bo‘lsangiz, boshlang.")
 
     # --- exam_parts.py uchun ---------------------------------------------------------------
     def answer(self, key: str, value: str) -> None:
@@ -438,21 +473,35 @@ class ResultView(ctk.CTkFrame):
         rule = attempt.format.rule if attempt.mode == FULL else f"O‘tish chegarasi {attempt.format.pass_score} %."
         WrapLabel(texts, f"{german} ({uzbek}). {rule}" if attempt.passed and attempt.mode == FULL else rule, 15, theme.MUTED).pack(fill="x")
         for section in attempt.sections:
-            points, most = attempt.points(section.id)
+            points, most = attempt.certificate([section.id]) if attempt.mode == FULL else attempt.points(section.id)
             row = plain(box)
             row.pack(fill="x", padx=24, pady=(10, 0))
             line = plain(row)
             line.pack(fill="x")
             label(line, f"{section.title} ({section.uz})", 15, bold=True).pack(side="left")
-            label(line, f"{points:g} / {most:g}", 15, theme.MUTED).pack(side="right")
+            label(line, f"{points:g} / {most:g} ball", 15, theme.MUTED).pack(side="right")
             bar = ctk.CTkProgressBar(row, height=8, progress_color=theme.score_color(round(100 * points / most)))
             bar.set(points / most)
             bar.pack(fill="x", pady=(3, 0))
+        if attempt.mode == FULL and attempt.format.nonstop and len(attempt.format.groups) > 1:
+            self._minimums(box)
         actions = plain(box)
         actions.pack(anchor="w", padx=20, pady=(20, 20))
         button(actions, "Boshqa bo‘limlar", self._page.show_hub, kind="primary", icon="arrow-left", height=44).pack(side="left", padx=4)
         again = "" if attempt.mode == FULL else attempt.mode
         button(actions, "Qayta topshirish", lambda: self._page.start(attempt.variant, again), icon="rotate-ccw", height=44).pack(side="left", padx=4)
+
+    def _minimums(self, box) -> None:
+        """A2: yozma va og‘zaki qismning har biridan alohida eng kam ball kerak."""
+        attempt = self._attempt
+        for group in attempt.format.groups:
+            points, most = attempt.certificate(group)
+            least, name = most * attempt.format.pass_score // 100, "Yozma qism" if len(group) > 1 else "Og‘zaki qism"
+            row = plain(box)
+            row.pack(fill="x", padx=24, pady=(12 if len(group) > 1 else 4, 0))
+            enough = points >= least
+            ctk.CTkLabel(row, text="", image=theme.icon("check" if enough else "x", 18, theme.GOOD if enough else theme.BAD)).pack(side="left", padx=(0, 8))
+            WrapLabel(row, f"{name}: {points:g} / {most} ball, kamida {least} kerak", 15).pack(side="left", fill="x", expand=True)
 
     def _show_advice(self) -> None:
         section = self._attempt.weakest()

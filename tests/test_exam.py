@@ -76,9 +76,38 @@ def test_explanations_quote_the_text(variant):
                 assert not missing, f"{part.key}: {unit.title}: {missing}"
 
 
-def test_three_variants_do_not_repeat_tasks():
-    titles = [unit.title for variant in VARIANTS for part in variant.parts for unit in part.units if unit.item and part.section != "schreiben"]
-    assert len(VARIANTS) == 3 and len(set(titles)) >= len(titles) - 3
+@pytest.mark.parametrize("level, count", (("A1", 8), ("A2", 8), ("B1", 3), ("B2", 3)))
+def test_variants_do_not_repeat_tasks(level, count):
+    found = exam.variants(level)
+    titles = [unit.title for variant in found for part in variant.parts for unit in part.units if unit.item and part.section != "schreiben"
+              and (level, part.key) != ("A2", "hoeren-2")]  # unda savollar doim hafta kunlari
+    assert len(found) == count and len(set(titles)) >= len(titles) * 0.9
+    letters = [part.text for variant in found for part in variant.parts if part.model]
+    assert len(set(letters)) == len(letters)
+
+
+def test_short_letter_gets_nothing_and_a2_grades_follow_the_official_scale():
+    """A2: yarmidan qisqa matn 0 ball, A dan E gacha bahosi 5; 3,5; 2; 0,5; 0 ball."""
+    attempt = fill(Attempt(exam.variants("A2")[0], "schreiben"))
+    first, second = attempt.parts
+    attempt.answers[first.key] = "Hallo Anna, ich komme heute."
+    attempt.check()
+    assert all(attempt.marks[unit.key].points == 0 for unit in first.units) and list(attempt.waiting()) == [second.key]
+    assert [attempt.share(second, grade) * 5 for grade in exam.GRADES] == [5, 3.5, 2, 0.5, 0]
+    other = Attempt(exam.variants("B1")[0], "schreiben")
+    assert other.share(other.parts[0], "B") == 0.75 and other.share(None, "half") == 0.5
+
+
+def test_certificate_points():
+    """A2: har bo‘lim 25 ball. Yozma qism 45 dan, og‘zaki qism 15 dan kam bo‘lsa, umumiy ball yetsa ham o‘tilmaydi."""
+    attempt = Attempt(exam.variants("A2")[0])
+    for part in attempt.parts:
+        for unit in part.units:
+            attempt.mark(unit, 0.5 if part.section == "sprechen" else 0.8)
+    written, spoken = attempt.format.groups
+    assert attempt.certificate(written) == (60, 75) and attempt.certificate(spoken) == (12.5, 25)
+    assert attempt.score() == 73 and not attempt.passed
+    assert exam.passed({(1, FULL): 73, (2, FULL): 59, (3, "lesen"): 90}, "A2") == 1
 
 
 def test_full_exam_score_and_grades():

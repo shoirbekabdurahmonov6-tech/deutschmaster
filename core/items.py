@@ -58,6 +58,14 @@ class Item:
         return (spoken_line(self.answers[0] if self.kind == "dictation" else self.prompt),)
 
 
+@dataclass(frozen=True)
+class Step:
+    """Bosqichli darsning bitta bosqichi (ui/steps_view.py)."""
+    id: str
+    title: str
+    icon: str
+
+
 def spoken_line(text: str, gender: str = "female", speaker: str = "") -> dict:
     return {"speaker": speaker, "gender": gender, "text": text}
 

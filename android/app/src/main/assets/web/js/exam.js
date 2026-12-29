@@ -8,7 +8,9 @@ PAGES.exam = {title: 'Imtihon', async show(box, ctx, token) {
   if (!alive(token)) return;
   head('Imtihon', data.name);
   const body = h('div');
+  const choose = h('div.variants', data.variants.map(one => h('button', {onclick: () => draw(one.number), 'aria-label': one.title}, h('b', one.number), h('small.' + (one.full === null ? 'faint' : tone(one.full)), one.full === null ? '—' : one.full))));
   const draw = number => {
+    choose.childNodes.forEach((node, at) => node.classList.toggle('on', data.variants[at].number === +number));
     const one = data.variants.find(item => item.number === +number);
     body.replaceChildren(card(h('h3', `To‘liq imtihon: ${one.title}`), h('p.muted', `${data.minutes} daqiqa, ${one.sections.length} bo‘lim ketma-ket, natija 100 ballik. ${data.rule}`), one.full !== null && h('p.bold.' + tone(one.full), `Eng yaxshi natijangiz: ${one.full} ball`), h('div.gap', btn('Boshlash', () => runExam(one.number, ''), {kind: 'primary', icon: 'play', wide: true}))),
       h('h2', 'Bo‘limlarni alohida mashq qilish'), ...one.sections.map(section => h('button.tile', {onclick: () => runExam(one.number, section.id)}, icon(section.best !== null && section.best >= data.pass_score ? 'circle-check' : section.icon, section.best !== null && section.best >= data.pass_score ? 'good' : 'info', 24),
@@ -16,7 +18,7 @@ PAGES.exam = {title: 'Imtihon', async show(box, ctx, token) {
       h('p.tiny.faint', {style: 'margin:12px 4px'}, 'Topshiriqlar shu ilova uchun yozilgan. Rasmiy sertifikat faqat Goethe-Institut o‘tkazadigan imtihonda beriladi.'));
   };
   put(token, data.level !== data.course ? note(`${data.course} imtihoni hali tayyor emas. Hozircha ${data.level} imtihonida bilimingizni sinab ko‘ring.`) : data.open_lesson <= data.lessons && note(`Kursda ${data.open_lesson}-darsdasiz. Imtihon ${data.lessons} ta darsning hammasini qamraydi, lekin bo‘limlarini hozir ham sinab ko‘rish mumkin.`),
-    seg(Object.fromEntries(data.variants.map(one => [one.number, one.title])), data.suggested, draw), body);
+    h('div.row', {style: 'margin:4px 4px 8px'}, h('b.grow', 'Variantlar'), h('span.small.muted', `${data.passed} / ${data.variants.length} tasidan o‘tilgan`)), choose, body);
   draw(data.suggested);
 }};
 
@@ -28,6 +30,7 @@ async function runExam(variant, section) {
   try { data = await call('exam_start', {variant, section}); } catch (error) { if (alive(token)) { fail(error); goBack(); } return; }
   if (!alive(token)) return;
   const answers = {}, heard = {}, asked = {}, clock = h('b');
+  let rest = 0; // yozma bo‘limlar orasida tanaffus yo‘q: keyingisi 30 soniyadan keyin o‘zi boshlanadi
   let current = 0, place = -1, until = 0, playing = false, timer = 0;
   const twice = (action, question) => { // birinchi bosishda so‘raydi, 6 soniya ichida qayta bosilsa rozilik
     if (Date.now() - (asked[action] || 0) < 6000) return true;
@@ -35,7 +38,7 @@ async function runExam(variant, section) {
   };
   guard = () => { if (Object.keys(answers).length && !twice('quit', 'Imtihon to‘xtatilsa, javoblar o‘chadi. Chiqish uchun yana bir marta bosing.')) return false; guard = null; render('exam', {}); return false; };
   const clean = () => { Sound.stop(); Mic.cancel(); playing = false; dock(); root().replaceChildren(); root().scrollTop = 0; };
-  const stopClock = () => { clearInterval(timer); timer = 0; };
+  const stopClock = () => { clearInterval(timer); clearInterval(rest); timer = rest = 0; };
   document.body.classList.add('exam'); // imtihon paytida pastki menyu yashirin
   onLeave(() => { stopClock(); document.body.classList.remove('exam'); });
   const filled = teil => teil.keys.filter(key => (answers[key] || '').trim()).length;
@@ -45,9 +48,16 @@ async function runExam(variant, section) {
     head(`${data.title}: ${one.title}`, data.sections.length > 1 ? `${current + 1} / ${data.sections.length}-bo‘lim` : 'Bitta bo‘lim');
     root().append(card(icon(one.icon, 'accent', 36), h('h3', {style: 'margin-top:8px'}, `${one.title} (${one.uz})`), h('p.muted', `${one.minutes} daqiqa, ${one.teile.length} ta Teil, ${neat(one.points)} ball`),
       one.teile.map((teil, index) => h('div.gap', h('b', `Teil ${index + 1}. ${teil.title}`), h('p.small.muted', teil.note)))));
-    dock(h('p.small.muted.center', {style: 'margin-bottom:8px'}, 'Vaqt “Boshlash” bosilgandan keyin hisoblanadi.'), btn('Boshlash', begin, {kind: 'primary', icon: 'play', wide: true}));
+    const wait = h('p.small.muted.center', {style: 'margin-bottom:8px'}, 'Vaqt “Boshlash” bosilgandan keyin hisoblanadi.');
+    if (current && one.nonstop && data.sections[current - 1].nonstop) { // haqiqiy imtihondagidek
+      const end = Date.now() + 30000, tick = () => { const left = Math.ceil((end - Date.now()) / 1000); wait.textContent = `Imtihondagidek tanaffus yo‘q: ${Math.max(0, left)} soniyadan keyin o‘zi boshlanadi.`; if (left <= 0) begin(); };
+      rest = setInterval(tick, 1000); tick();
+    }
+    dock(wait, btn('Boshlash', begin, {kind: 'primary', icon: 'play', wide: true}));
   };
   const begin = () => {
+    if (timer) return;
+    clearInterval(rest);
     until = Date.now() + data.sections[current].minutes * 60000;
     const tick = () => {
       const left = Math.max(0, Math.round((until - Date.now()) / 1000));
@@ -122,8 +132,9 @@ async function runExam(variant, section) {
     letter(teil, set) {
       const key = teil.keys[0], count = h('b.small.muted'), text = area(teil.words > 60 ? 16 : 10, {value: answers[key] || '', placeholder: 'Shu yerga yozing', oninput: () => { set(key, text.value); words(); }});
       const words = () => { count.textContent = `${(text.value.match(/[\p{L}\d]+/gu) || []).length} / ${teil.words} so‘z`; };
+      const least = teil.least > 0 && h('p.tiny.muted.gap', `${teil.least} so‘zdan kam yozilsa, imtihonda 0 ball qo‘yiladi.`);
       words();
-      return [card(sheet(teil.text), teil.points.map(point => h('p.bold', `• ${point}`))), card(text, umlauts(text), h('div.row.end.gap', count))];
+      return [card(sheet(teil.text), teil.points.map(point => h('p.bold', `• ${point}`))), card(text, umlauts(text), h('div.row.end.gap', count), least)];
     },
     speaking(teil, set) {
       return [teil.text && card(sheet(teil.text)), ...teil.units.map((unit, number) => {
@@ -159,8 +170,8 @@ async function runExam(variant, section) {
         row.say.map(line => h('p.small.muted', `${line.speaker}: ${line.text}`)), row.say.length > 0 && btn('Tinglash', () => Sound.play(call('say_lines', {lines: row.say})), {kind: 'ghost', icon: 'volume-2'}), row.title && h('p.bold', row.title),
         row.lines.map(([name, text, color]) => h('div.gap', h('p.tiny.muted', name), text && h('p.pre' + (color ? '.' + color : ''), text))), row.comment && h('p.small.muted.gap', row.comment))) : [note('Bu bo‘limda xato yo‘q. Ajoyib natija!', 'good')]));
     };
-    root().replaceChildren(...[card(h('div.row', h('span.score.' + (result.passed ? 'good' : 'bad'), `${result.score}`), h('span.muted', result.full ? '/ 100 ball' : '%'), h('div.grow', h('h3', result.passed ? 'O‘tdingiz!' : 'Hali o‘tmadi'), h('p.small.muted', `${result.full && result.passed ? result.grade + '. ' : ''}${result.rule}`))),
-      result.sections.map(one => h('div.gap', h('div.row', h('b.small.grow', `${one.title} (${one.uz})`), h('span.small.muted', `${neat(one.points)} / ${neat(one.most)}`)), bar(one.points / one.most, tone(one.points / one.most * 100)))),
+    root().replaceChildren(...[card(h('div.row', h('span.score.' + (result.passed ? 'good' : 'bad'), `${result.score}`), h('span.muted', result.full && result.certificate.most === 100 ? '/ 100 ball' : '%'), h('div.grow', h('h3', result.passed ? 'O‘tdingiz!' : 'Hali o‘tmadi'), h('p.small.muted', `${result.full && result.passed ? result.grade + '. ' : ''}${result.rule}`), result.full && result.certificate.most !== 100 && h('p.small.muted', `Sertifikat hisobida: ${neat(result.certificate.points)} / ${result.certificate.most} ball`))),
+      result.sections.map(one => h('div.gap', h('div.row', h('b.small.grow', `${one.title} (${one.uz})`), h('span.small.muted', `${neat(result.certificate.sections[one.id])} / ${result.certificate.each} ball`)), bar(one.points / one.most, tone(one.points / one.most * 100)))),
       h('div.stack.gap', btn('Boshqa bo‘limlar', goBack, {kind: 'primary', icon: 'arrow-left', wide: true}), btn('Qayta topshirish', () => runExam(result.variant, result.mode), {icon: 'rotate-ccw', wide: true}))),
     ...result.notes.map(one => note(`${one.title}: ${one.text}`)),
     result.weakest && note(`Eng ko‘p ball ${result.weakest.title} bo‘limida yo‘qoldi. ${result.weakest.uz} ko‘nikmasini mashq qiling.`, '', 'Mashqqa o‘tish', () => { guard = null; go(result.weakest.page); }),
