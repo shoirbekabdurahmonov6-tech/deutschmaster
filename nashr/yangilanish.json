@@ -1,22 +1,22 @@
 {
- "version": "3.0.0",
+ "version": "4.0.0",
  "notes": [
-  "Email va Esse bo‘limlarida “Qanday yoziladi” darslari: qoida, tayyor qolip, iboralar, tarjimali namuna va savollar.",
-  "Yozayotganda qolip yoningizda turadi, bir bosishda matn maydoniga tushadi.",
-  "A1 va A2 imtihoni 8 tadan variant: vaqti, tartibi va ballari Goethe sertifikatinikidek.",
-  "To‘liq imtihonda yozma bo‘limlar tanaffussiz ketadi, natijada esa sertifikatdagidek har bo‘limning bali chiqadi.",
-  "Kursning yarmidan keyin yozish darslari kunlik rejaga ham qo‘shiladi."
+  "Hamma dars bitta tartibda: eslash, matnda ko‘rish, qoida, mashq, o‘zingiz gap tuzish, sinov. Har qadamning eng kam talabi bor.",
+  "“Kamchiliklarim”: qaysi mavzu va ko‘nikma orqada qolayotganini aytadi, har 10 darsdan keyin xulosa va mashq beradi.",
+  "Lesen: 60 gapdan boshlanadigan uzun matnlar va savollar. Hören: uzun suhbat, ko‘k lavhada 16 ta so‘z, 8 bo‘sh joy (B1 va B2 da 20 ta so‘z, 10 joy).",
+  "Mashqlar kitobi (PDF, rangli va oq-qora): A1 1–6-darslar uchun 200 ta topshiriq. Javobni qo‘lda yoki varaq suratidan tekshirasiz.",
+  "Email va Esse’da A1, A2, B1, B2 tugmalari doim ko‘rinib turadi."
  ],
  "files": {
   "windows": {
-   "name": "DeutschMaster_AI_3.0.0_ornatish.exe",
-   "size": 31705418,
-   "sha256": "2e54145fe45a11bc3f40cb84c631ad40fc4ec3b2f2165b2fe8f9908d7de79b38"
+   "name": "DeutschMaster_AI_4.0.0_ornatish.exe",
+   "size": 32616636,
+   "sha256": "540195e49f23b08c3554065486269492683a71f578955ea623b29713e4c6ba76"
   },
   "android": {
-   "name": "DeutschMaster_AI_3.0.0.apk",
-   "size": 24948895,
-   "sha256": "f2e405e22ad6db474a4b878b0602d5c61c00a554281d4171066e9a058aabec07"
+   "name": "DeutschMaster_AI_4.0.0.apk",
+   "size": 26021831,
+   "sha256": "4fc3f41b8982ef47fe142ab66a3a7e0e4665c0befe53cafada0e26b4dccbf92e"
   }
  }
 }
