@@ -1,6 +1,6 @@
-"""Eshitish arenasi: o‘yinlar ro‘yxati, o‘yin oynasi va dialoglar.
+"""Hören bo‘limi: uzun matnlar, o‘yinlar ro‘yxati, o‘yin oynasi va dialoglar.
 
-O‘yinlar mazmuni core/listening.py da. Savollar ui/exercise_view.py, dialoglar ui/dialog_view.py orqali ko‘rsatiladi.
+O‘yinlar mazmuni core/listening.py da. Savollar ui/exercise_view.py, dialoglar ui/dialog_view.py, uzun matnlar ui/longtext_view.py orqali ko‘rsatiladi.
 """
 from __future__ import annotations
 
@@ -8,64 +8,58 @@ import random
 
 import customtkinter as ctk
 
-from core import content, course, exercises, listening
+from core import content, course, exercises, listening, longtext
 from core.listening import Game
+from core.longtext import HOEREN, LongText
 from ui import theme
 from ui.dialog_view import DialogView
 from ui.exercise_view import ExerciseView, Results, result_card, score_of
-from ui.widgets import Busy, Page, Tile, WrapLabel, button, card, clear, header, label, menu, plain, scroll
+from ui.longtext_view import LongTextView, TextTiles
+from ui.widgets import Busy, StackPage, Tile, View, WrapLabel, button, card, clear, header, label, menu, plain, scroll
 
 ANY_TOPIC = "Istalgan mavzu"
 
 
-class ListeningPage(Page):
-    def build(self) -> None:
-        self._games = GamesView(self)
-        self._play: PlayView | None = None
-        self._shown: ctk.CTkFrame | None = None
-
+class ListeningPage(StackPage):
     def on_show(self) -> None:
-        if self._shown is None or self._shown is self._games:
+        if self._shown is None or isinstance(self._shown, GamesView):
             self.show_games()
 
-    def on_hide(self) -> None:
-        if self._play and self._shown is self._play:
-            self._play.page_left()
-
-    def on_context(self, game: str = "") -> None:
-        self.start(game) if game else self.show_games()
-
-    def _swap(self, view: ctk.CTkFrame) -> None:
-        self.app.player.stop()
-        if self._shown is not None and self._shown is not view:
-            self._shown.pack_forget()
-        self._shown = view
-        view.pack(fill="both", expand=True)
+    def on_context(self, game: str = "", text: str = "", part: str = "") -> None:
+        one = longtext.find(text)
+        if one:
+            self.show_text(one, part)
+        else:
+            self.start(game) if game else self.show_games()
 
     def show_games(self) -> None:
-        self._swap(self._games)
-        self._games.refresh()
+        self.app.player.stop()
+        self.open_view(GamesView, lambda: GamesView(self)).refresh()
+
+    def show_text(self, one: LongText, part: str = "") -> None:
+        self.open_view(LongTextView, lambda: LongTextView(self, self.show_games)).open(one, part)
 
     def start(self, game_id: str) -> None:
         game = listening.game(game_id)
         if not listening.is_open(game, self.db.level, self.db.open_lesson()):
             self.app.toast(f"“{game.title}” o‘yini kursda {game.opens}-darsga yetganingizda ochiladi.")
             return
-        if self._play is None:
-            self._play = PlayView(self)
-        self._swap(self._play)
-        self._play.start(game)
+        self.app.player.stop()
+        self.open_view(PlayView, lambda: PlayView(self)).start(game)
 
 
-class GamesView(ctk.CTkFrame):
+class GamesView(View):
     def __init__(self, page: ListeningPage) -> None:
-        super().__init__(page, fg_color="transparent")
-        self._page, self.db = page, page.db
-        header(self, "Eshitish", "Har o‘yin 8 ta savol. So‘z va gaplar kursda ochilgan darslaringizdan olinadi.")
+        super().__init__(page)
+        header(self, longtext.TITLES[HOEREN], "Uzun matnni eshitib, bo‘sh joylarni to‘ldiring yoki 8 savollik qisqa o‘yin o‘ynang.")
         self._body = scroll(self)
         self._body.pack(fill="both", expand=True, padx=(22, 14), pady=(0, 16))
         self._top = card(self._body)
         self._top.pack(fill="x", padx=6, pady=(0, 14))
+        self._section("Uzun matnlar: eshiting, savollarga javob bering, tushib qolgan so‘zlarni qo‘ying")
+        self._texts = TextTiles(self._body, self.app, HOEREN, page.show_text)
+        self._texts.pack(fill="x")
+        self._section("O‘yinlar: savollar o‘tgan darslaringizdan")
         grid = plain(self._body)
         grid.pack(fill="x")
         grid.grid_columnconfigure((0, 1), weight=1, uniform="games")
@@ -74,8 +68,13 @@ class GamesView(ctk.CTkFrame):
             self._tiles[game.id] = Tile(grid, lambda game_id=game.id: page.start(game_id), height=68)
             self._tiles[game.id].grid(row=index // 2, column=index % 2, sticky="ew", padx=6, pady=5)
 
+    def _section(self, title: str) -> None:
+        label(self._body, title, 15, bold=True).pack(anchor="w", padx=10, pady=(16, 8))
+
     def refresh(self) -> None:
         level, opened, scores = self.db.level, self.db.open_lesson(), self.db.game_scores()
+        following = longtext.suggestion(self.db, HOEREN)
+        self._texts.show(following[0].level if following else level)
         best = listening.suggestion(scores, level, opened)
         clear(self._top)
         ctk.CTkLabel(self._top, text="", image=theme.icon(best.icon, 34, theme.ACCENT)).pack(side="left", padx=(24, 16), pady=22)
@@ -91,12 +90,11 @@ class GamesView(ctk.CTkFrame):
                                       exercises.stars(row["best"]) if row else 0, locked=locked)
 
 
-class PlayView(ctk.CTkFrame):
+class PlayView(View):
     """Bitta o‘yin: savollar yoki dialog, oxirida natija."""
 
     def __init__(self, page: ListeningPage) -> None:
-        super().__init__(page, fg_color="transparent")
-        self._page, self.app, self.db = page, page.app, page.db
+        super().__init__(page)
         head = plain(self)
         head.pack(fill="x", padx=22, pady=(18, 10))
         button(head, "", page.show_games, kind="ghost", icon="arrow-left", width=42, height=42).pack(side="left", padx=(0, 8))
@@ -127,7 +125,7 @@ class PlayView(ctk.CTkFrame):
         view.pack(fill="both", expand=True)
         view.start(listening.play(game, self.db.level, self.db.open_lesson()), self._done)
 
-    def page_left(self) -> None:
+    def leave(self) -> None:
         if self._dialog and self._dialog.winfo_exists():
             self._dialog.paused_by_page()
 

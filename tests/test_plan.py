@@ -37,8 +37,8 @@ def test_repetition_comes_before_the_new_lesson(clock, db):
 def test_day_ends_when_everything_is_done(clock, db):
     for _ in range(plan.SENTENCES_PER_DAY):
         db.add_attempt("sentence", "A1", "gap", 100, {})
-    for step in ("video", "grammar", "words"):
-        db.finish_step("A1", 1, step)
+    for step in progress.steps(course.lesson("A1", 1))[:plan.STEPS_PER_DAY]:
+        db.finish_step("A1", 1, step.id, 100)
     for task in plan.today(db):
         if task.id == "listening":
             db.add_attempt("listening", "A1", "o‘yin", 100, {})
@@ -47,8 +47,8 @@ def test_day_ends_when_everything_is_done(clock, db):
 
 
 def test_practice_can_wait_until_the_end(clock, db):
-    for step in ("video", "grammar", "words"):
-        db.finish_step("A1", 1, step)
+    for step in progress.steps(course.lesson("A1", 1))[:plan.STEPS_PER_DAY]:
+        db.finish_step("A1", 1, step.id, 100)
     first, second = [task for task in plan.today(db) if not task.finished]
     assert plan.now(db, plan.today(db)).id == first.id
     plan.postpone(db, first)

@@ -1,13 +1,23 @@
 """Kursda ketma-ketlik: qaysi dars ochiq, keyingi qadam qaysi. Barcha bo‘limlar joriy darsni shu yerdan biladi.
 
-Daraja oshishining uch sharti: matnni to‘ldirmaguncha dars sinovi, sinovdan o‘tmaguncha keyingi dars, oraliq imtihondan o‘tmaguncha
-undan keyingi dars ochilmaydi.
+Hamma dars bitta tartibda o‘tiladi, tartibi steps() da:
+
+    Eslash     oldingi darslardan savollar: qoida qayta o‘qilmaydi, xotiradan topiladi
+    Ko‘rish    yangi so‘zlar, keyin qoida tanish so‘zli matnda ko‘rinadi va o‘quvchi uni o‘zi topadi
+    Qoida      video va grammatika
+    Mashq      5 ta mashq, eski qoidalar bilan aralash mashq, matnni to‘ldirish, eshitish
+    O‘zim      gap tuzish, keyin o‘z hayoti haqida gapirish yoki yozish
+    Sinov      dars sinovi
+
+Bosqich oldingilarining minimal talabi (Step.need) bajarilganda ochiladi. Sinovdan o‘tmaguncha keyingi dars, oraliq imtihondan o‘tmaguncha undan
+keyingi dars ochilmaydi. O‘tilgan dars va bajarilgan bosqich hech qachon qayta yopilmaydi.
 """
 from __future__ import annotations
 
+from functools import lru_cache
 from typing import TYPE_CHECKING
 
-from core import checkpoint, cloze, content, course, exercises, questions
+from core import checkpoint, cloze, content, course, discovery, exercises, questions, sentence_bank
 from core.checkpoint import Checkpoint
 from core.course import Lesson
 from core.items import KINDS, Item, Step
@@ -15,22 +25,43 @@ from core.items import KINDS, Item, Step
 if TYPE_CHECKING:
     from core.database import Database
 
-VIDEO, CLOZE, TEST = "video", "cloze", "test"
+RECALL, WORDS, SEE, VIDEO, GRAMMAR, MIXED, CLOZE, LISTENING, SENTENCES, TALK, TEST = (
+    "recall", "words", "see", "video", "grammar", "mixed", "cloze", "listening", "sentences", "talk", "test")
+GROUPS = ("Eslash", "Ko‘rish", "Qoida", "Mashq", "O‘zim", "Sinov")
+EXERCISE_NEED, LIGHT_NEED = 50, 60  # to‘rtta savolning yarmi, uchta savolning ikkitasi
+
+
+def before(lesson: Lesson) -> Lesson | None:
+    """Oldingi dars: darajaning birinchi darsidan oldin pastdagi darajaning oxirgisi turadi."""
+    if lesson.number > 1:
+        return course.lesson(lesson.level, lesson.number - 1)
+    lower = content.levels_up_to(lesson.level)[:-1]
+    return course.lessons(lower[-1])[-1] if lower and course.lessons(lower[-1]) else None
 
 
 def steps(lesson: Lesson) -> list[Step]:
-    """Darsning qadamlari: video (yo‘q bo‘lsa, maqsadlar bilan kirish), grammatika, so‘zlar, 5 ta mashq, matn, eshitish, suhbat va sinov."""
-    text = cloze.of(lesson.level, lesson.number)
+    """Darsning bosqichlari. Yangisini qo‘shish: shu yerga qator, ui/course.py dagi LessonView ga _step_<id> metodi."""
+    remember, see, rule, practice, own, test = GROUPS
     return [
-        Step(VIDEO, "Video dars", "square-play") if lesson.video else Step(VIDEO, "Kirish", "target"),
-        Step("grammar", f"Grammatika: {lesson.grammar}", "book-open"),
-        Step("words", f"Yangi so‘zlar: {len(lesson.words)} ta", "layers"),
-        *(Step(f"ex{number}", f"{number}-mashq: {KINDS[exercise.kind]}", "puzzle") for number, exercise in enumerate(lesson.exercises, 1)),
-        *([Step(CLOZE, "Matnni to‘ldirish", "file-text")] if text else []),
-        Step("listening", f"Eshitish: {lesson.listening.title}", "headphones"),
-        Step("talk", "Ustoz bilan suhbat", "mic"),
-        Step(TEST, f"Sinov: {exercises.TEST_SIZE} ta savol", "trophy"),
+        *([Step(RECALL, "Eslab ko‘ring", "rotate-ccw", remember)] if before(lesson) else []),
+        Step(WORDS, f"Yangi so‘zlar: {len(lesson.words)} ta", "layers", see),
+        *([Step(SEE, "Matnda ko‘rish", "eye", see)] if discovery.of(lesson.level, lesson.number) else []),
+        Step(VIDEO, "Video dars", "square-play", rule) if lesson.video else Step(VIDEO, "Kirish", "target", rule),
+        Step(GRAMMAR, f"Grammatika: {lesson.grammar}", "book-open", rule),
+        *(Step(f"ex{number}", f"{number}-mashq: {KINDS[exercise.kind]}", "puzzle", practice, EXERCISE_NEED)
+          for number, exercise in enumerate(lesson.exercises, 1)),
+        *([Step(MIXED, "Aralash mashq", "shuffle", practice, LIGHT_NEED)] if before(lesson) else []),
+        *([Step(CLOZE, "Matnni to‘ldirish", "file-text", practice, exercises.PASS_SCORE)] if cloze.of(lesson.level, lesson.number) else []),
+        Step(LISTENING, f"Eshitish: {lesson.listening.title}", "headphones", practice, LIGHT_NEED),
+        *([Step(SENTENCES, "Gap tuzish", "pencil-line", own, LIGHT_NEED)] if _has_sentences(lesson.level, lesson.number) else []),
+        Step(TALK, "O‘zingiz haqingizda", "mic", own),
+        Step(TEST, f"Sinov: {exercises.TEST_SIZE} ta savol", "trophy", test, exercises.PASS_SCORE),
     ]
+
+
+@lru_cache(maxsize=None)
+def _has_sentences(level: str, number: int) -> bool:
+    return any(item.lesson == number for item in sentence_bank.bank(level))
 
 
 class Progress:
@@ -54,9 +85,9 @@ class Progress:
         position = self.lessons.index(lesson)
         if position == 0 or self.done.get(lesson.number, {}).keys() - {VIDEO}:
             return True
-        before = self.lessons[position - 1]
-        exam = self.checkpoint_after(before)
-        return self.finished(before) and (exam is None or self.passed(exam))
+        earlier = self.lessons[position - 1]
+        exam = self.checkpoint_after(earlier)
+        return self.finished(earlier) and (exam is None or self.passed(exam))
 
     def checkpoint_after(self, lesson: Lesson) -> Checkpoint | None:
         """Shu darsdan keyin topshiriladigan oraliq imtihon."""
@@ -102,15 +133,48 @@ class Progress:
     def complete(self) -> bool:
         return bool(self.lessons) and self.finished_count == len(self.lessons) and all(map(self.passed, self.checkpoints))
 
+    # --- dars ichidagi bosqichlar -----------------------------------------------------------
+    def step_score(self, lesson: Lesson, step_id: str) -> int | None:
+        """Bosqichning eng yaxshi natijasi, hali bajarilmagan bo‘lsa None."""
+        return self.done.get(lesson.number, {}).get(step_id)
+
     def step_done(self, lesson: Lesson, step_id: str) -> bool:
+        """Bosqichning minimal talabi bajarilganmi. O‘tilgan darsda eski, past natija ham bajarilgan sanaladi."""
         if step_id == VIDEO and lesson.video_url in self._watched:  # videolar bo‘limida oldinroq ko‘rilgan
             return True
-        score = self.done.get(lesson.number, {}).get(step_id)
-        return score is not None and (step_id not in (CLOZE, TEST) or score >= exercises.PASS_SCORE)
+        score = self.step_score(lesson, step_id)
+        return score is not None and (step_id != TEST and self.finished(lesson) or score >= _step(lesson, step_id).need)
+
+    def blocker(self, lesson: Lesson, step_id: str) -> Step | None:
+        """Shu bosqichdan oldin bajarilishi kerak bo‘lgan birinchi bosqich. None: bosqich ochiq."""
+        if self.finished(lesson) or self.step_done(lesson, step_id):
+            return None
+        for step in steps(lesson):
+            if step.id == step_id:
+                return None
+            if not self.step_done(lesson, step.id):
+                return step
+        return None
+
+    def closed(self, lesson: Lesson) -> set[str]:
+        """Hali ochilmagan bosqichlar: birinchi bajarilmaganidan keyingi hamma bajarilmaganlari."""
+        waiting = [] if self.finished(lesson) else [step.id for step in steps(lesson) if not self.step_done(lesson, step.id)]
+        return set(waiting[1:])
+
+    def step_open(self, lesson: Lesson, step_id: str) -> bool:
+        return self.blocker(lesson, step_id) is None
+
+    def why_closed(self, lesson: Lesson, step_id: str) -> str:
+        """Yopiq bosqich bosilganda chiqadigan gap. Ochiq bo‘lsa, bo‘sh."""
+        step = self.blocker(lesson, step_id)
+        if step is None:
+            return ""
+        score = self.step_score(lesson, step.id)
+        result = "" if score is None else f" Hozirgi natija {score} %."
+        return f"Avval “{step.name}” bosqichini bajaring{f', kamida {step.need} % bilan' if step.need else ''}.{result}"
 
     def test_open(self, lesson: Lesson) -> bool:
-        """Sinov matn to‘ldirilgandan keyin ochiladi. O‘tilgan darsning sinovi doim ochiq."""
-        return self.finished(lesson) or cloze.of(lesson.level, lesson.number) is None or self.step_done(lesson, CLOZE)
+        return self.step_open(lesson, TEST)
 
     def next_step(self, lesson: Lesson) -> Step:
         plan = steps(lesson)
@@ -122,6 +186,11 @@ class Progress:
 
     def stars(self, lesson: Lesson) -> int:
         return exercises.stars(self.done.get(lesson.number, {}).get(TEST, 0))
+
+
+def _step(lesson: Lesson, step_id: str) -> Step:
+    """Darsda yo‘q bosqich (masalan, oraliq imtihon qadami) uchun talab ham yo‘q."""
+    return next((step for step in steps(lesson) if step.id == step_id), Step(step_id, "", ""))
 
 
 def grammar_known(db: Database, level: str) -> list[str]:

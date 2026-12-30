@@ -79,8 +79,8 @@ def test_every_level_has_games_and_an_exam(db, level):
 # --- videosi yo‘q darslar -------------------------------------------------------------------
 def test_lesson_without_a_video_starts_with_its_goals(db):
     with_video, without = course.lesson("A1", 1), next(lesson for lesson in course.lessons("B2") if not lesson.video)
-    assert (steps(with_video)[0].id, steps(with_video)[0].title) == ("video", "Video dars")
-    assert (steps(without)[0].id, steps(without)[0].title, without.video_url) == ("video", "Kirish", "")
+    names = [{step.id: step.title for step in steps(lesson)}["video"] for lesson in (with_video, without)]
+    assert names == ["Video dars", "Kirish"] and without.video_url == ""
     assert not [video for video in db.videos(level="B2") if "KUTILMOQDA" in video["url"]]
 
 

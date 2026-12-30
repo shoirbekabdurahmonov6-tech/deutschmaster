@@ -1,31 +1,21 @@
-"""Kurs: yo‘l xaritasi va dars bosqichlari. Takrorlar repeat_view.py da, oraliq imtihon checkpoint_view.py da.
+"""Kurs sahifasi: yo‘l xaritasi. Bitta dars lesson_view.py da, takrorlar repeat_view.py da, oraliq imtihon checkpoint_view.py da.
 
 Darslar mazmuni data_seed/course/ da, tartib va ochilish qoidasi core/progress.py da.
-Yangi bosqich qo‘shish: progress.steps() ga qator, shu fayldagi LessonView ga _step_<id> metodi.
 """
 from __future__ import annotations
 
-import webbrowser
-
 import customtkinter as ctk
 
-from core import checkpoint, cloze, content, course, dates, exam, exercises, own_words, progress, repeat, video_info, videos
+from core import checkpoint, course, dates, progress, repeat
 from core.checkpoint import Checkpoint
 from core.course import Lesson
-from core.own_words import Spot
-from core.progress import CLOZE, TEST, VIDEO, Progress
+from core.progress import Progress
 from ui import theme
 from ui.checkpoint_view import CheckpointView
-from ui.cloze_view import Actions, ClozeView
-from ui.dialog_view import DialogView
-from ui.exercise_view import ExerciseView, Results, result_card, score_of
-from ui.own_words_view import WordAdder
+from ui.lesson_view import LessonView, whats_next
 from ui.repeat_view import ReviewView, TopicView
-from ui.richtext import RichText
 from ui.stage_view import StageView
-from ui.steps_view import StepsView
-from ui.video_card import NotesBox, VideoCard, video_row
-from ui.widgets import StackPage, Tile, View, WrapLabel, bind_enter, button, callout, card, clear, header, label, plain, scroll
+from ui.widgets import LevelTabs, StackPage, Tile, View, WrapLabel, button, callout, card, clear, header, label, plain, scroll
 
 STAGES = {
     "A1.1": "Birinchi qadamlar", "A1.2": "Kundalik hayot", "A1.3": "Erkin suhbat sari",
@@ -90,10 +80,8 @@ class PathView(View):
         lessons, exams = course.lessons(level), checkpoint.of_level(level)
         note = f"{len(lessons)} ta dars" + (f" va {len(exams)} ta oraliq imtihon" if exams else "")
         side = header(self, f"{level} yo‘l xaritasi", f"{note}. O‘tilgan dars qachon qaytishini ilovaning o‘zi hisoblaydi.")
-        self._levels = ctk.CTkSegmentedButton(side, values=list(content.ACTIVE_LEVELS), height=40, font=theme.font(15), fg_color=theme.CARD,
-                                              unselected_color=theme.CARD, command=self._choose)
+        self._levels = LevelTabs(side, level, self._choose)
         self._levels.pack()
-        self._levels.set(level)
         self._body = scroll(self)
         self._body.pack(fill="both", expand=True, padx=(22, 14), pady=(0, 16))
         self._top = plain(self._body)
@@ -229,262 +217,3 @@ def _repeat_note(topic: repeat.Repeat | None, words: repeat.Repeat | None) -> st
     if len(days) == 2 and len(set(days.values())) == 1:
         return f"Takror: {days['mavzu']}"
     return ", ".join(f"{name} {day}" for name, day in days.items()).capitalize() if days else "To‘liq mustahkamlangan" if topic and words else ""
-
-
-def whats_next(page: CoursePage, level: str) -> tuple[str, str, list[tuple[str, str, object]]]:
-    """Daraja tugaganda: (sarlavha, izoh, tugmalar). Keyingi daraja va shu darajaning imtihoni taklif qilinadi."""
-    following, actions, notes = content.next_level(level), [], []
-    if following:
-        notes.append(f"{following} kursini boshlang")
-        actions.append((f"{following} kursini boshlash", "arrow-right", lambda: page.choose_level(following)))
-    if exam.level_for(level) == level:
-        notes.append("bilimingizni Goethe imtihoni ko‘rinishida sinab ko‘ring")
-        actions.append(("Imtihonga o‘tish", "trophy", lambda: page.app.open_page("exam")))
-    return f"{level} kursi tugadi!", f"Endi {' yoki '.join(notes)}." if notes else "Barcha darslarni o‘tdingiz.", actions
-
-
-class LessonView(StepsView):
-    """Bitta dars. Bosqichlari progress.steps() da."""
-    lesson: Lesson | None = None
-
-    def __init__(self, page: CoursePage) -> None:
-        super().__init__(page, page.show_path)
-        self._video_url = self._video_title = ""
-        self._adder: WordAdder | None = None
-
-    def open(self, lesson: Lesson, step: str = "") -> None:
-        self.leave()  # oldingi darsning konspekti
-        self.lesson, state = lesson, Progress(self.db, lesson.level)
-        self._begin(f"{lesson.number}-dars. {lesson.title}", f"{lesson.title_de}, {lesson.stage}",
-                    step or (progress.steps(lesson)[0].id if state.finished(lesson) else state.next_step(lesson).id))
-
-    def _state(self) -> Progress:
-        return Progress(self.db, self.lesson.level)
-
-    def _spot(self) -> Spot:
-        return own_words.of_lesson(self.lesson.level, self.lesson.number)
-
-    def _steps(self) -> list[progress.Step]:
-        return progress.steps(self.lesson)
-
-    def _done(self) -> set[str]:
-        state = self._state()
-        return {item.id for item in self._steps() if state.step_done(self.lesson, item.id)}
-
-    def _save(self, score: int) -> None:
-        self.db.finish_step(self.lesson.level, self.lesson.number, self._active, score)
-        if self._active == VIDEO and self._video_url:
-            self.db.watch_video(self._video_url, self._video_title, self.lesson.topic, self.lesson.level)
-
-    def _repeats_note(self) -> str:
-        return f"Bu so‘zlar o‘zi qaytadi: {_days(self.db, repeat.WORDS)}."
-
-    def _show_step(self, step_id: str) -> None:
-        if step_id.startswith("ex"):
-            self._step_exercise(int(step_id.removeprefix("ex")))
-        else:
-            super()._show_step(step_id)
-
-    # --- 1. video -------------------------------------------------------------------------
-    def _step_video(self) -> None:
-        """Videosi yo‘q darsda faqat maqsadlar chiqadi va o‘quvchi o‘zi topgan videoni biriktira oladi."""
-        lesson = self.lesson
-        found = videos.of_lesson(lesson.level, lesson.number)
-        row = None if found else self.db.lesson_video(lesson.level, lesson.number)
-        self._video_url = found[0].url if found else row["url"] if row else ""
-        self._video_title = found[0].title if found else row["title"] if row else ""
-        self._footer("Ko‘rib bo‘ldim" if self._video_url else "Boshlash")
-        body = self._stage_body()
-        if self._video_url:
-            source = _source(found[0]) if found else "Bu videoni darsga o‘zingiz biriktirgansiz."
-            VideoCard(body, self.app, self._video_url, self._video_title,
-                      f"{source} YouTube’da ochiladi. Ko‘rib bo‘lgach, shu yerga qaytib davom eting.").pack(fill="x", padx=2)
-        for video in found[1:]:
-            video_row(body, video.url, video.title, _source(video)).pack(fill="x", padx=2, pady=(8, 0))
-        if self._video_url:
-            WordAdder(body, self.app, self._spot()).pack(fill="x", padx=2, pady=(12, 0))
-        label(body, "Bu darsdan keyin", 15, bold=True).pack(anchor="w", padx=6, pady=(18 if self._video_url else 2, 4))
-        for goal in lesson.goals:
-            line = plain(body)
-            line.pack(fill="x", padx=6, pady=2)
-            ctk.CTkLabel(line, text="", image=theme.icon("target", 18, theme.ACCENT)).pack(side="left", padx=(0, 10))
-            WrapLabel(line, goal, 15).pack(side="left", fill="x", expand=True)
-        if self._video_url:
-            self._notes = NotesBox(body, self.db, self._video_url, self._video_title, lesson.topic, lesson.level)
-            self._notes.pack(fill="x")
-        if not found:
-            self._attach_card(body)
-
-    def _attach_card(self, body) -> None:
-        lesson = self.lesson
-        box = card(body)
-        box.pack(fill="x", padx=2, pady=(18, 4))
-        label(box, "Boshqa video biriktirish" if self._video_url else "Mavzu bo‘yicha video", 15, bold=True).pack(anchor="w", padx=18, pady=(14, 0))
-        WrapLabel(box, "YouTube’dan shu mavzudagi videoni toping, havolasini nusxalab, shu yerga qo‘ying. Video darsda va videolar bo‘limida saqlanadi.",
-                  14, theme.MUTED).pack(fill="x", padx=18, pady=(0, 8))
-        row = plain(box)
-        row.pack(fill="x", padx=14, pady=(0, 14))
-        query = f"Ibrat Farzandlari nemis tili {lesson.grammar}"
-        button(row, "Qidirish", lambda: webbrowser.open(video_info.search_url(query)), icon="external-link").pack(side="left", padx=4)
-        attach = button(row, "Biriktirish", lambda: self._attach(link, attach), icon="plus")
-        attach.pack(side="right", padx=4)
-        link = ctk.CTkEntry(row, height=38, font=theme.font(14), placeholder_text="https://www.youtube.com/watch?v=…")
-        link.pack(side="left", fill="x", expand=True, padx=4)
-        bind_enter(link, lambda: self._attach(link, attach))
-
-    def _attach(self, link: ctk.CTkEntry, attach: ctk.CTkButton) -> None:
-        lesson = self.lesson
-        try:
-            url = video_info.normalize_url(link.get())
-            if not video_info.video_id(url):
-                raise ValueError("Bu pleylist havolasi. Bitta videoni ochib, uning havolasini qo‘ying.")
-        except ValueError as error:
-            self.app.toast(str(error), "bad")
-            return
-        attach.configure(state="disabled", text="Qo‘shilmoqda…")
-
-        def save() -> None:
-            if not self.db.video_by_url(url):
-                self.db.add_video(url, video_info.fetch_title(url) or f"{lesson.level}, {lesson.number}-dars. {lesson.title}", lesson.topic, lesson.level)
-            self.db.attach_video(lesson.level, lesson.number, url)
-
-        def saved(_result) -> None:
-            if self.lesson is lesson and self._active == "video" and attach.winfo_exists():
-                self.open_step("video")
-
-        self.app.tasks.run(save, saved, self.app.show_error)
-
-    # --- 2. grammatika -------------------------------------------------------------------------
-    def _step_grammar(self) -> None:
-        self._footer("Tushundim", [("Ustozdan so‘rash", "message-circle", self._ask_tutor), ("So‘z qo‘shish", "book-plus", lambda: self._toggle_adder(text))])
-        self._adder = None
-        text = RichText(self._stage, self.app.speak_german)
-        text.pack(fill="both", expand=True)
-        text.show(self.lesson.blocks)
-
-    def _toggle_adder(self, text: RichText) -> None:
-        """Qoida o‘qilayotganda ham so‘z qo‘shish mumkin: kartochka matn tagida ochiladi va yopiladi."""
-        if self._adder is None:
-            self._adder = WordAdder(self._stage, self.app, self._spot(), small=True)
-            self._adder.pack(side="bottom", fill="x", pady=(10, 0), before=text)
-            self._adder.focus_entry()
-        else:
-            self._adder.destroy()
-            self._adder = None
-
-    def _ask_tutor(self) -> None:
-        self.app.open_page("speaking", lesson=self.lesson.number, level=self.lesson.level,
-                           question=f"Menga “{self.lesson.title}” mavzusini sodda misollar bilan tushuntiring.")
-
-    # --- 3. so‘zlar steps_view.py da, 4. mashqlar ---------------------------------------------------------
-    def _step_exercise(self, number: int) -> None:
-        view = ExerciseView(self._stage, self.app, self.lesson.level)
-        view.pack(fill="both", expand=True)
-        view.start(own_words.exercise_items(self.db, self.lesson, number), lambda results: self._exercise_done(results, number))
-
-    def _exercise_done(self, results: Results, number: int) -> None:
-        score = score_of(results)
-        self._finish(score)
-        self._result(f"{len(results)} tadan {sum(ok for _item, ok in results)} tasi birinchi urinishda to‘g‘ri",
-                     "Xato qilingan savollar ertaga takrorlashga qaytadi." if score < 100 else "", score, results,
-                     [(self._next_step().title, "arrow-right", self._go_on), ("Yana bir marta", "rotate-ccw", lambda: self.open_step(f"ex{number}"))])
-
-    def _result(self, title: str, note: str, score: int, results: Results, actions: list) -> None:
-        clear(self._stage)
-        result_card(self._stage_body(), title, note, score, results, actions)
-
-    # --- 5. matnni to‘ldirish ----------------------------------------------------------------------------
-    def _step_cloze(self) -> None:
-        view = ClozeView(self._stage, self.app)
-        view.pack(fill="both", expand=True)
-        view.start(cloze.of(self.lesson.level, self.lesson.number), lambda results: self._cloze_done(view, results))
-
-    def _cloze_done(self, view: ClozeView, results: Results) -> Actions:
-        """O‘tish balidan past bo‘lsa, matn yana to‘ldiriladi: shungacha dars sinovi yopiq."""
-        self._finish(score_of(results))
-        again = ("Yana bir marta", "rotate-ccw", view.restart)
-        if score_of(results) < exercises.PASS_SCORE:
-            return [("Qayta to‘ldirish", "rotate-ccw", view.restart)]
-        following = self._next_step().title.partition(":")[0]
-        return [(following, "arrow-right", self._go_on), again]
-
-    # --- 6. eshitish va suhbat -------------------------------------------------------------------------
-    def _step_listening(self) -> None:
-        task = self.lesson.dialogue
-        view = DialogView(self._stage_body(), self.app, task, lambda score, answers: self._listening_done(view, task, score, answers))
-        view.pack(fill="x")
-
-    def _listening_done(self, view: DialogView, task: dict, score: int, answers: list[int]) -> None:
-        self.db.add_attempt("listening", self.lesson.level, task["title"], score, {"task_id": task["id"], "task": task, "answers": answers})
-        self._finish(score)
-        button(view.footer, self._next_step().title, self._go_on, kind="primary", icon="arrow-right", height=42).pack(side="right")
-
-    def _step_talk(self) -> None:
-        box = card(self._stage)
-        box.pack(fill="x", padx=2)
-        ctk.CTkLabel(box, text="", image=theme.icon("mic", 34, theme.ACCENT)).pack(anchor="w", padx=24, pady=(24, 8))
-        label(box, "Mavzuni ustoz bilan gaplashing", 20, bold=True).pack(anchor="w", padx=24)
-        WrapLabel(box, self.lesson.talk, 16).pack(fill="x", padx=24, pady=(6, 10))
-        WrapLabel(box, "Ustoz shu dars grammatikasi va so‘zlarini biladi. Uchta javob bersangiz, bosqich bajarilgan hisoblanadi.", 14,
-                  theme.MUTED).pack(fill="x", padx=24)
-        row = plain(box)
-        row.pack(anchor="w", padx=20, pady=(16, 22))
-        button(row, "Suhbatni boshlash", lambda: self.app.open_page("speaking", lesson=self.lesson.number, level=self.lesson.level), kind="primary",
-               icon="mic", height=46).pack(side="left", padx=4)
-        button(row, self._next_step().title, self._go_on, icon="arrow-right", height=46).pack(side="left", padx=4)
-
-    # --- 7. sinov ------------------------------------------------------------------------------------------
-    def _step_test(self) -> None:
-        state = self._state()
-        best, is_open = state.done.get(self.lesson.number, {}).get(TEST, 0), state.test_open(self.lesson)
-        box = card(self._stage)
-        box.pack(fill="x", padx=2)
-        ctk.CTkLabel(box, text="", image=theme.icon("trophy" if is_open else "lock", 34, theme.ACCENT)).pack(anchor="w", padx=24, pady=(24, 8))
-        label(box, "Dars sinovi", 20, bold=True).pack(anchor="w", padx=24)
-        text = (f"{exercises.TEST_SIZE} ta savol: grammatika va so‘zlar. {exercises.PASS_SCORE} % to‘plasangiz, keyingi dars ochiladi." if is_open else
-                f"Sinov “Matnni to‘ldirish” bosqichidan keyin ochiladi: unda {exercises.PASS_SCORE} % kerak. Mavzuni oldindan bilsangiz, qolgan bosqichlarni "
-                "o‘tkazib yuborib, matnni to‘ldiring va sinovni darhol topshiring.")
-        WrapLabel(box, text, 15, theme.MUTED).pack(fill="x", padx=24, pady=(4, 4))
-        if best:
-            label(box, f"Eng yaxshi natijangiz: {best} %", 14, theme.score_color(best), bold=True).pack(anchor="w", padx=24)
-        if is_open:
-            button(box, "Sinovni boshlash", self._run_test, kind="primary", icon="play", height=46).pack(anchor="w", padx=24, pady=(14, 24))
-        else:
-            button(box, "Matnni to‘ldirish", lambda: self.open_step(CLOZE), kind="primary", icon="file-text", height=46).pack(anchor="w", padx=24, pady=(14, 24))
-
-    def _run_test(self) -> None:
-        clear(self._stage)
-        view = ExerciseView(self._stage, self.app, self.lesson.level)
-        view.pack(fill="both", expand=True)
-        view.start(own_words.test_items(self.db, self.lesson), self._test_done, repeat=False)
-
-    def _test_done(self, results: Results) -> None:
-        score, lesson, was_finished = score_of(results), self.lesson, self._state().finished(self.lesson)
-        self._finish(score)
-        state, again = self._state(), ("Yana topshirish", "rotate-ccw", self._run_test)
-        if score < exercises.PASS_SCORE:
-            self._result(f"Hali {exercises.PASS_SCORE} % emas", "Grammatikani yana bir ko‘rib chiqing, keyin qayta topshiring. Savollar har safar yangilanadi.",
-                         score, results, [("Grammatikaga qaytish", "book-open", lambda: self.open_step("grammar")), again])
-            return
-        note = f"Endi bu dars o‘zi qaytadi. Mavzusi: {_days(self.db, repeat.TOPIC)}, lug‘ati: {_days(self.db, repeat.WORDS)}."
-        following, one = course.lesson(lesson.level, lesson.number + 1), state.checkpoint
-        if one and not was_finished and (following is None or not state.is_open(following)):
-            self._result(f"Dars o‘tildi! Endi {one.first}–{one.number}-darslar bo‘yicha oraliq imtihon", note, score, results,
-                         [("Oraliq imtihon", "list-checks", lambda: self._page.show_checkpoint(one.level, one.number)), again])
-        elif following:
-            title = "Dars o‘tildi!" if was_finished else f"Dars o‘tildi, {following.number}-dars ochildi!"
-            self._result(title, note, score, results, [(f"{following.number}. {following.title}", "arrow-right",
-                                                        lambda: self._page.show_lesson(following.number, "", lesson.level)), again])
-        else:
-            title, advice, actions = whats_next(self._page, lesson.level)
-            self._result(title, f"{note} {advice}", score, results, [*actions, again])
-
-
-def _days(db, kind: str) -> str:
-    """“1, 3, 7, 14, 30, 70-kun”"""
-    return f"{', '.join(map(str, db.repeat_days(kind)))}-kun"
-
-
-def _source(video: videos.LessonVideo) -> str:
-    note = "" if video.exact else "Aynan shu mavzuga alohida video yo‘q, bu mavzusi yaqin video. "
-    return f"{note}Ibrat Farzandlari, {video.number}-video, o‘qituvchi {videos.TEACHERS['grammar']}."

@@ -249,10 +249,10 @@ def test_lessons_open_one_after_another(db):
     progress = Progress(db, "A1")
     first, second, third = progress.lessons[:3]
     assert progress.current is first and progress.is_open(first) and not progress.is_open(second)
-    db.finish_step("A1", 1, "video")
+    db.finish_step("A1", 1, "words")
     db.finish_step("A1", 1, TEST, 60)
     progress = Progress(db, "A1")
-    assert progress.next_step(first).id == "grammar" and progress.current is first and not progress.is_open(second)
+    assert progress.next_step(first).id == "see" and progress.current is first and not progress.is_open(second)
     db.finish_step("A1", 1, TEST, 90)
     db.finish_step("A1", 1, TEST, 40)  # keyingi yomon natija ochilgan darsni yopmaydi
     progress = Progress(db, "A1")

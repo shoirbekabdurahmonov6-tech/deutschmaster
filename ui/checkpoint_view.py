@@ -5,7 +5,7 @@ import time
 
 import customtkinter as ctk
 
-from core import checkpoint, course, exercises
+from core import checkpoint, course, exercises, workbooks
 from core.checkpoint import Checkpoint
 from core.progress import Progress
 from ui import theme
@@ -43,6 +43,9 @@ class CheckpointView(StageView):
         if best:
             label(box, f"Eng yaxshi natijangiz: {best} %", 14, theme.score_color(best), bold=True).pack(anchor="w", padx=24, pady=(6, 0))
         button(box, "Imtihonni boshlash", self._begin, kind="primary", icon="play", height=48).pack(anchor="w", padx=24, pady=(16, 24))
+        if book := workbooks.before(one.level, one.number):
+            callout(box.master, f"Avval mashq qilmoqchimisiz? {book.title}: {book.size} ta topshiriq, qog‘ozga chop etsa ham bo‘ladi.", "Kitobni ko‘rish",
+                    lambda: self.app.open_page("library", tab="tasks")).pack(fill="x", padx=2, pady=(10, 0))
 
     def _show_part(self, number: int, name: str) -> None:
         self._show_head(self._one.title, name, f"{number} / {PARTS} qism")

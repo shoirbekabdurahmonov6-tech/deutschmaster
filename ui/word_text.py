@@ -12,6 +12,7 @@ import customtkinter as ctk
 
 from core import german, glossary, srs
 from core.glossary import Glossary
+from core.items import plain_text, segments
 from ui import theme
 from ui.widgets import WrapLabel, button, plain
 
@@ -42,6 +43,7 @@ class WordText(ctk.CTkFrame):
                                   height=2, insertwidth=0, font=theme.pixel_font(pixels), spacing2=round(pixels * 0.5), spacing3=round(pixels * 0.5),
                                   selectbackground=theme.HOVER, selectforeground=theme.TEXT, inactiveselectbackground=theme.HOVER)
         self.sheet.pack(fill="both", expand=True)
+        self.sheet.tag_configure("mark", foreground=theme.ACCENT, font=theme.pixel_font(pixels, True))
         self.sheet.tag_configure("over", background=theme.RAISED)
         self.sheet.tag_configure("picked", background=theme.ACCENT, foreground=theme.ON_ACCENT)
         self.sheet.bind("<Configure>", self._resized)
@@ -51,14 +53,15 @@ class WordText(ctk.CTkFrame):
             self.sheet.bind("<Leave>", lambda _event: self._show_over(None))
 
     def show(self, text: str, holes: list[tkinter.Misc] = ()) -> None:
-        """holes: matndagi HOLE belgilari o‘rnida turadigan vidjetlar (otasi self.sheet bo‘lsin)."""
-        self._lines, self._over = text.split("\n"), None
+        """holes: matndagi HOLE belgilari o‘rnida turadigan vidjetlar (otasi self.sheet bo‘lsin). **Qalin** joylar rangli ko‘rinadi."""
+        self._lines, self._over = plain_text(text).split("\n"), None
         self.sheet.configure(state="normal")
         self.sheet.delete("1.0", "end")
         for place, piece in enumerate(text.split(HOLE)):
             if place:
                 self.sheet.window_create("end", window=holes[place - 1], padx=round(3 * self._zoom), pady=round(2 * self._zoom), align="center")
-            self.sheet.insert("end", piece)
+            for part, style in segments(piece):
+                self.sheet.insert("end", part, ("mark",) if style else ())
         self.sheet.configure(state="disabled")
         self.fit()
 

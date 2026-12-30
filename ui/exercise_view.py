@@ -15,6 +15,7 @@ from core import exercises, srs, tts_stt
 from core.items import GAP, Item
 from ui import theme
 from ui.widgets import Flow, UmlautBar, WrapLabel, bind_enter, button, card, clear, focus_soon, label, plain, scroll
+from ui.word_text import WordText
 
 Results = list[tuple[Item, bool]]  # bool: birinchi urinishda to‘g‘ri javob berildimi
 ROW_KINDS = ("truefalse", "sort")  # variantlari qisqa, bir qatorga sig‘adi
@@ -45,7 +46,10 @@ class ExerciseView(ctk.CTkFrame):
         tkinter.Misc.bind(self, "<Key>", self._key)
 
     def start(self, items: list[Item], on_done: Callable[[Results], None], *, repeat: bool = True) -> None:
-        """repeat: xato qilingan savol to‘g‘ri javob berilguncha oxirida yana chiqadi (sinovda o‘chiriladi)."""
+        """repeat: yozma savoldagi birinchi xatodan keyin maslahat chiqadi, xato qilingan savol to‘g‘ri javob berilguncha oxirida yana so‘raladi.
+
+        Sinovda ikkalasi ham o‘chiriladi.
+        """
         seed = random.randrange(10 ** 6)
         self._items = [exercises.shuffled(item, seed) for item in items]
         self._on_done, self._repeat, self._seed = on_done, repeat, seed
@@ -87,7 +91,9 @@ class ExerciseView(ctk.CTkFrame):
         if item.text:
             passage = card(self._stage)
             passage.pack(fill="x", padx=2, pady=(0, 10))
-            WrapLabel(passage, item.text, 17).pack(fill="x", padx=24, pady=18)
+            sheet = WordText(passage, size=17)
+            sheet.pack(fill="x", padx=24, pady=(14, 8))
+            sheet.show(item.text)
         box = card(self._stage)
         box.pack(fill="x", padx=2)
         again = "Yana bir marta: " if self._screen[0] in self._first else ""
@@ -260,7 +266,13 @@ class ExerciseView(ctk.CTkFrame):
         if item.kind not in exercises.OPTION_KINDS and not answer.strip():
             self.app.toast("Avval javob bering. Bilmasangiz, “Bilmayman” tugmasini bosing.")
             return
-        self._finish(index, item, exercises.judge(self.db, item, answer), answer)
+        verdict = exercises.judge(self.db, item, answer)
+        hint = "" if verdict.ok or not self._repeat or index in self._first else exercises.hint(item, answer)
+        if hint:
+            self._remember(index, False, answer)
+            self._hint_panel(hint, answer if item.kind in exercises.OPEN_KINDS else "")
+        else:
+            self._finish(index, item, verdict, answer)
 
     def _give_up(self) -> None:
         if not self._answered:
@@ -269,7 +281,7 @@ class ExerciseView(ctk.CTkFrame):
     def _finish(self, index: int, item: Item, verdict: exercises.Verdict, answer: str) -> None:
         self._answered = True
         self._remember(index, verdict.ok, answer)
-        if not verdict.ok and self._repeat:
+        if not verdict.ok and self._repeat:  # maslahatdan keyin o‘zi tuzatgani oxirida qayta so‘ralmaydi
             self._screens.append((index,))
         for option, choice in self._options.items():
             choice.configure(state="disabled")
@@ -278,7 +290,8 @@ class ExerciseView(ctk.CTkFrame):
             elif option == answer:
                 choice.configure(fg_color=theme.BAD_BG, text_color_disabled=theme.BAD)
         shown = verdict.answer if verdict.status != "correct" or verdict.message else ""
-        self._show_panel(verdict.status, shown, " ".join(filter(None, (verdict.message, item.note, item.hint if item.kind == "dictation" else ""))),
+        fixed = "Xatoni o‘zingiz tuzatdingiz." if verdict.ok and not self._first[index] else ""
+        self._show_panel(verdict.status, shown, " ".join(filter(None, (fixed, verdict.message, item.note, item.hint if item.kind == "dictation" else ""))),
                          answer if not verdict.ok and item.kind in exercises.OPEN_KINDS else "")
         sentence = "" if item.say else exercises.spoken(item)
         if item.say and not verdict.ok:
@@ -297,6 +310,9 @@ class ExerciseView(ctk.CTkFrame):
         """AI javobni qayta ko‘radi. AI bo‘lmasa, o‘quvchining so‘ziga ishonamiz: namuna oldida turibdi."""
         opinion_button.configure(state="disabled", text="AI qayta ko‘ryapti…")
         item, index, first, request = self._item, self._screen[0], self._first, self._request
+        if not self._answered:  # maslahat chiqqan paytda: savol shu yerda yakunlanadi, xato bo‘lsa oxirida qaytadi
+            self._answered = True
+            self._screens.append((index,))
         engine, level = self.app.engine, item.level or self._level
 
         def decide(ok: bool, note: str) -> None:
@@ -324,8 +340,27 @@ class ExerciseView(ctk.CTkFrame):
         button(self._panel, "Bilmayman", self._give_up, kind="ghost", height=44).pack(side="right")
         label(self._panel, "Enter ham tekshiradi", 13, theme.FAINT).pack(side="left", padx=20)
 
+    def _hint_panel(self, hint: str, appeal: str) -> None:
+        """Birinchi xato: javob aytilmaydi, o‘quvchi o‘zi tuzatib ko‘radi."""
+        self._check_panel(self._submit_order if self._item.kind == "order" else lambda: self._submit(self._entry.get()))
+        self._panel.configure(fg_color=theme.INFO_BG)
+        for child in self._panel.winfo_children()[2:]:
+            child.destroy()
+        ctk.CTkLabel(self._panel, text="", image=theme.icon("lightbulb", 26, theme.INFO)).pack(side="left", padx=(18, 12), pady=12)
+        texts = plain(self._panel)
+        texts.pack(side="left", fill="x", expand=True, pady=10)
+        label(texts, "O‘zingiz tuzatib ko‘ring", 16, theme.INFO, bold=True).pack(anchor="w")
+        WrapLabel(texts, hint, 15).pack(fill="x")
+        self._appeal_button(texts, appeal)
+
+    def _appeal_button(self, parent, answer: str) -> None:
+        """answer: o‘quvchi “bu ham to‘g‘ri” deyishi mumkin bo‘lgan javobi."""
+        if answer:
+            opinion = button(parent, "Javobim ham to‘g‘ri", kind="ghost", icon="circle-help", height=32, font=theme.font(13))
+            opinion.configure(command=lambda: self._appeal(answer, opinion))
+            opinion.pack(anchor="w", pady=(4, 0))
+
     def _show_panel(self, status: str, answer: str, note: str, appeal: str = "") -> None:
-        """appeal: o‘quvchi “bu ham to‘g‘ri” deyishi mumkin bo‘lgan javobi."""
         title, icon_name, color, background = theme.STATUS[status]
         clear(self._panel)
         self._panel.configure(fg_color=background)
@@ -342,10 +377,7 @@ class ExerciseView(ctk.CTkFrame):
             WrapLabel(texts, answer, 16, bold=True).pack(fill="x")
         if note:
             WrapLabel(texts, note, 14, theme.TEXT).pack(fill="x")
-        if appeal:
-            opinion = button(texts, "Javobim ham to‘g‘ri", kind="ghost", icon="circle-help", height=32, font=theme.font(13))
-            opinion.configure(command=lambda: self._appeal(appeal, opinion))
-            opinion.pack(anchor="w", pady=(4, 0))
+        self._appeal_button(texts, appeal)
         self.focus_set()
 
     def _key(self, event) -> None:

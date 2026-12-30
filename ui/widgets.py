@@ -4,7 +4,7 @@ from __future__ import annotations
 import time
 import tkinter
 from tkinter import ttk
-from typing import Callable
+from typing import Callable, Iterable
 
 import customtkinter as ctk
 
@@ -523,6 +523,41 @@ class LevelMenu(ctk.CTkFrame):
             self._course_level = level
             self.set(level)
         return changed
+
+
+class LevelTabs(LevelMenu):
+    """Hamma daraja yonma-yon ko‘rinib turadigan tanlagich, tanlangani sariq. Ishlatilishi LevelMenu bilan bir xil."""
+
+    def __init__(self, parent, value: str = "", command: Callable[[str], None] | None = None) -> None:
+        ctk.CTkFrame.__init__(self, parent, fg_color=theme.CARD, corner_radius=10, width=0, height=0)
+        self._course_level, self._command, self._tabs = value, command, {}
+        self.offer(content.ACTIVE_LEVELS)
+        self.set(value)
+
+    def offer(self, levels: Iterable[str]) -> None:
+        """Faqat shu darajalar ko‘rinadi."""
+        for level in levels:
+            if level not in self._tabs:
+                self._tabs[level] = button(self, level, lambda value=level: self._pick(value), kind="ghost", width=52, height=34, font=theme.font(15, bold=True))
+        for level, tab in self._tabs.items():
+            tab.pack_forget()
+            if level in levels:
+                tab.pack(side="left", padx=3, pady=3)
+
+    def _pick(self, level: str) -> None:
+        self.set(level)
+        if self._command:
+            self._command(level)
+
+    def get(self) -> str:
+        return self._level
+
+    def set(self, level: str) -> None:
+        self._level = level
+        for name, tab in self._tabs.items():
+            chosen = name == level
+            tab.configure(fg_color=theme.ACCENT if chosen else "transparent", hover_color=theme.ACCENT if chosen else theme.HOVER,
+                          text_color=theme.ON_ACCENT if chosen else theme.MUTED)
 
 
 class TopicFilter(ctk.CTkFrame):

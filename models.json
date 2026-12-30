@@ -1,6 +1,6 @@
 {
-  "_izoh": "Model o‘chirilsa yoki yangisi chiqsa, FAQAT shu faylni o‘zgartiring. Ro‘yxatdagi birinchi model ishlatiladi, u javob bermasa yoki kunlik limiti tugasa keyingisiga o‘tiladi. 'fast' suhbat uchun (tez, kunlik limiti katta), 'smart' topshiriq tuzish va baholash uchun, 'stt' nutqni matnga aylantirish uchun. 'params' so‘rovga o‘zgarishsiz qo‘shiladi. Marshrutda 'patience': model shuncha soniya javob bermasa, yoniga keyingisi ham ishga tushadi va birinchi kelgan javob olinadi, 'limit': hammasiga beriladigan eng ko‘p vaqt (soniya).",
-  "_tekshirilgan": "2026-12-25",
+  "_izoh": "Model o‘chirilsa yoki yangisi chiqsa, FAQAT shu faylni o‘zgartiring. Ro‘yxatdagi birinchi model ishlatiladi, u javob bermasa yoki kunlik limiti tugasa keyingisiga o‘tiladi. 'fast' suhbat uchun (tez, kunlik limiti katta), 'smart' topshiriq tuzish va baholash uchun, 'stt' nutqni matnga aylantirish uchun, 'vision' suratdagi qo‘lyozmani o‘qish uchun. 'params' so‘rovga o‘zgarishsiz qo‘shiladi. Marshrutda 'patience': model shuncha soniya javob bermasa, yoniga keyingisi ham ishga tushadi va birinchi kelgan javob olinadi, 'limit': hammasiga beriladigan eng ko‘p vaqt (soniya).",
+  "_tekshirilgan": "2026-12-30",
   "providers": {
     "gemini": {
       "title": "Gemini",
@@ -16,6 +16,7 @@
       },
       "fast": ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-helium"],
       "smart": ["gemini-helium", "gemini-3.8-flash", "gemini-4-hydrogen", "gemini-3.6-flash", "gemini-3.5-flash-lite"],
+      "vision": ["gemini-3.8-flash", "gemini-helium", "gemini-3.6-flash", "gemini-3.5-flash-lite"],
       "stt": [
         {"id": "gemini-transcribe-1", "how": "speech_model"},
         {"id": "gemini-3.5-transcribe", "how": "speech_model"},
@@ -34,6 +35,7 @@
       },
       "fast": ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"],
       "smart": ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"],
+      "vision": ["qwen/qwen3.8-27b"],
       "stt": [{"id": "whisper-large-v3"}, {"id": "whisper-large-v3-turbo"}]
     }
   },
@@ -42,6 +44,7 @@
     "sentence": {"pool": "fast", "providers": ["gemini", "groq"], "patience": 4, "limit": 14},
     "generate": {"pool": "smart", "providers": ["gemini", "groq"], "patience": 12, "limit": 75},
     "evaluate": {"pool": "smart", "providers": ["gemini", "groq"], "patience": 20, "limit": 90},
+    "vision": {"pool": "vision", "providers": ["gemini", "groq"], "ignore_preference": true, "patience": 25, "limit": 90},
     "stt": {"pool": "stt", "providers": ["gemini", "groq"], "ignore_preference": true, "patience": 8, "limit": 45}
   }
 }

@@ -1,27 +1,22 @@
 """Gap tuzish arenasining topshiriqlari. Gap tayyor bazadan olinadi: kutilmaydi va faqat o‘tilgan darslarning so‘z va grammatikasi chiqadi.
 
-Baza: data_seed/sentences/<daraja>.md va darslardagi tarjima mashqlari. Gap qo‘shish uchun o‘sha faylga bitta qator yozing:
-
-    ## 9                          shu dars va undan oldingilar so‘zlari ishlatiladi (tests/test_sentences.py tekshiradi)
-    Menga stol kerak. = Ich brauche einen Tisch. / boshqa to‘g‘ri variant # maslahat
+Gaplar bazasi core/sentence_bank.py da.
 """
 from __future__ import annotations
 
-import logging
 import random
 import re
 from functools import lru_cache
 from typing import TYPE_CHECKING
 
-from core import config, content, course, exercises, lexicon, srs
+from core import content, course, exercises, lexicon, srs
 from core.items import Item
 from core.progress import Progress
+from core.sentence_bank import KIND, bank
 
 if TYPE_CHECKING:
     from core.database import Database
 
-log = logging.getLogger(__name__)
-KIND = "sentence"  # attempts jadvalidagi turi
 SCORES = {"correct": 100, "minor": 80, "wrong": 30}
 SOLVED = 70
 RECENT = 6  # oxirgi shuncha gap darrov qaytarilmaydi
@@ -32,33 +27,7 @@ PRONOUNS = (("ihn", re.compile(r"\b(uni|ularni|meni|seni|bizni|sizni|sizlarni)\b
             ("ihm", re.compile(r"\b(unga|ularga|bizga|sizga|sizlarga|senga)\b(?!.*kerak)", re.IGNORECASE)))
 
 
-# --- baza --------------------------------------------------------------------------------
-@lru_cache(maxsize=None)
-def bank(level: str) -> tuple[Item, ...]:
-    """Darajadagi barcha gaplar, dars tartibida. Item.lesson: gap qaysi darsdan keyin chiqadi."""
-    items = [item for lesson in course.lessons(level) for exercise in lesson.exercises if exercise.kind == "translate" for item in exercise.items]
-    path = config.SEED_DIR / "sentences" / f"{level.lower()}.md"
-    if path.exists():
-        items += read(path.read_text(encoding="utf-8-sig"))
-    unique = {item.prompt: item for item in items}
-    return tuple(sorted(unique.values(), key=lambda item: item.lesson))
-
-
-def read(text: str) -> list[Item]:
-    items, lesson = [], 0
-    for line in map(str.strip, text.splitlines()):
-        if line.startswith("## "):
-            lesson = int(line[3:])
-        elif line and not line.startswith("# "):
-            body, _, hint = line.partition(" # ")
-            uzbek, _, german = (part.strip() for part in body.partition(" = "))
-            if not german:
-                log.error("Gap “o‘zbekcha = nemischa” ko‘rinishida bo‘lsin: %s", line)
-                continue
-            items.append(Item(KIND, uzbek, tuple(part.strip() for part in german.split(" / ")), hint=hint.strip(), lesson=lesson))
-    return items
-
-
+# --- mavzular ---------------------------------------------------------------------------
 @lru_cache(maxsize=None)
 def _topics(level: str) -> dict[str, frozenset[str]]:
     """Gap -> mavzular: darsning mavzusi va gapdagi otlarning mavzulari."""

@@ -43,7 +43,7 @@ class Item:
     say: tuple[dict, ...] = ()  # savol bilan birga eshittiriladigan gaplar: {"speaker", "gender", "text"}
     word: str = ""  # savol bitta so‘z haqida bo‘lsa, uning lug‘atdagi yozuvi (xato bo‘lsa, Xatolar bankiga tushadi)
     exact: bool = False  # har bir harf muhim (harflab aytilgan ism)
-    text: str = ""  # savoldan oldin o‘qiladigan matn
+    text: str = ""  # savoldan oldin o‘qiladigan matn, **qalin** joyi bo‘lishi mumkin
 
     @property
     def key(self) -> str:
@@ -60,10 +60,22 @@ class Item:
 
 @dataclass(frozen=True)
 class Step:
-    """Bosqichli darsning bitta bosqichi (ui/steps_view.py)."""
+    """Bosqichli darsning bitta bosqichi (ui/steps_view.py). group: chapdagi ro‘yxatda ustida turadigan nom. need: keyingisi ochilishi uchun ball."""
     id: str
     title: str
     icon: str
+    group: str = ""
+    need: int = 0
+
+    @property
+    def name(self) -> str:
+        """Qisqa nomi: “Grammatika: Präsens” -> “Grammatika”."""
+        return self.title.partition(":")[0]
+
+
+def radio(item: Item) -> dict:
+    """Hammasi birdaniga ko‘rinadigan testlar uchun (ui/question_list.py): variantlar fayldagi tartibda."""
+    return {"question": item.prompt, "options": list(item.options), "correct": item.options.index(item.answers[0]), "why": item.note}
 
 
 def spoken_line(text: str, gender: str = "female", speaker: str = "") -> dict:

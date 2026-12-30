@@ -15,11 +15,14 @@ from PIL import Image, ImageDraw
 
 from core import config, ebooks, glossary, library, shelf
 from core.library import Book
+from core.workbooks import Workbook
 from ui import theme
 from ui.reader import ReaderView
 from ui.widgets import Busy, LevelMenu, Page, WrapLabel, button, callout, card, clear, header, label, plain, scroll
+from ui.workbook_view import CheckView, Workbooks
 
-TABS = {"ready": "Tayyor kitoblar", "own": "Mening kitoblarim", "free": "Bepul manbalar"}
+NO_PDF = "PDF ochish uchun bitta kutubxona yetishmayapti. Ilova papkasidagi 1_ORNATISH.bat ni yana bir marta ishga tushiring."
+TABS = {"ready": "Tayyor kitoblar", "tasks": "Mashqlar kitobi", "own": "Mening kitoblarim", "free": "Bepul manbalar"}
 COVERS = ("#2F5D8C", "#8C4A5E", "#3D7A5F", "#7A5C2E", "#5E4B8C", "#2E7378")  # muqova ranglari, navbat bilan
 
 
@@ -58,9 +61,11 @@ class LibraryPage(Page):
         if self._shown is not self._books:
             self._shown.page_left()
 
-    def on_context(self, book: str = "", chapter: int = 1, own: str = "") -> None:
+    def on_context(self, book: str = "", chapter: int = 1, own: str = "", tab: str = "") -> None:
         row = self.db.book(own) if own else None
-        if book:
+        if tab:
+            self.show_books(tab)
+        elif book:
             self.open_book(library.book(book), chapter)
         elif row:
             self.open_own(row)
@@ -74,12 +79,23 @@ class LibraryPage(Page):
         self._shown = view
         view.pack(fill="both", expand=True)
 
-    def show_books(self) -> None:
+    def show_books(self, tab: str = "") -> None:
         self._swap(self._books)
-        self._books.refresh()
+        self._books.show_tab(tab) if tab else self._books.refresh()
 
     def open_book(self, book: Book, chapter: int) -> None:
         self._swap(ReaderView(self, book, chapter))
+
+    def open_workbook(self, book: Workbook) -> None:
+        try:
+            from ui.pdf_view import WorkbookPdf
+        except ImportError:
+            self.app.toast(NO_PDF, "bad")
+            return
+        self._swap(WorkbookPdf(self, book))
+
+    def check_workbook(self, book: Workbook) -> None:
+        self._swap(CheckView(self, book))
 
     def open_own(self, row: dict) -> None:
         """Katta EPUB ochilishi soniyalab cho‘zilishi mumkin, shuning uchun u fonda o‘qiladi."""
@@ -87,7 +103,7 @@ class LibraryPage(Page):
             try:
                 from ui.pdf_view import PdfView  # pypdfium2 faqat PDF ochilganda yuklanadi
             except ImportError:
-                self.app.toast("PDF ochish uchun bitta kutubxona yetishmayapti. Ilova papkasidagi 1_ORNATISH.bat ni yana bir marta ishga tushiring.", "bad")
+                self.app.toast(NO_PDF, "bad")
                 return
             self._swap(PdfView(self, row))
             return
@@ -123,7 +139,7 @@ class BooksView(ctk.CTkFrame):
         if self._tab in self._views:
             self._views[self._tab].pack_forget()
         if tab not in self._views:
-            self._views[tab] = {"ready": ReadyBooks, "own": OwnBooks, "free": FreeSources}[tab](self)
+            self._views[tab] = {"ready": ReadyBooks, "tasks": Workbooks, "own": OwnBooks, "free": FreeSources}[tab](self)
         self._tab = tab
         self._tabs.set(TABS[tab])
         self._views[tab].pack(fill="both", expand=True, padx=(22, 14), pady=(0, 16))

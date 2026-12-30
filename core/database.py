@@ -225,7 +225,10 @@ OWN_ROUND = f"""(own_words.lesson = repeats.lesson AND (repeats.kind = 'words' A
                  OR repeats.kind = 'talk' AND own_words.level = '{videos.STEPS}'))"""
 IS_OWN = f"EXISTS (SELECT 1 FROM own_words WHERE {SAME_WORD})"
 # So‘z bugun so‘raladi: yo o‘z sanasi kelgan, yo darsining takrori ochiq va u shu takrorda hali so‘ralmagan. Uchala ? bugun.
-ASKED = "COALESCE(substr(words.last_review, 1, 10), '') >= repeats.due_date"
+# Darsda qiyin so‘zlar bo‘lsa, birorta xatosiz kelayotganlari to‘rtinchi takrorda (14-kun) so‘ralmaydi va keyingisida qaytadi.
+EASY = f"""(repeats.done = {repeat.EASY_ROUND} AND words.wrong_count = 0 AND words.correct_count >= {repeat.EASY_ROUND} AND EXISTS (SELECT 1 FROM words AS other
+            WHERE other.wrong_count > 0 AND other.level = words.level AND other.lesson = words.lesson AND other.unit = words.unit))"""
+ASKED = f"(COALESCE(substr(words.last_review, 1, 10), '') >= repeats.due_date OR {EASY})"
 DUE = f"""(words.due_date <= ? OR EXISTS (SELECT 1 FROM repeats WHERE {OF_ROUND} AND repeats.due_date <> '' AND repeats.due_date <= ?
           AND NOT {ASKED}) OR EXISTS (SELECT 1 FROM own_words JOIN repeats ON {OWN_ROUND} WHERE {SAME_WORD}
           AND repeats.due_date <> '' AND repeats.due_date <= ? AND NOT {ASKED}))"""
@@ -823,6 +826,11 @@ class Database:
                          (level, len(WEAK_ITEM_GAPS)))
         today = _today()
         return [row["key"] for row in rows if (not due_only or row["due_date"] <= today) and questions.by_key(level, row["key"])]
+
+    def weak_marks(self, level: str) -> dict[str, int]:
+        """Hali o‘zlashtirilmagan xato savollar: {belgisi: ketma-ket to‘g‘ri javoblar soni}."""
+        return {row["key"]: row["streak"] for row in self._all("SELECT key, streak FROM weak_items WHERE level = ? AND streak < ?",
+                                                             (level, len(WEAK_ITEM_GAPS)))}
 
     def accept_answer(self, level: str, key: str, answer: str) -> None:
         """Javob keyingi safar ham to‘g‘ri sanaladi, savol esa takrorlash ro‘yxatidan chiqadi."""

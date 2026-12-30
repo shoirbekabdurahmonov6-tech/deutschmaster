@@ -7,6 +7,7 @@ from __future__ import annotations
 import time
 import tkinter
 from collections import OrderedDict
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import customtkinter as ctk
@@ -14,6 +15,7 @@ from PIL import Image, ImageChops, ImageTk
 
 from core import library, shelf
 from core.library import Book, BookError, Chapter
+from core.workbooks import Workbook
 from ui import theme
 from ui.pdf_file import PdfFile, Word
 from ui.widgets import Busy, auto_hide, bind_enter, button, card, label, plain
@@ -30,6 +32,9 @@ PAUSE = 0.25  # soniya: sahifa oxirida shuncha to‘xtab yana aylantirilsa, keyi
 
 
 class PdfView(ctk.CTkFrame):
+    """O‘quvchining PDF kitobi. Mashqlar kitobi shundan hosil qilinadi (ui/workbook_view.py): faylining joyi, betini eslash va pastki tugma boshqacha."""
+    ACTION = ("Shu yergacha o‘qidim", "check")
+
     def __init__(self, page: LibraryPage, row: dict) -> None:
         super().__init__(page, fg_color="transparent")
         self._page, self.app, self.db, self._row = page, page.app, page.db, row
@@ -48,7 +53,7 @@ class PdfView(ctk.CTkFrame):
         self._panel = WordPanel(middle, self.app)
         self._panel.pack(side="right", fill="y", padx=(14, 0))
         self._build_canvas(middle)
-        self.app.tasks.run(lambda: PdfFile(shelf.path(row["file"])), self._opened, self._failed)
+        self.app.tasks.run(lambda: PdfFile(self._source()), self._opened, self._failed)
 
     # --- oyna ---------------------------------------------------------------------------
     def _build_head(self) -> None:
@@ -70,7 +75,7 @@ class PdfView(ctk.CTkFrame):
         self._total = label(foot, "", 14, theme.MUTED)
         self._total.pack(side="left", padx=(0, 4))
         button(foot, "", lambda: self.go(self._number + 1), kind="ghost", icon="chevron-right", width=40).pack(side="left")
-        button(foot, "Shu yergacha o‘qidim", self._read_today, kind="primary", icon="check", height=42).pack(side="right")
+        button(foot, self.ACTION[0], self._act, kind="primary", icon=self.ACTION[1], height=42).pack(side="right")
 
     def _build_canvas(self, middle) -> None:
         sheet = card(middle)
@@ -103,6 +108,12 @@ class PdfView(ctk.CTkFrame):
         self._canvas.focus_set()
         self.go(min(self._number, file.pages - 1))
 
+    def _source(self) -> Path:
+        return shelf.path(self._row["file"])
+
+    def _keep_place(self, number: int) -> None:
+        self.db.save_place(self._row["file"], number, 1.0, self._file.pages)
+
     def _failed(self, error: Exception) -> None:
         self.app.show_error(error)
         if self.winfo_exists():
@@ -129,7 +140,7 @@ class PdfView(ctk.CTkFrame):
         self._number, self._at_end = number, at_end
         self._entry.delete(0, "end")
         self._entry.insert(0, str(number + 1))
-        self.db.save_place(self._row["file"], number + 1, 1.0, self._file.pages)
+        self._keep_place(number + 1)
         self._paint()
 
     def _typed(self) -> None:
@@ -253,9 +264,29 @@ class PdfView(ctk.CTkFrame):
             self._marks.append((self._canvas.create_image(area[0], area[1], anchor="nw", image=photo), photo))
 
     # --- kunlik vazifa ----------------------------------------------------------------------------------
-    def _read_today(self) -> None:
+    def _act(self) -> None:
         book = Book(shelf.ID + self._row["file"], self.db.level, self._row["title"], "", 0, self._row["author"], "", "file-text", (), ())
         library.finish_chapter(self.db, book, Chapter(self._number + 1, "", ()), 100, shelf.unit(self._row))
         self.app.refresh_today()
         self.app.toast(f"Belgilandi: {self._number + 1}-sahifagacha o‘qidingiz. Keyingi safar shu yerdan ochiladi.", "good")
         self._page.show_books()
+
+
+class WorkbookPdf(PdfView):
+    """Mashqlar kitobining o‘zi: so‘zi bosilsa ma’nosi chiqadi, pastdagi tugma javoblarni tekshirishga olib boradi."""
+    ACTION = ("Javoblarni tekshirish", "list-checks")
+    PLACE = "workbook_page:"  # sozlama: kitob qaysi betda qolgan
+
+    def __init__(self, page: LibraryPage, book: Workbook) -> None:
+        self._book = book
+        place = page.db.setting(self.PLACE + book.id)
+        super().__init__(page, {"file": "", "title": book.title, "author": "", "chapter": int(place) if place.isdigit() else 1})
+
+    def _source(self) -> Path:
+        return self._book.color
+
+    def _keep_place(self, number: int) -> None:
+        self.db.set_setting(self.PLACE + self._book.id, str(number))
+
+    def _act(self) -> None:
+        self._page.check_workbook(self._book)

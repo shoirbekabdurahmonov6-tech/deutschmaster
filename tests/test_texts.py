@@ -59,7 +59,9 @@ def test_question_is_the_sentence_around_the_gap():
 
 def test_test_stays_closed_until_the_text_is_filled(db):
     lesson = course.lesson("A1", 1)
-    assert [step.id for step in steps(lesson)] == ["video", "grammar", "words", "ex1", "ex2", "ex3", "ex4", "ex5", "cloze", "listening", "talk", "test"]
+    for step in steps(lesson):
+        if step.id not in (CLOZE, "test"):
+            db.finish_step("A1", 1, step.id, 100)
     assert not Progress(db, "A1").test_open(lesson)
     db.finish_step("A1", 1, CLOZE, exercises.PASS_SCORE - 1)
     state = Progress(db, "A1")

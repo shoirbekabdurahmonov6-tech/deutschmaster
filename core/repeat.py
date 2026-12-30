@@ -29,6 +29,7 @@ KIND = "topic"  # attempts jadvalidagi turi: mavzu takrorining natijasi
 QUESTIONS = 10  # mavzu takroridagi savollar, ustiga darsning to‘ldiriladigan matni ham qo‘shiladi
 LATE_PER_DAY = {WORDS: 2, TOPIC: 1}  # ancha oldin o‘tilgan darslar birdan emas, kuniga shunchadan boshlanadi
 MOST_REPEATS, LAST_DAY = 12, 730
+EASY_ROUND = 3  # shuncha takrorni xatosiz o‘tgan so‘z keyingisida (14-kun) o‘z o‘rnini darsning qiyin so‘zlariga beradi (Database, EASY)
 
 
 def read_days(text: str) -> tuple[int, ...]:

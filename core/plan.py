@@ -3,7 +3,7 @@
 today() vazifalarni bajariladigan tartibda beradi, now() esa hozir qilinadigan bittasini. Bosh sahifa, chap menyu, natija oynalaridagi
 “Keyingi vazifa” tugmasi va budilnik shu ro‘yxatdan foydalanadi. Tartib:
 
-    1. Takrorlash   muddati kelgan lug‘at, mavzular va xato qilingan savollar (core/repeat.py)
+    1. Takrorlash   muddati kelgan lug‘at, mavzular va xato qilingan savollar (core/repeat.py), har 10 darsda kamchiliklar xulosasi (core/weakness.py)
     2. Yangi        oraliq imtihon vaqti kelgan bo‘lsa, avval u, keyin kursdagi navbatdagi dars
     3. Mashq        PRACTICE ro‘yxatidan har kuni ikkitasi, navbat bilan
 
@@ -15,7 +15,7 @@ import math
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Callable
 
-from core import checkpoint, config, content, course, dates, exam, exercises, library, listening, repeat, shelf, translation, videos, writing_guide
+from core import checkpoint, config, content, course, dates, exam, exercises, library, listening, longtext, repeat, shelf, translation, videos, weakness, writing_guide
 from core.progress import Progress, weak_items
 
 if TYPE_CHECKING:
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 
 REPEAT, NEW, PRACTICE_GROUP = "repeat", "new", "practice"
 GROUPS = {REPEAT: "Takrorlash", NEW: "Yangi mavzu", PRACTICE_GROUP: "Mashq"}
-STEPS_PER_DAY = 3
+STEPS_PER_DAY = 4
 TOPICS_PER_DAY = 3
 MESSAGES_PER_DAY = 5
 SENTENCES_PER_DAY = 3
@@ -52,7 +52,7 @@ class DailyTask:
 def today(db: Database) -> list[DailyTask]:
     counts, progress = db.today_counts(), Progress(db, db.level)
     return [
-        *_words(db, counts.get("cards", 0)), *_topics(db), *_review(db, counts.get("review", 0)),
+        *_words(db, counts.get("cards", 0)), *_topics(db), *_review(db, counts.get("review", 0)), *_summary(db),
         *_checkpoint(db, progress), *_course(db, progress, counts.get("course", 0)), *_exam(db, progress, counts.get("exam", 0)),
         *_practice(db, counts),
     ]
@@ -117,6 +117,15 @@ def _review(db: Database, done: int) -> list[DailyTask]:
     note = "Oldin adashgan savollaringiz. To‘g‘ri javob bersangiz, ro‘yxatdan chiqadi." if due else "Bugungi xatolar takrorlandi."
     return [DailyTask("review", f"Xato savollarni qaytaring: {due} ta" if due else "Xato savollar takrorlandi", note, "target", "course",
                       0 if due else done, 1, {"review": True}, REPEAT, min(8, math.ceil(due / 2)))]
+
+
+def _summary(db: Database) -> list[DailyTask]:
+    """Har 10 darsdan keyin: qaysi mavzularda ko‘p xato bo‘layotgani. Tavsiya xolos, keyingi dars bunga bog‘liq emas."""
+    count, seen = weakness.due(db), db.today_attempts(weakness.KIND)
+    if count:
+        return [DailyTask("summary", f"Kamchiliklar xulosasi: {count} ta dars", "Qaysi mavzularda ko‘p adashganingiz va nimani takrorlash kerakligi.", "target",
+                          "weakness", 0, 1, {}, REPEAT, 6)]
+    return [DailyTask("summary", "Kamchiliklar xulosasi ko‘rildi", seen[0]["payload"]["text"], "target", "weakness", 1, 1, {}, REPEAT)] if seen else []
 
 
 # --- 2. yangi ----------------------------------------------------------------------------
@@ -208,11 +217,34 @@ def _sentence(_db: Database, counts: dict[str, int]) -> DailyTask:
                      counts.get("sentence", 0), SENTENCES_PER_DAY, minutes=4)
 
 
+def _reading(db: Database, counts: dict[str, int]) -> DailyTask | None:
+    """Lesen: uzun matndan bitta qism, savollari bilan."""
+    following, done = longtext.suggestion(db, longtext.LESEN), counts.get(longtext.KINDS[longtext.LESEN], 0)
+    if done:
+        return DailyTask("lesen", "Lesen: matn o‘qildi", "Bugungi qism savollari bajarildi.", "book-open-text", "lesen", done, done)
+    if following is None:
+        return None
+    one, part = following
+    return DailyTask("lesen", f"Lesen: {one.title}", _part_note(one, part), "book-open-text", "lesen", 0, 1, {"text": one.id, "part": part}, minutes=8)
+
+
+def _part_note(one: longtext.LongText, part: str) -> str:
+    if part == longtext.GAPS:
+        return f"{len(one.gaps.gaps)} ta bo‘sh joyga mos so‘zni qo‘ying."
+    section = one.sections[int(part) - 1]
+    return f"{part}-qism: {section.title_uz}, {len(section.questions)} ta savol."
+
+
 def _listening(db: Database, counts: dict[str, int]) -> DailyTask:
+    """Uzun matn (Hören) va qisqa o‘yin almashib keladi."""
+    done, last = counts.get("listening", 0), next(iter(db.attempts("listening", 1)), None)
+    following = None if done or last and "text" in last["payload"] else longtext.suggestion(db, longtext.HOEREN)
+    if following:
+        one, part = following
+        return DailyTask("listening", f"Hören: {one.title}", _part_note(one, part), "headphones", "listening", 0, 1, {"text": one.id, "part": part}, minutes=8)
     game = listening.suggestion(db.game_scores(), db.level, db.open_lesson())
-    done = counts.get("listening", 0)
     note = "Bugungi eshitish mashqi bajarildi." if done else f"Bugungi o‘yin: {game.title}. {game.note}."
-    return DailyTask("listening", "Eshitish o‘yinini o‘ynang", note, "headphones", "listening", done, 1, {"game": game.id})
+    return DailyTask("listening", "Eshitish mashqi", note, "headphones", "listening", done, 1, {"game": game.id})
 
 
 def _translate(db: Database, counts: dict[str, int]) -> DailyTask | None:
@@ -257,7 +289,8 @@ def _has_key() -> bool:
     return any(config.api_key(provider["env_key"]) for provider in config.models()["providers"].values())
 
 
-PRACTICE: tuple[Callable[[Database, dict[str, int]], DailyTask | None], ...] = (_unit, _sentence, _translate, _speaking, _library, _listening, _extra, _writing)
+PRACTICE: tuple[Callable[[Database, dict[str, int]], DailyTask | None], ...] = (
+    _unit, _sentence, _reading, _speaking, _library, _listening, _translate, _extra, _writing)
 
 
 def _join(names: list[str]) -> str:

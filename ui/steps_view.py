@@ -1,7 +1,7 @@
 """Bosqichli oyna asosi: chapda bosqichlar ro‘yxati, o‘ngda tanlangan bosqich.
 
-Dars (course.py) va suhbat mavzusi (unit_view.py) shundan meros oladi. Ular _steps(), _done() va _save() ni, har bosqich uchun esa
-_step_<id> metodini yozadi. So‘zlarni yodlash bosqichi ikkalasida bir xil, u shu yerda.
+Dars (lesson_view.py) va suhbat mavzusi (unit_view.py) shundan meros oladi. Ular _steps(), _done() va _save() ni, har bosqich uchun esa
+_step_<id> metodini yozadi. Bosqichlari majburiy tartibda bo‘lsa, _closed() ham yoziladi. So‘zlarni yodlash bosqichi ikkalasida bir xil, u shu yerda.
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from ui import theme
 from ui.flashcards import CardTrainer, missed_words
 from ui.own_words_view import TopicWords
 from ui.video_card import NotesBox
-from ui.widgets import View, WrapLabel, button, card, clear, label, plain, scroll
+from ui.widgets import View, WrapLabel, button, card, clear, label, plain, reveal, scroll
 
 
 class StepsView(View):
@@ -38,8 +38,16 @@ class StepsView(View):
         self._stage = plain(body)
         self._stage.pack(side="left", fill="both", expand=True)
         self._rows: dict[str, ctk.CTkButton] = {}
+        self._heads: dict[str, ctk.CTkLabel] = {}
         self._active = ""
         self._notes: NotesBox | None = None
+
+    def _show_list(self, shown: bool) -> None:
+        """Chapdagi bosqichlar ro‘yxati. Kichik oynada keng joy kerak bo‘lgan bosqich uni vaqtincha yashiradi."""
+        if shown:
+            self._steps_box.pack(side="left", fill="y", padx=(0, 12), before=self._stage)
+        else:
+            self._steps_box.pack_forget()
 
     # --- meros oluvchi yozadi -------------------------------------------------------------
     def _steps(self) -> list[Step]:
@@ -47,6 +55,14 @@ class StepsView(View):
 
     def _done(self) -> set[str]:
         """Bajarilgan bosqichlar."""
+        raise NotImplementedError
+
+    def _closed(self) -> set[str]:
+        """Hali ochilmagan bosqichlar. Tartibi majburiy bo‘lmagan mavzuda bo‘sh."""
+        return set()
+
+    def _why_closed(self, step_id: str) -> str:
+        """Yopiq bosqich bosilganda chiqadigan gap."""
         raise NotImplementedError
 
     def _spot(self) -> Spot:
@@ -75,12 +91,19 @@ class StepsView(View):
         for item in steps:
             name = item.title.partition(":")[0]
             if item.id not in self._rows:
-                self._rows[item.id] = button(self._steps_box, name, lambda step_id=item.id: self.open_step(step_id), kind="ghost", icon=item.icon,
-                                             height=38, anchor="w")
+                self._rows[item.id] = button(self._steps_box, name, lambda step_id=item.id: self._pick(step_id), kind="ghost", icon=item.icon,
+                                             height=36, anchor="w")
             elif self._rows[item.id].cget("text") != name:
                 self._rows[item.id].configure(text=name)
-        for item in steps:  # bosqichi boshqa bo‘lgan mavzudan keyin ham tartib o‘z holida
-            self._rows[item.id].pack_forget()
+        for widget in (*self._heads.values(), *self._rows.values()):  # bosqichi boshqa bo‘lgan mavzudan keyin ham tartib o‘z holida
+            widget.pack_forget()
+        group = ""
+        for item in steps:
+            if item.group != group:
+                group = item.group
+                if group not in self._heads:
+                    self._heads[group] = label(self._steps_box, group, 12, theme.FAINT, bold=True)
+                self._heads[group].pack(anchor="w", padx=12, pady=(8 if item is not steps[0] else 0, 0))
             self._rows[item.id].pack(fill="x", pady=1)
 
     def _words_changed(self) -> None:
@@ -89,13 +112,19 @@ class StepsView(View):
         self.refresh_steps()
 
     def refresh_steps(self) -> None:
-        finished = self._done()
+        finished, closed = self._done(), self._closed()
         for item in self._steps():
-            active, done = item.id == self._active, item.id in finished
-            color = theme.GOOD if done else theme.ACCENT if active else theme.MUTED
-            self._rows[item.id].configure(image=theme.icon("circle-check" if done else item.icon, 18, color),
+            active, done, locked = item.id == self._active, item.id in finished, item.id in closed
+            color = theme.GOOD if done else theme.ACCENT if active else theme.FAINT if locked else theme.MUTED
+            self._rows[item.id].configure(image=theme.icon("circle-check" if done else "lock" if locked else item.icon, 18, color),
                                           fg_color=theme.RAISED if active else "transparent",
-                                          text_color=theme.TEXT if active else theme.MUTED)
+                                          text_color=theme.TEXT if active else theme.FAINT if locked else theme.MUTED)
+
+    def _pick(self, step_id: str) -> None:
+        if step_id in self._closed():
+            self.app.toast(self._why_closed(step_id))
+        else:
+            self.open_step(step_id)
 
     def leave(self) -> None:
         if self._notes is not None:
@@ -108,6 +137,7 @@ class StepsView(View):
         clear(self._stage)
         self._active = step_id
         self.refresh_steps()
+        reveal(self._rows[step_id])
         self._show_step(step_id)
 
     def _show_step(self, step_id: str) -> None:
@@ -125,7 +155,14 @@ class StepsView(View):
         return plan[min(position + 1, len(plan) - 1)]
 
     def _go_on(self) -> None:
-        self.open_step(self._next_step().id)
+        self._pick(self._next_step().id)
+
+    def _onward(self, again: Callable[[], None], text: str = "Yana bir marta") -> list[tuple[str, str, Callable[[], None]]]:
+        """Natija ostidagi tugmalar. Minimal talab bajarilmagan bo‘lsa, faqat qayta ishlash: keyingi bosqich hali yopiq."""
+        following = self._next_step()
+        if following.id in self._closed():
+            return [("Qayta ishlash", "rotate-ccw", again)]
+        return [(following.name, "arrow-right", self._go_on), (text, "rotate-ccw", again)]
 
     def _finish_and_go(self) -> None:
         self._finish()
@@ -148,8 +185,11 @@ class StepsView(View):
     # --- so‘zlar ---------------------------------------------------------------------------------
     def _step_words(self) -> None:
         """Mavzu lug‘ati va foydalanuvchining o‘zi qo‘shganlari yonma-yon, kartochkalarda ham birga."""
-        self._footer("Kartochka bilan yodlash", [("Bilaman, o‘tkazib yuborish", "", self._finish_and_go)], self._learn_all, "layers")
+        self._footer("Kartochka bilan yodlash", [("Bilaman, o‘tkazib yuborish", "", self._skip_words)], self._learn_all, "layers")
         TopicWords(self._stage_body(), self.app, self._spot(), self._words_changed).pack(fill="x", padx=2)
+
+    def _skip_words(self) -> None:
+        self._finish_and_go()
 
     def _learn_all(self) -> None:
         words = [*own_words.course(self.db, self._spot()), *own_words.mine(self.db, self._spot())]
@@ -175,5 +215,5 @@ class StepsView(View):
         missed_words(box, self.db, results)
         row = plain(box)
         row.pack(anchor="w", padx=20, pady=(18, 22))
-        button(row, self._next_step().title, self._go_on, kind="primary", icon="arrow-right", height=44).pack(side="left", padx=4)
+        button(row, self._next_step().name, self._go_on, kind="primary", icon="arrow-right", height=44).pack(side="left", padx=4)
         button(row, "Yana bir marta", lambda: self._learn_words(words), icon="rotate-ccw", height=44).pack(side="left", padx=4)

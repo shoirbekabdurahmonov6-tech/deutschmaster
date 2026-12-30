@@ -9,11 +9,11 @@ from typing import Callable
 
 import customtkinter as ctk
 
-from core import content, exercises, srs, translation
+from core import exercises, srs, translation
 from core.translation import Line, Text
 from ui import theme
 from ui.exercise_view import result_card
-from ui.widgets import StackPage, Tile, View, WrapLabel, button, callout, card, clear, focus_soon, header, label, plain, scroll, scroll_to, text_value
+from ui.widgets import LevelTabs, StackPage, Tile, View, WrapLabel, button, callout, card, clear, focus_soon, header, label, plain, scroll, scroll_to, text_value
 from ui.word_panel import WordPanel
 from ui.word_text import WordText
 
@@ -48,8 +48,7 @@ class ChoiceView(View):
     def __init__(self, page: TranslatePage) -> None:
         super().__init__(page)
         side = header(self, "Tarjima", "Nemischa ertak, hikoya va gazeta xabarlarini o‘zbekchaga o‘giring. Matnlar o‘tgan darslaringizga qarab ochiladi.")
-        self._levels = ctk.CTkSegmentedButton(side, values=list(content.ACTIVE_LEVELS), height=40, font=theme.font(15), fg_color=theme.CARD,
-                                              unselected_color=theme.CARD, command=lambda _level: self._fill())
+        self._levels = LevelTabs(side, self.db.level, lambda _level: self._fill())
         self._levels.pack()
         self._followed = ""
         self._body = scroll(self)

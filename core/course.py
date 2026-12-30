@@ -32,7 +32,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 from core import config, content, importer
-from core.items import GAP, KINDS, TRUE_FALSE, Item, read_question, read_speech, with_options
+from core.items import GAP, KINDS, TRUE_FALSE, Item, radio, read_question, read_speech, with_options
 
 log = logging.getLogger(__name__)
 ITEMS_PER_EXERCISE = 4
@@ -87,8 +87,7 @@ class Lesson:
     @property
     def dialogue(self) -> dict:
         """Dars dialogi eshitish arenasidagi topshiriqlar bilan bir xil ko‘rinishda (ui/dialog_view.py)."""
-        questions = [{"question": item.prompt, "options": list(item.options), "correct": item.options.index(item.answers[0]), "why": item.note}
-                     for item in self.listening.questions]
+        questions = [radio(item) for item in self.listening.questions]
         return {"id": f"kurs-{self.level}-{self.number}", "level": self.level, "group": self.topic, "title": self.listening.title,
                 "intro": self.listening.intro, "lines": list(self.listening.lines), "questions": questions}
 

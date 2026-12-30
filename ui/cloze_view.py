@@ -8,6 +8,7 @@ import customtkinter as ctk
 
 from core import exercises
 from core.cloze import Cloze
+from core.glossary import Glossary
 from ui import theme
 from ui.exercise_view import Results, score_of
 from ui.widgets import Flow, WrapLabel, button, card, clear, label, plain, scroll
@@ -23,10 +24,16 @@ class ClozeView(ctk.CTkFrame):
     Klaviatura: raqam so‘zni qo‘yadi, Backspace oxirgisini qaytaradi, Enter tekshiradi va davom ettiradi.
     """
 
-    def __init__(self, parent, app, exam: bool = False) -> None:
-        """exam: imtihonda so‘zlarning ma’nosi ko‘rsatilmaydi."""
+    def __init__(self, parent, app, exam: bool = False, board: bool = False, words: Glossary | None = None) -> None:
+        """exam: imtihonda so‘zlarning ma’nosi ko‘rsatilmaydi. board: uzun matnda so‘zlar tepadagi ko‘k lavhada qimirlamay turadi.
+
+        words: matnning o‘z lug‘ati.
+        """
         super().__init__(parent, fg_color="transparent")
-        self.app, self.db, self._exam = app, app.db, exam
+        self.app, self.db, self._exam, self._own = app, app.db, exam, words
+        self._board = card(self, fg_color=theme.INFO_BG) if board else None
+        if self._board:
+            self._board.pack(fill="x", padx=6, pady=(0, 8))
         self._panel = card(self)
         self._panel.pack(side="bottom", fill="x", padx=6, pady=(8, 2))
         self._stage = scroll(self)
@@ -48,31 +55,38 @@ class ClozeView(ctk.CTkFrame):
         box = card(self._stage)
         box.pack(fill="x", padx=2)
         note = f"Bo‘sh joylarga mos so‘zni qo‘ying. {len(self._text.extra)} ta so‘z ortiqcha." if self._text.extra else "Bo‘sh joylarga mos so‘zni qo‘ying."
-        WrapLabel(box, note, 14, theme.MUTED).pack(fill="x", padx=24, pady=(18, 2))
-        head = plain(box)
-        head.pack(fill="x", padx=24, pady=(0, 8))
-        label(head, self._text.title, 20, bold=True).pack(side="left")
-        if not self._exam:
-            button(head, "Tarjimasi", self._toggle_translation, kind="ghost", icon="languages", height=32).pack(side="right")
-        hint = None if self._exam else WordHint(box, self.app, self._text.level)
-        sheet = WordText(box, hint.look if hint else None)
+        WrapLabel(box, note, 14, theme.MUTED).pack(fill="x", padx=24, pady=(14 if self._board else 18, 2))
+        if not self._board:
+            self._show_head(box)
+        if self._board:
+            clear(self._board)
+        hint = None if self._exam else WordHint(self._board or box, self.app, self._text.level)
+        sheet = WordText(box, (lambda sentence, start, raw: hint.look(sentence, start, raw, self._own)) if hint else None)
         sheet.pack(fill="x", padx=24, pady=(0, 6 if hint else 18))
         self._gaps = [ctk.CTkButton(sheet.sheet, text="", width=92, height=30, corner_radius=8, border_width=2, font=theme.font(16, bold=True),
                                     bg_color=theme.CARD, text_color_disabled=theme.TEXT, command=lambda place=place: self._touch(place))
                       for place in range(len(self._text.gaps))]
         sheet.show(HOLE.join(self._text.parts), self._gaps)
         self._sheet = sheet
+        self._words = Flow(self._board or self._stage, gap=6 if self._board else 8)
+        self._words.pack(fill="x", padx=16 if self._board else 4, pady=(12, 0) if self._board else (14, 8))
         if hint:
-            hint.pack(fill="x", padx=24, pady=(0, 10))
-        self._words = Flow(self._stage)
-        self._words.pack(fill="x", padx=4, pady=(14, 8))
-        self._chips = [button(self._words, word, lambda place=place: self._put(place), height=44, font=theme.font(16), text_color_disabled=theme.BG)
-                       for place, word in enumerate(self._bank)]
+            hint.pack(fill="x", padx=18 if self._board else 24, pady=(0, 2 if self._board else 10))
+        used = theme.INFO_BG if self._board else theme.BG
+        self._chips = [button(self._words, word, lambda place=place: self._put(place), height=34 if self._board else 44, font=theme.font(15 if self._board else 16),
+                              text_color_disabled=used) for place, word in enumerate(self._bank)]
         self._words.arrange()
         self._after = plain(self._stage)
         self._after.pack(fill="x")
         self._refresh()
         self.focus_set()
+
+    def _show_head(self, box) -> None:
+        head = plain(box)
+        head.pack(fill="x", padx=24, pady=(0, 8))
+        label(head, self._text.title, 20, bold=True).pack(side="left")
+        if not self._exam:
+            button(head, "Tarjimasi", self._toggle_translation, kind="ghost", icon="languages", height=32).pack(side="right")
 
     # --- to‘ldirish ---------------------------------------------------------------------
     def _put(self, word: int) -> None:
@@ -98,7 +112,7 @@ class ClozeView(ctk.CTkFrame):
                           border_color=theme.ACCENT if active else theme.BORDER, text_color=theme.FAINT if word is None else theme.TEXT)
         for place, chip in enumerate(self._chips):
             used = place in self._chosen
-            chip.configure(state="disabled" if used else "normal", fg_color=theme.BG if used else theme.RAISED)
+            chip.configure(state="disabled" if used else "normal", fg_color=(theme.INFO_BG if self._board else theme.BG) if used else theme.RAISED)
         self._sheet.fit()
         clear(self._panel)
         self._panel.configure(fg_color=theme.CARD)
@@ -126,6 +140,8 @@ class ClozeView(ctk.CTkFrame):
             for answer, (item, ok) in zip(given, results):
                 exercises.record(self.db, self._text.level, item, ok, answer)
         self._words.pack_forget()
+        if self._board:
+            self._board.configure(height=1)
         self._show_translation()
         self._actions = self._on_checked(results)
         self._show_panel(results)

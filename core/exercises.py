@@ -64,6 +64,28 @@ def check(item: Item, answer: str) -> Verdict:
     return Verdict(found[option].status, option, found[option].message)
 
 
+def hint(item: Item, answer: str) -> str:
+    """Birinchi xatodan keyingi ishora: javobning o‘zi aytilmaydi, o‘quvchi xatosini o‘zi topadi. Ishora bo‘lmaydigan savolda bo‘sh.
+
+    “ein” kabi qisqa javobda nechta harf ekani ham yetadi, uzunroq gapda esa qaysi so‘z noto‘g‘ri yoki yetishmayotgani aytiladi.
+    """
+    if item.kind not in (*TEXT_KINDS, "order") or item.exact or not lexicon.tokens(answer):
+        return ""
+    right = answers.closest(answer, item.answers)
+    given, wanted = lexicon.tokens(answer), lexicon.tokens(right)
+    if len(wanted) == 1:
+        return f"Javob “{right.strip()[0]}” bilan boshlanadi, {len(right.strip())} ta harf."
+    if item.kind == "fix" and given == lexicon.tokens(item.prompt):
+        return "Xato hali joyida turibdi. Har bir so‘zning shaklini tekshiring."
+    if sorted(given) == sorted(wanted):
+        return "So‘zlar to‘g‘ri, tartibini o‘zgartiring. Fe’lning o‘rniga qarang."
+    strange = [word for word in re.findall(r"[^\W_]+(?:['’‘-][^\W_]+)*", answer) if not set(lexicon.tokens(word)) & set(wanted)]
+    if strange:
+        return f"Shu so‘zga qarang: {', '.join(f'“{word}”' for word in strange[:2])}."
+    left = len(wanted) - len(given)
+    return f"{left} ta so‘z yetishmayapti." if left > 0 else "Bitta so‘z ortiqcha." if left < 0 else "Bitta so‘z o‘z joyida emas."
+
+
 def judge(db: Database, item: Item, answer: str) -> Verdict:
     """check() va foydalanuvchining oldin qabul qilingan o‘z variantlari."""
     verdict = check(item, answer)

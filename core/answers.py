@@ -77,6 +77,8 @@ def _slip(given: str, right: str, strict: bool) -> bool:
         return False
     if given.replace("ss", "s") == right.replace("ss", "s"):  # gros / groß
         return True
+    if {given, right} == {"ei", "ie"}:  # savol aynan shu ikki tovushni ajratish haqida
+        return False
     if len(right) <= 3:
         return sorted(given) == sorted(right)
     start = next((i for i, (a, b) in enumerate(zip(given, right)) if a != b), min(len(given), len(right)))

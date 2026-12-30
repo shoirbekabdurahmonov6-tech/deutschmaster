@@ -23,7 +23,7 @@ Windows desktop app (Python 3.11+, CustomTkinter 6, SQLite). UI text is Uzbek (L
 This repository is all you need: no earlier chat or project folder is required. Releasing a version, the owner's one-time setup and what must never change: `docs/versiya_chiqarish.md` (read it before touching versions, file names or `config.UPDATE_PAGE`).
 Read only the file a change needs. Every file is small, has one job and explains its own format in the docstring at the top.
 `core/` is logic without any window, audio-device or image library (a test enforces it), so an Android front end can reuse it. `ui/` is the PC window.
-The course is the backbone: `core/progress.py` knows the current lesson, and every section (words, tutor, listening, sentences, translation, exam, daily tasks) asks it.
+The course is the backbone: `core/progress.py` knows the current lesson and its next step, and every section (words, tutor, listening, sentences, translation, exam, daily tasks) asks it.
 What was learned comes back by itself: `core/repeat.py` holds the schedule, `core/plan.py` turns it into the plan of the day, and every result screen leads on with `App.next_action()`.
 
 ## How it fits together
@@ -49,6 +49,9 @@ android/: a WebView front end over the same core/ and data_seed/ (Python runs in
 - **For the owner's own use.** No app store, no accounts of our own. Keep it simple rather than general.
 - **Small, targeted changes.** Fix the file that is wrong, do not rewrite working parts. No placeholder code: every function is complete.
 - **One next step.** The app decides what to study; a page never leaves the user with a list of choices and no recommendation.
+- **Every lesson has the same research-based order** (recall, see it in a text, rule, practice from easy to hard and mixed with old topics, own sentences, test). Each step has a small least result and the next step stays closed without it; building sentences is compulsory. A lesson finished once is never locked again, and no compulsory step needs AI or internet. The owner asked for this.
+- **After the first wrong typed answer there is a hint, not the solution** (`exercises.hint`).
+- **Photos are used only for the workbook**, not for emails and essays: a key exists there, so a misread letter is easy to notice. The owner agreed to this.
 - **Checking is lenient on purpose.** Punctuation, capital letters and small typos are not mistakes; articles, verb forms and word order are. The owner asked for this.
 - **The window never freezes.** Anything slower than a moment runs in `app.tasks`.
 - **The tutor always helps and always speaks both languages.** Every German line has its Uzbek meaning beside it, there is one clear question, and a request for help is never refused. Temur and Zarina give a hint first and the full answer on the second request. The owner asked for this; `core/tutor.py` enforces it whatever the model answers.
@@ -70,7 +73,12 @@ android/: a WebView front end over the same core/ and data_seed/ (Python runs in
 | Task kinds and answer checking | `core/items.py` `KINDS`, `core/exercises.py`; how they look: `ui/exercise_view.py` |
 | How strict checking is (punctuation, typos, word order) | `core/answers.py`; the word forms it knows: `core/lexicon.py` |
 | Sentence arena: ready sentences, which one comes next | `data_seed/sentences/<level>.md`, `core/sentences.py`; page `ui/sentence_arena.py` |
-| Lesson steps, unlocking, stars | `core/progress.py` (`steps`, `is_open`, `test_open`), `core/exercises.py` (`PASS_SCORE`, `stars`), page `ui/course.py`; the step list and stage shared with talk topics: `ui/steps_view.py` |
+| Lesson steps: order, the least result each one needs, unlocking, stars | `core/progress.py` (`steps`, `closed`, `why_closed`, `is_open`), `core/exercises.py` (`PASS_SCORE`, `stars`); questions of the steps recall, mixed, sentences and the learner's own text: `core/flow.py`; page `ui/lesson_view.py`, own text `ui/own_text.py`, course map `ui/course.py`; the step list and stage shared with talk topics: `ui/steps_view.py` |
+| “Matnda ko‘rish” before the rule: text, two meaning questions, one discovery question, own-life questions, sample | `data_seed/input/<level>.md` (format: `core/discovery.py`) |
+| “Kamchiliklarim”: when a topic or skill counts as weak, the summary after every 10 lessons | `core/weakness.py`; page `ui/weakness_page.py` |
+| Lesen and Hören: a new long text | `data_seed/{lesen,hoeren}/<level>/<last lesson needed>.md` (format, least length per level: `core/longtext.py`); page `ui/lesen.py`, Hören inside `ui/listening_arena.py`, both screens `ui/longtext_view.py`, the word board `ui/cloze_view.py` (`board=True`) |
+| Workbook (PDF, colour and black-and-white): a new book, its answer key, checking | three files in `data_seed/books/` (format: `core/workbooks.py`), made by `tools/kitob/build.py` from `tools/kitob/*.src`; shelf tab, manual and photo checking `ui/workbook_view.py`, the PDF window `ui/pdf_view.py` |
+| Reading a photographed page | `prompts/page_answers.md`, `AIEngine.read_page`, `AIClient.read_image`, route `vision` in `models.json`; picture files `ui/photo.py`. The AI only transcribes and never sees the key, the learner confirms what was read, `core/workbooks.py` marks it |
 | Listening games | `GAMES` in `core/listening.py` (one function + one line); announcements and questions: `data_seed/listening/*.md`; page `ui/listening_arena.py` |
 | Exam variant | next number in `data_seed/exam/<level>/` (line rules: top of `core/exam.py`); structure of each level, criteria, marking scale, sections without a break and pass rule: `FORMATS` in `core/exam_formats.py` (checked against the Goethe-Institut's Durchführungsbestimmungen); page `ui/exam.py`, task views `ui/exam_parts.py` |
 | “Qanday yoziladi” lessons of Email and Esse: rules, template, phrases, sample, questions | `data_seed/writing/<level>/<email or essay>_<number>.md` (format, results and matching a task with its template: `core/writing_guide.py`); list and lesson `ui/writing_guide_view.py`, the page with its two tabs and the editor `ui/writing_base.py` |
@@ -79,6 +87,7 @@ android/: a WebView front end over the same core/ and data_seed/ (Python runs in
 | The user's own books | EPUB, FB2, TXT, HTML: `core/ebooks.py`; shelf and place: `core/shelf.py`; PDF: `ui/pdf_file.py` (text and picture), `ui/pdf_view.py` |
 | Words outside the course | `data_seed/vocab_<level>.tsv`: `level\|topic\|pos\|article\|lemma\|plural or forms\|uz\|example_de\|example_uz`; pos: n v a d x; no plural: `—` |
 | Ready links under “Mening videolarim”, ready email/essay/dialog tasks | `data_seed/videos.tsv` (`level\|topic\|url\|title`), `data_seed/{email,essay,listening}.json` |
+| Level buttons A1–B2 that stay visible | `LevelTabs` in `ui/widgets.py` |
 | Levels, topics, word counts, exam time | `core/content.py` (`ACTIVE_LEVELS` opens a level) |
 | Plan of the day (home, sidebar, alarm, “Keyingisi” buttons) | `core/plan.py`: `today`, `now`; a new daily practice is one function in `PRACTICE`; page `ui/home.py` |
 | AI model, provider order, waiting time | `models.json`: `routes` names a pool (`fast`, `smart`, `stt`) that each provider lists; after `patience` seconds the next model starts beside the slow one, `limit` is the total |

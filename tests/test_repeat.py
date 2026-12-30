@@ -224,3 +224,19 @@ def test_lessons_of_the_old_version_enter_the_schedule_step_by_step(clock, tmp_p
     assert start == [[0, 0, 1, 1, 2], [0, 1, 2, 3, 4]]  # hammasi birdan emas: kuniga ikkita dars lug‘ati va bitta mavzu
     assert len(db.card_session()) == 24 and progress.Progress(db, "A1").finished_count == 5
     db.close()
+
+
+def test_easy_words_leave_the_hard_ones_more_room(clock, db):
+    """14-kuni darsning hech adashilmagan so‘zlari so‘ralmaydi, qiyinlari esa so‘raladi. 30-kuni yana hammasi qaytadi."""
+    db.finish_step("A1", 1, "words")
+    hard = db.lesson_words("A1", 1)[0]["id"]
+    asked = {}
+    for day in range(1, 31):
+        clock.day(day)
+        words = db.card_session()
+        if words:
+            asked[day] = {word["id"] for word in words}
+        for word in words:
+            db.review_word(word["id"], 2 if word["id"] == hard and day == 3 else 5, "cards")
+    lesson_days = [day for day in (1, 3, 7, 14, 30) if day in asked]
+    assert lesson_days == [1, 3, 7, 14, 30] and len(asked[7]) == len(asked[30]) == 12 and asked[14] == {hard}

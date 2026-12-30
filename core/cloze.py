@@ -85,17 +85,22 @@ def read(block: list[str], level: str) -> Cloze:
     text, extra, uz = (" ".join(line[2:].strip() for line in block[1:] if line.startswith(mark)) for mark in ("> ", "+ ", "= "))
     if not number.isdigit() or not title or not text or not uz:
         raise ValueError("“## dars | sarlavha”, “> ” matn va “= ” tarjima kerak")
+    others = tuple(word.strip() for word in extra.split(",") if word.strip())
+    parts, gaps = make_gaps(text, others, level, int(number))
+    if not GAPS[0] <= len(gaps) <= GAPS[1]:
+        raise ValueError(f"{GAPS[0]}–{GAPS[1]} ta bo‘sh joy bo‘lsin, bu yerda {len(gaps)}")
+    return Cloze(level, int(number), title, parts, gaps, others, uz)
+
+
+def make_gaps(text: str, extra: tuple[str, ...], level: str, lesson: int) -> tuple[tuple[str, ...], tuple[Item, ...]]:
+    """Kvadrat qavsli matn → bo‘sh joylar orasidagi bo‘laklar va har bo‘sh joyning savoli. Uzun matnlar (core/longtext.py) ham ishlatadi."""
     pieces = WORD.split(text)
     parts, answers = tuple(pieces[::2]), [tuple(word.strip() for word in piece.split("/")) for piece in pieces[1::2]]
-    others = tuple(word.strip() for word in extra.split(",") if word.strip())
-    bank = [*(words[0] for words in answers), *others]
-    if not GAPS[0] <= len(answers) <= GAPS[1]:
-        raise ValueError(f"{GAPS[0]}–{GAPS[1]} ta bo‘sh joy bo‘lsin, bu yerda {len(answers)}")
+    bank = [*(words[0] for words in answers), *extra]
     if len(set(bank)) != len(bank) or any(" " in word for word in bank):
         raise ValueError("har bo‘sh joyga bitta so‘z, takrori bo‘lmasin")
-    gaps = tuple(Item("choice", _question(parts, bank, place), words, (words[0], *others), level=level, lesson=int(number),
-                      title="Bo‘sh joyga mos so‘zni tanlang") for place, words in enumerate(answers))
-    return Cloze(level, int(number), title, parts, gaps, others, uz)
+    return parts, tuple(Item("choice", _question(parts, bank, place), words, (words[0], *extra), level=level, lesson=lesson,
+                             title="Bo‘sh joyga mos so‘zni tanlang") for place, words in enumerate(answers))
 
 
 def _join(parts: tuple[str, ...], words: list[str]) -> str:

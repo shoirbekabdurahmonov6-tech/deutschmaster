@@ -9,7 +9,7 @@ import customtkinter as ctk
 from core import content, writing_guide
 from core.writing_guide import Guide
 from ui import theme
-from ui.widgets import (Busy, ExamTimer, LevelMenu, StackPage, UmlautBar, View, WordCounter, WrapLabel, button, callout, card, clear, field_label,
+from ui.widgets import (Busy, ExamTimer, LevelTabs, StackPage, UmlautBar, View, WordCounter, WrapLabel, button, callout, card, clear, field_label,
                         header, label, menu, plain, scroll, scroll_to, set_text, text_value)
 from ui.writing_guide_view import GuideList, GuideView
 
@@ -64,8 +64,8 @@ class HomeView(View):
     def __init__(self, page: WritingPage) -> None:
         super().__init__(page)
         side = header(self, page.title, page.subtitle)
-        self._level = LevelMenu(side, self.db.level, lambda _level: self._level_changed())
-        self._level.pack(side="left", padx=(0, 8))
+        self._level = LevelTabs(side, self.db.level, lambda _level: self._level_changed())
+        self._level.pack(side="left", padx=(0, 12))
         self._tabs = ctk.CTkSegmentedButton(side, values=list(TABS.values()), height=36, font=theme.font(14), fg_color=theme.CARD, unselected_color=theme.CARD,
                                             command=lambda name: self.show(next(tab for tab, title in TABS.items() if title == name)))
         self._tabs.pack(side="left")

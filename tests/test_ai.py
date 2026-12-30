@@ -63,6 +63,19 @@ def test_gemini_request_shape_and_thoughts_are_ignored(keys):
     assert sent["json"]["generationConfig"]["responseFormat"]["text"]["mimeType"] == "APPLICATION_JSON"
 
 
+def test_picture_goes_to_gemini_first_and_groq_answers_without_a_schema(keys):
+    """Suratni yuqori aniqlikda o‘qishni bilmaydigan model oddiy so‘rov bilan qayta so‘raladi. Groq suratda sxemani qabul qilmaydi, oddiy JSON so‘raladi."""
+    client = make_client((400, {}, {}), gemini({"tasks": []}))
+    assert client.read_image(b"surat", "JSON", {"type": "object"}) == {"tasks": []}
+    first, second = (sent["json"] for _url, sent in client._http.calls)
+    assert first["generationConfig"]["mediaResolution"] == "MEDIA_RESOLUTION_HIGH" and "mediaResolution" not in second["generationConfig"]
+    assert second["contents"][0]["parts"][1]["inlineData"] == {"mimeType": "image/jpeg", "data": "c3VyYXQ="}
+    client = make_client((401, {}, {}), groq({"tasks": [1]}))
+    assert client.read_image(b"surat", "JSON", {"type": "object"}) == {"tasks": [1]}
+    sent = client._http.calls[1][1]["json"]
+    assert sent["response_format"] == {"type": "json_object"} and sent["messages"][0]["content"][1]["image_url"]["url"] == "data:image/jpeg;base64,c3VyYXQ="
+
+
 def test_rate_limit_moves_to_next_model_and_remembers(keys):
     client = make_client((429, {}, {"retry-after": "60"}), gemini({"ok": 3}), gemini({"ok": 4}))
     assert ask(client) == {"ok": 3}

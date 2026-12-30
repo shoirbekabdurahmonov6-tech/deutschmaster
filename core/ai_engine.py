@@ -7,9 +7,11 @@ from __future__ import annotations
 
 import re
 from string import Template
+from typing import Sequence
 
 from core import answers, checkpoint, config, content, exam, exercises, lexicon, own_words, schemas, sentences, srs, translation, tutor
 from core.ai_client import AIClient, AIError, make_error
+from core.workbooks import Workbook
 from core.course import Lesson
 from core.exam import Attempt, Part, Teil
 from core.items import Item
@@ -229,6 +231,42 @@ class AIEngine:
         solved = {one.get("number"): one for one in result.get("items", [])}
         return [bool((found := solved.get(number, {})).get("good")) and exercises.check(item, str(found.get("answer", "")).strip()).status == "correct"
                 for number, item in enumerate(items, 1)]
+
+    # --- dars oxirida o‘zi haqida yozgani (core/flow.py) ------------------------------------
+    def review_own(self, lesson: Lesson, prompts: Sequence[str], text: str) -> dict:
+        """{"corrected", "mistakes": [{"original", "corrected", "why"}], "praise"}. Ball qo‘yilmaydi: bosqich talabini flow.check_own tekshiradi."""
+        system = load_prompt("own_text", level=lesson.level, title=lesson.title_de, grammar=lesson.grammar, prompts="\n".join(f"- {one}" for one in prompts),
+                             words="; ".join(srs.full_form(word) for word in lesson.words))
+        result = self.client.ask_json("evaluate", system, [{"role": "user", "text": text}], schemas.OWN_TEXT, effort="low", max_tokens=1500)
+        corrected = str(result.get("corrected", "")).strip()
+        if not corrected:
+            raise make_error("bad_json")
+        mistakes = [{key: str(one.get(key, "")).strip() for key in ("original", "corrected", "why")} for one in result.get("mistakes", []) if isinstance(one, dict)]
+        mistakes = [one for one in mistakes if one["corrected"] and lexicon.tokens(one["original"]) != lexicon.tokens(one["corrected"])]
+        return {"corrected": corrected, "mistakes": mistakes[:6], "praise": str(result.get("praise", "")).strip()}
+
+    # --- mashqlar kitobi (core/workbooks.py) -----------------------------------------------------
+    def read_page(self, jpeg: bytes, book: Workbook) -> list[dict]:
+        """Suratdagi yozilgan javoblar: [{"code", "answers": {savol raqami: yozilgani}, "unsure": [raqamlar]}], kitobdagi tartibda.
+
+        Kalit AI ga berilmaydi: u faqat yozuvni o‘qiydi, to‘g‘ri-noto‘g‘rini workbooks.check hal qiladi. O‘qilganini o‘quvchi tasdiqlashi kerak.
+        """
+        tasks = "\n".join(f"{task.code} | {task.kind} | {len(task.items)} | {task.title}" for task in book.tasks)
+        result = self.client.read_image(jpeg, load_prompt("page_answers", tasks=tasks), schemas.PAGE_ANSWERS)
+        found: dict[str, dict] = {}
+        for one in result.get("tasks") or []:
+            task = book.task(str(one.get("code", ""))) if isinstance(one, dict) else None
+            if task is None:
+                continue
+            row = found.setdefault(task.code, {"code": task.code, "answers": {}, "unsure": []})
+            for answer in one.get("answers") or []:
+                number, text = answer.get("number"), str(answer.get("text", "")).strip()
+                if isinstance(number, int) and 1 <= number <= len(task.items) and text:
+                    row["answers"][number] = text
+                    if not answer.get("sure", True):
+                        row["unsure"].append(number)
+        order = [task.code for task in book.tasks]
+        return sorted((row for row in found.values() if row["answers"]), key=lambda row: order.index(row["code"]))
 
     # --- email va esse -------------------------------------------------------------
     def make_writing_task(self, kind: str, level: str, group: str, avoid: list[str]) -> dict:

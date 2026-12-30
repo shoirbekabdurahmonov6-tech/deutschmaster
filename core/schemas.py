@@ -97,6 +97,14 @@ TRANSLATION_CHECK = shape(
     summary=TEXT,
 )
 
+OWN_TEXT = shape(
+    corrected=TEXT,
+    mistakes=many(shape(original=TEXT, corrected=TEXT, why=TEXT)),
+    praise=TEXT,
+)
+
+PAGE_ANSWERS = shape(tasks=many(shape(code=TEXT, answers=many(shape(number=NUMBER, text=TEXT, sure=FLAG)))))
+
 EXAM_SPEAKING = shape(
     answers=many(shape(number=NUMBER, result=RESULT, comment=TEXT, better=TEXT)),
     summary=TEXT,

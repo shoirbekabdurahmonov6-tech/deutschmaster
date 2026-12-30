@@ -101,6 +101,13 @@ class AIClient:
 
         return [text.strip() for text in self._first_success("stt", call)]
 
+    def read_image(self, jpeg: bytes, prompt: str, schema: dict, max_tokens: int = 4000) -> dict:
+        """Suratdagi yozuv -> sxemaga mos lug‘at. prompt da javobning JSON shakli ham yozilgan bo‘lsin: Groq suratli so‘rovda sxemani qabul qilmaydi."""
+        def call(step: Step) -> dict:
+            return parse_json((self._groq_look if step.provider == "groq" else self._gemini_look)(step.model, jpeg, prompt, schema, max_tokens))
+
+        return self._first_success("vision", call)
+
     def reset(self) -> None:
         """Kalit almashganda vaqtinchalik bloklarni bekor qiladi."""
         self._blocked_until.clear()
@@ -280,7 +287,7 @@ class AIClient:
 
     def _gemini_listen(self, model_id: str, wav: bytes, languages: list[str], vocabulary: list[str]) -> str:
         """Nutq uchun maxsus model: o‘zbek tilini biladi va gap ichida til almashsa ham adashmaydi."""
-        body = {"contents": [{"role": "user", "parts": [_wav_part(wav)]}]}
+        body = {"contents": [{"role": "user", "parts": [_part("audio/wav", wav)]}]}
         options = {"mode": "VERBATIM", "languageCodes": [LANGUAGE_TAGS[code] for code in languages]}
         if vocabulary:
             options["customVocabulary"] = vocabulary[:50]
@@ -294,11 +301,40 @@ class AIClient:
     def _gemini_listen_chat(self, model_id: str, wav: bytes, prompt: str, schema: dict) -> str:
         """Maxsus model limiti tugaganda oddiy suhbat modeli ham yozib beradi."""
         answer = self._gemini_generate(model_id, {
-            "contents": [{"role": "user", "parts": [_wav_part(wav), {"text": prompt}]}],
+            "contents": [{"role": "user", "parts": [_part("audio/wav", wav), {"text": prompt}]}],
             "generationConfig": {"responseFormat": {"text": {"mimeType": "APPLICATION_JSON", "schema": schema}},
                                  "thinkingConfig": {"thinkingLevel": "low"}},
         })
         return str(parse_json(answer).get("text", ""))
+
+    # --- suratni o‘qish ---------------------------------------------------------
+    def _gemini_look(self, model: dict, jpeg: bytes, prompt: str, schema: dict, max_tokens: int) -> str:
+        options = {"maxOutputTokens": max_tokens + 4000, "responseFormat": {"text": {"mimeType": "APPLICATION_JSON", "schema": schema}},
+                   "thinkingConfig": {"thinkingLevel": model.get("effort", {}).get("low", "low")}}
+        body = {"contents": [{"role": "user", "parts": [{"text": prompt}, _part("image/jpeg", jpeg)]}]}
+        try:  # mayda qo‘lyozma uchun surat yuqori aniqlikda o‘qiladi
+            return self._gemini_generate(model["id"], {**body, "generationConfig": {**options, "mediaResolution": "MEDIA_RESOLUTION_HIGH"}})
+        except AIError as error:
+            if error.kind != "request":
+                raise
+            return self._gemini_generate(model["id"], {**body, "generationConfig": options})
+
+    def _groq_look(self, model: dict, jpeg: bytes, prompt: str, _schema: dict, max_tokens: int) -> str:
+        base, key = _endpoint("groq")
+        picture = f"data:image/jpeg;base64,{base64.b64encode(jpeg).decode('ascii')}"
+        body = {"model": model["id"], "max_completion_tokens": max_tokens, "response_format": {"type": "json_object"}, **model.get("params", {}),
+                "messages": [{"role": "user", "content": [{"type": "text", "text": prompt}, {"type": "image_url", "image_url": {"url": picture}}]}]}
+        if model.get("effort"):
+            body["reasoning_effort"] = model["effort"]["low"]
+        data = self._post("groq", f"{base}/chat/completions", json=body, headers={"Authorization": f"Bearer {key}"})
+        try:
+            return data["choices"][0]["message"]["content"] or ""
+        except (KeyError, IndexError, TypeError) as error:
+            raise make_error("bad_json") from error
+
+
+def _part(kind: str, data: bytes) -> dict:
+    return {"inlineData": {"mimeType": kind, "data": base64.b64encode(data).decode("ascii")}}
 
 
 def _attempt(step: Step, call: Callable, answers: queue.Queue) -> None:
@@ -311,10 +347,6 @@ def _attempt(step: Step, call: Callable, answers: queue.Queue) -> None:
 
 def _most_useful(errors: list[AIError]) -> AIError:
     return min(errors, key=lambda error: PRIORITY.index(error.kind))
-
-
-def _wav_part(wav: bytes) -> dict:
-    return {"inlineData": {"mimeType": "audio/wav", "data": base64.b64encode(wav).decode("ascii")}}
 
 
 def _endpoint(provider: str) -> tuple[str, str]:

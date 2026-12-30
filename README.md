@@ -37,7 +37,13 @@ Gemini kalitingiz va o‘rganish natijalaringiz ilovada qoladi, ularni Claude’
 
 1. **Bosh sahifa**ni oching va **Boshlash** ni bosing. Nima qilishni ilovaning o‘zi aytadi: tepada doim bitta vazifa turadi, tugatsangiz keyingisi chiqadi. Hozir iloji bo‘lmasa (masalan, ovoz chiqarib gapira olmaysiz), “Keyinroq” uni bugungi ro‘yxatning oxiriga suradi.
 2. Kun tartibi: avval **takrorlash** (muddati kelgan lug‘at, mavzular va xato savollar), keyin **yangi dars** yoki oraliq imtihon, oxirida ikkita **mashq** (suhbat videosi, gap tuzish, tarjima, ustoz, kitob, eshitish, kursning yarmidan keyin email va esse). Mashqlar har kuni almashadi.
-3. **Dars** 12 bosqich: video yoki kirish, grammatika, 12 ta yangi so‘z, 5 xil mashq (har birida 4 ta topshiriq), matnni to‘ldirish, eshitish, ustoz bilan suhbat va sinov.
+3. **Dars** hamma mavzuda bitta tartibda ketadi. Avvalgisining eng kam talabi bajarilmasa, keyingi bosqich ochilmaydi, bir marta tugatilgan dars esa qayta yopilmaydi:
+   - **Eslash:** oldingi, 3 va 7 dars oldingi mavzulardan beshta savol.
+   - **Ko‘rish:** 12 ta yangi so‘z va qoida ishlatilgan qisqa matn. Qoidani avval o‘zingiz topasiz.
+   - **Qoida:** video va qisqa tushuntirish.
+   - **Mashq:** osonidan qiyiniga 5 xil mashq, eski mavzular bilan aralash mashq, matnni to‘ldirish, eshitish. Yozma javobda birinchi xatodan keyin to‘g‘risi emas, ishora chiqadi.
+   - **O‘zim:** shu qoida bilan beshta gap tuzasiz, keyin o‘zingiz haqingizda gapirasiz yoki yozasiz.
+   - **Sinov.**
    Dars, grammatika yoki suhbat videosida yangi so‘z eshitsangiz, o‘sha sahifadagi **Yangi so‘z qo‘shish** ga yozing: artikli va ma’nosini ilova topadi. So‘z “Mening so‘zlarim” ro‘yxatida mavzu lug‘ati yonida turadi, ertadan boshlab mavzusi bilan birga so‘raladi. AI kaliti bo‘lsa, shu so‘zlar bilan mashqlarga yangi savollar ham qo‘shiladi.
 4. Yangi darsning so‘zlari lug‘atga, grammatikasi gap tuzishga, ovozlari eshitish o‘yinlariga o‘zi qo‘shiladi.
 5. Mashqda xato qilgan savolingiz ertaga, keyin yana 3 kundan so‘ng qaytadi. Ikki marta to‘g‘ri javob bersangiz, ro‘yxatdan chiqadi.
@@ -47,11 +53,15 @@ Gemini kalitingiz va o‘rganish natijalaringiz ilovada qoladi, ularni Claude’
 
 ### Keyingi dars qachon ochiladi
 
-Har bosqichda 70 % kerak:
+1. **Hamma bosqich.** Oddiy mashqda 50 %, aralash mashq, eshitish va gap tuzishda 60 %, matnni to‘ldirishda 70 % kerak. AI yoki internet bo‘lmasa ham hammasini bajarsa bo‘ladi.
+2. **Dars sinovi, 70 %.** O‘tsangiz, keyingi dars ochiladi.
+3. **Oraliq imtihon, 70 %.** Har 6 mavzudan keyin (17 ta): so‘z va grammatika, matn, o‘qish va eshitish, qisqa yozma ish. O‘tmaguncha undan keyingi dars ochilmaydi. Xato ko‘p chiqqan mavzular o‘sha kuniyoq takrorga qaytadi.
 
-1. **Matnni to‘ldirish.** 45 so‘z atrofidagi matnda 4–5 ta so‘z tushirib qoldirilgan. O‘tmaguncha dars sinovi ochilmaydi.
-2. **Dars sinovi.** O‘tsangiz, keyingi dars ochiladi.
-3. **Oraliq imtihon.** Har 6 mavzudan keyin (17 ta): so‘z va grammatika, matn, o‘qish va eshitish, qisqa yozma ish. O‘tmaguncha undan keyingi dars ochilmaydi. Xato ko‘p chiqqan mavzular o‘sha kuniyoq takrorga qaytadi.
+### Kamchiliklar, Lesen va Hören, mashqlar kitobi
+
+- **Kamchiliklarim:** qaysi mavzu va ko‘nikma orqada qolayotganini xatolaringizdan topadi va shu mavzulardan mashq beradi. Har 10 darsdan keyin xulosa chiqadi, keyingi xulosada nima tuzalgani ko‘rinadi.
+- **Lesen (o‘qish):** 60 gapdan boshlanadigan uzun matn, savollar va 8 ta bo‘sh joy. **Hören (eshitish):** uzun suhbat, lavhada 16 ta so‘z, shundan 8 tasi ortiqcha. B1 va B2 da 10 ta bo‘sh joy va 20 ta so‘z. Jami 34 ta matn, har oraliq imtihonga bir juftdan.
+- **Kutubxona → Mashqlar kitobi:** oraliq imtihongacha 200 ta topshiriqli PDF, rangli va printer uchun oq-qora. Qog‘ozda ishlaysiz, javobni ilovada qo‘lda kiritasiz yoki varaqni suratga olib tekshirasiz. Suratdagi yozuvni AI o‘qiydi (kalit va internet kerak), o‘qilganini siz tasdiqlaysiz, keyin ilova kalit bilan tekshiradi. Hozircha bitta namuna bor: A1, 1–6-darslar.
 
 ### Takrorlash jadvali
 
