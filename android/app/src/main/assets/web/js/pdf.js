@@ -1,15 +1,16 @@
 /* Lug‘at PDF: fayl tayyorlanadi, keyin ochish, ulashish yoki telefonga saqlash mumkin. */
 'use strict';
+/* action: open | share | save (MainActivity.java) */
+const pdfSend = (name, action) => { if (!window.Native) toast(`Tayyor: ${name}`, 'good'); else if (!Native.pdfSend(name, action)) toast(action === 'open' ? 'Telefonda PDF ochadigan ilova yo‘q. “Ulashish” yoki “Saqlash”ni bosing.' : 'Bu amal uchun ilova topilmadi.', 'bad'); };
 /* level(): “Bitta daraja” uchun tanlangan daraja. Fayl tayyor bo‘lgach, tugma o‘rnida uchta amal chiqadi. */
 function pdfButton(scope, {level = () => '', primary = false, disabled = false} = {}) {
   const box = h('div.gap');
-  const send = (name, action) => { if (!window.Native) toast(`Tayyor: ${name}`, 'good'); else if (!Native.pdfSend(name, action)) toast(action === 'open' ? 'Telefonda PDF ochadigan ilova yo‘q. “Ulashish” yoki “Saqlash”ni bosing.' : 'Bu amal uchun ilova topilmadi.', 'bad'); };
   const make = btn('PDF qilib saqlash', async () => {
     box.replaceChildren(busy('PDF tayyorlanmoqda…'));
     try {
       const name = await call('pdf_make', {scope, level: level()});
-      box.replaceChildren(h('p.small.good.bold', {style: 'margin-bottom:8px'}, 'PDF tayyor'), h('div.stack', btn('Telefonga saqlash', () => send(name, 'save'), {kind: 'primary', icon: 'save', wide: true}),
-        h('div.row', h('div.grow', btn('Ochish', () => send(name, 'open'), {icon: 'file-text', wide: true})), h('div.grow', btn('Ulashish', () => send(name, 'share'), {icon: 'send', wide: true})))));
+      box.replaceChildren(h('p.small.good.bold', {style: 'margin-bottom:8px'}, 'PDF tayyor'), h('div.stack', btn('Telefonga saqlash', () => pdfSend(name, 'save'), {kind: 'primary', icon: 'save', wide: true}),
+        h('div.row', h('div.grow', btn('Ochish', () => pdfSend(name, 'open'), {icon: 'file-text', wide: true})), h('div.grow', btn('Ulashish', () => pdfSend(name, 'share'), {icon: 'send', wide: true})))));
     } catch (error) { box.replaceChildren(make); fail(error); }
   }, {kind: primary ? 'primary' : '', icon: 'save', wide: true, disabled});
   box.append(make);

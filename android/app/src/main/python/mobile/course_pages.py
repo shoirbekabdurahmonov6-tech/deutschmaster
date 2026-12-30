@@ -1,8 +1,9 @@
 """Kurs: yo‘l xaritasi va dars bosqichlari. Mavzu takrori va oraliq imtihon stage_pages.py da."""
 from __future__ import annotations
 
-from core import content, course, dates, exam, exercises, progress, repeat, video_info, videos
-from core.progress import TEST, VIDEO, Progress
+from core import content, course, dates, discovery, exam, exercises, flow, progress, repeat, srs, video_info, videos
+from core.ai_client import AIError
+from core.progress import TALK, TEST, VIDEO, Progress
 from mobile import views
 from mobile.state import State, api
 from mobile.state import level as now_level
@@ -70,8 +71,9 @@ def lesson_of(number: int, level: str = "") -> course.Lesson:
 def lesson_steps(lesson: course.Lesson) -> dict:
     state, rows = Progress(State.db, lesson.level), progress.steps(lesson)
     following, one = course.lesson(lesson.level, lesson.number + 1), state.checkpoint
+    shown = views.steps(rows, {step.id for step in rows if state.step_done(lesson, step.id)})
     return {
-        "steps": views.steps(rows, {step.id for step in rows if state.step_done(lesson, step.id)}), "next": state.next_step(lesson).id,
+        "steps": [{**step, "score": state.step_score(lesson, step["id"]), "closed": state.why_closed(lesson, step["id"])} for step in shown], "next": state.next_step(lesson).id,
         "finished": state.finished(lesson), "best": state.done.get(lesson.number, {}).get(TEST, 0), "test_open": state.test_open(lesson),
         "following": following and {"number": following.number, "title": following.title, "open": state.is_open(following)},
         "exam": one and views.checkpoint(state, one), "after": _after(lesson.level),
@@ -104,8 +106,11 @@ def notes_of(url: str) -> str:
 @api
 def lesson(number: int, level: str = "") -> dict:
     one, db = lesson_of(number, level), State.db
-    found = _videos(one)
+    found, seen = _videos(one), discovery.of(one.level, one.number)
     return {
+        "goal": seen.result if seen else "",
+        "see": seen and {"title": seen.title, "text": views.rich(seen.text), "plain": seen.plain, "uz": seen.uz},
+        "own": {"prompts": flow.own_prompts(one), "sample": flow.own_sample(one), "draft": _draft(one), "words": [srs.headword(word) for word in one.words]},
         "number": one.number, "title": one.title, "title_de": one.title_de, "stage": one.stage, "goals": list(one.goals), "level": one.level, "topic": one.topic,
         "videos": found, "notes": notes_of(found[0]["url"]) if found else "",
         "search_url": "" if videos.of_lesson(one.level, one.number) else video_info.search_url(f"Ibrat Farzandlari nemis tili {one.grammar}"),
@@ -123,6 +128,44 @@ def finish_step(number: int, step: str, score: int = 100, level: str = "") -> di
         for found in _videos(one)[:1]:
             State.db.watch_video(found["url"], found["title"], one.topic, one.level)
     return lesson_steps(one)
+
+
+# --- “O‘zingiz haqingizda” bosqichi: yozma javob ----------------------------------------------
+DRAFT = "own_draft"  # sozlama, kompyuterdagi bilan bir xil: birinchi qatori qaysi dars ekani, keyin tugatilmagan matn
+
+
+def _draft(one: course.Lesson) -> str:
+    place, _, text = State.db.setting(DRAFT).partition("\n")
+    return text if place == f"{one.level}/{one.number}" else ""
+
+
+@api
+def own_draft(number: int, text: str, level: str = "") -> None:
+    one = lesson_of(number, level)
+    if text != _draft(one):
+        State.db.set_setting(DRAFT, f"{one.level}/{one.number}\n{text}")
+
+
+@api
+def own_check(number: int, text: str, level: str = "") -> list[dict]:
+    """Minimal talablar, yozish paytida ham ko‘rinib turadi. Ilovaning o‘zi tekshiradi, internet kerak emas."""
+    return [{"text": check.text, "ok": check.ok} for check in flow.check_own(lesson_of(number, level), text)]
+
+
+@api
+def own_send(number: int, text: str, level: str = "") -> dict:
+    """Talablar bajarilgan matn. AI tuzatib beradi, u javob bermasa ham bosqich bajariladi: namuna bilan solishtiriladi."""
+    one, review, note = lesson_of(number, level), None, "AI kaliti kiritilmagan, shuning uchun matningizni namuna bilan o‘zingiz solishtiring."
+    if not all(check.ok for check in flow.check_own(one, text)):
+        raise ValueError("Avval to‘rtta talabni bajaring: qaysilari qolgani ko‘rinib turibdi.")
+    if State.client.has_any_key():
+        try:
+            review = State.engine.review_own(one, flow.own_prompts(one), text)
+        except AIError:
+            note = "AI hozir javob bermadi. Matningiz qabul qilindi, uni namuna bilan solishtiring."
+    flow.save_own(State.db, one, text, review)
+    State.db.finish_step(one.level, one.number, TALK, 100)
+    return {"review": review, "note": "" if review else note, "lesson": lesson_steps(one)}
 
 
 @api

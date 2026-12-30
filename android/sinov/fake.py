@@ -57,6 +57,16 @@ ok=dict(ok=True,note='');E.analyse_sentence=lambda *a,**k:dict(message='',status
 E.second_opinion=lambda i,a,l:dict(ok=True,note='Bu ham to‘g‘ri variant.')
 state.State.client.has_any_key=lambda *a:True
 E.grade_writing=lambda *a:dict(total=72,scores=[dict(title='Grammatika',score=18,max=25,comment='Yaxshi')],checks=[dict(label='Punkt 1',ok=True,comment='bor')],corrections=[dict(original='Ich bin gehen',corrected='Ich gehe',type='Fe’l',why='bin ortiqcha')],model_text='Liebe Anna,\nich komme.',summary='Yaxshi harakat.')
+def read_page(jpeg,book):
+    from PIL import Image; import io
+    size=Image.open(io.BytesIO(jpeg)).size; print('RASM',size,len(jpeg),flush=True)
+    if os.path.exists('/tmp/noai'): raise AIError('network','Internet yo‘q.')
+    return [dict(code='1.1',answers={1:'b',2:'A)',3:'c'},unsure=[2]),dict(code='2.3',answers={1:'Ich bin Arzt',2:'Haus das ist alt',3:'Wir sind heute zu Hause.'},unsure=[1])]
+E.read_page=read_page
+def review(lesson,prompts,text):
+    if os.path.exists('/tmp/noai'): raise AIError('network','Internet yo‘q.')
+    return dict(corrected=text+' (tuzatilgan)',mistakes=[dict(original='Ich bin heißen',corrected='Ich heiße',why='bin ortiqcha.')],praise='Zo‘r!')
+E.review_own=review
 E.explain_word=lambda w,s,l:dict(lemma=w,pos='x',article='',plural='',forms='',uz='AI ma’nosi',note='Shu gapdagi izoh.')
 E.translate=lambda s,l:dict(uz='Bu gapning tarjimasi.',note='Izoh.')
 state.State.client.available=lambda:dict(gemini=True,groq=False)

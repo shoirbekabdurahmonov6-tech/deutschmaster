@@ -19,7 +19,7 @@ async function translateText(id) {
   try { data = await call('translate_open', {id}); } catch (error) { if (alive(token)) { fail(error); goBack(); } return; }
   if (!alive(token)) return;
   head(data.title, data.note, btn('', () => say(data.lines.join(' ')), {icon: 'volume-2', label: 'Tinglash'}));
-  const answers = translations[id] = translations[id] || data.lines.map(() => ''), hint = wordHint(id), top = h('div'), count = h('span.small.muted.grow');
+  const answers = translations[id] = translations[id] || data.lines.map(() => ''), hint = wordHint({translation: id}), top = h('div'), count = h('span.small.muted.grow');
   const rows = data.lines.map((line, place) => {
     const text = area(2, {value: answers[place], placeholder: 'O‘zbekcha tarjimasi', enterkeyhint: place + 1 < data.lines.length ? 'next' : 'done', oninput: () => { answers[place] = text.value; foot(); },
       onkeydown: event => { if (event.key !== 'Enter') return; event.preventDefault(); place + 1 < rows.length ? rows[place + 1].text.focus() : text.blur(); }}), result = h('div');

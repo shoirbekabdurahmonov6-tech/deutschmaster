@@ -12,6 +12,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
@@ -37,7 +38,7 @@ import java.nio.charset.StandardCharsets;
 /** Yagona oyna: assets/web sahifalarini ko‘rsatadi va ularga telefon imkoniyatlarini (window.Native) beradi. */
 public class MainActivity extends Activity {
     private static final String HOST = "app.deutschmaster.local"; // haqiqiy sayt emas: javobni ilovaning o‘zi beradi
-    private static final int PICK_FILE = 1, ASK_MIC = 2, ASK_NOTIFY = 3, SAVE_PDF = 4, MAX_CLIENT = 20_000;
+    private static final int PICK_FILE = 1, ASK_MIC = 2, ASK_NOTIFY = 3, SAVE_PDF = 4, TAKE_PHOTO = 5, MAX_CLIENT = 20_000;
     /** Hozir mavjud oyna. Google sahifasi uning ustida ochiladi. */
     static volatile MainActivity shown;
     private final Recorder recorder = new Recorder();
@@ -49,6 +50,12 @@ public class MainActivity extends Activity {
     private volatile String shared = ""; // boshqa ilovadan yuborilgan Google ulanish fayli
 
     @SuppressLint("SetJavaScriptEnabled")
+    /** Foydalanuvchining o‘z kitobi javonda, mashqlar kitobining nusxasi esa ulashiladigan PDF lar yonida turadi (workbook_pages.py). */
+    private File pdfFolder(String name) {
+        File shelf = new File(getFilesDir(), "data/kitoblar");
+        return new File(shelf, name).isFile() ? shelf : new File(getFilesDir(), "data/pdf");
+    }
+
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -145,6 +152,11 @@ public class MainActivity extends Activity {
             picked.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
             picked = null;
         }
+        if (request == TAKE_PHOTO && picked != null) {
+            boolean taken = result == RESULT_OK && SharedFiles.photo(this).length() > 0;
+            picked.onReceiveValue(taken ? new Uri[]{SharedFiles.address(SharedFiles.PHOTO)} : null);
+            picked = null;
+        }
         if (request == SAVE_PDF && result == RESULT_OK && data != null && data.getData() != null) save(data.getData());
     }
 
@@ -199,7 +211,7 @@ public class MainActivity extends Activity {
             String path = address.getPath() == null ? "/" : address.getPath();
             try {
                 InputStream body;
-                if (path.startsWith("/pdf/")) return new WebResourceResponse("image/jpeg", null, pdf.draw(new File(getFilesDir(), "data/kitoblar"), path.substring(5),
+                if (path.startsWith("/pdf/")) return new WebResourceResponse("image/jpeg", null, pdf.draw(pdfFolder(path.substring(5)), path.substring(5),
                         Integer.parseInt(request.getUrl().getQueryParameter("page")), Integer.parseInt(request.getUrl().getQueryParameter("width"))));
                 if (path.startsWith("/audio/")) body = open(new File(getFilesDir(), "data/audio_cache"), path.substring(7));
                 else if (path.startsWith("/res/")) body = getAssets().open(path.substring(1));
@@ -247,7 +259,10 @@ public class MainActivity extends Activity {
         public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
             if (picked != null) picked.onReceiveValue(null);
             picked = callback;
-            Intent intent = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+            if (params.isCaptureEnabled()) return camera();
+            String[] kinds = params.getAcceptTypes();
+            boolean image = kinds != null && kinds.length > 0 && kinds[0].startsWith("image/"); // qolganida hamma fayl: telefon EPUB va JSON turini ko‘pincha tanimaydi
+            Intent intent = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType(image ? "image/*" : "*/*");
             try {
                 startActivityForResult(intent, PICK_FILE);
             } catch (RuntimeException error) {
@@ -256,6 +271,23 @@ public class MainActivity extends Activity {
             }
             return true;
         }
+    }
+
+    /** Rasmni telefonning o‘z kamera ilovasi oladi, shuning uchun bizga kamera ruxsati kerak emas. */
+    private boolean camera() {
+        try {
+            SharedFiles.newPhoto(this);
+            Uri target = SharedFiles.address(SharedFiles.PHOTO);
+            Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, target);
+            intent.setClipData(ClipData.newRawUri(SharedFiles.PHOTO, target));
+            startActivityForResult(intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION), TAKE_PHOTO);
+        } catch (IOException | RuntimeException error) {
+            android.util.Log.w("DeutschMaster", "Kamera ochilmadi", error);
+            picked.onReceiveValue(null);
+            picked = null;
+            script("window.toast && toast('Kamera ochilmadi. Rasmni galereyadan tanlang.', 'bad')");
+        }
+        return true;
     }
 
     // --- window.Native -------------------------------------------------------------------------

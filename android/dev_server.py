@@ -5,6 +5,7 @@ import io
 import mimetypes
 import os
 import sys
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -14,6 +15,9 @@ MAIN = HERE / "app" / "src" / "main"
 HOME = Path(os.environ.get("DEV_HOME", HERE / ".dev_home"))
 sys.path.insert(0, str(MAIN / "python"))
 from mobile import state  # noqa: E402
+
+
+PDF_TURN = threading.Lock()  # pypdfium2 bir vaqtda bitta oqimda ishlaydi
 
 
 class Browser:
@@ -34,7 +38,8 @@ def pdf_page(name: str, query: dict[str, list[str]]) -> bytes:
     """Telefonda sahifani PdfPages.java chizadi, bu yerda pypdfium2."""
     import pypdfium2
 
-    page = pypdfium2.PdfDocument(HOME / "data" / "kitoblar" / name)[int(query["page"][0]) - 1]
+    file = next(one for one in (HOME / "data" / "kitoblar" / name, HOME / "data" / "pdf" / name) if one.is_file())
+    page = pypdfium2.PdfDocument(file)[int(query["page"][0]) - 1]
     image, target = page.render(scale=int(query["width"][0]) / page.get_width()).to_pil(), io.BytesIO()
     image.convert("RGB").save(target, "JPEG", quality=85)
     return target.getvalue()
@@ -44,7 +49,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         path = self.path.partition("?")[0]
         if path.startswith("/pdf/"):
-            self._send(pdf_page(unquote(path[5:]), parse_qs(urlsplit(self.path).query)), "image/jpeg")
+            with PDF_TURN:
+                page = pdf_page(unquote(path[5:]), parse_qs(urlsplit(self.path).query))
+            self._send(page, "image/jpeg")
             return
         roots = {"/res/": MAIN / "assets" / "res", "/audio/": HOME / "data" / "audio_cache"}
         prefix = next((one for one in roots if path.startswith(one)), "/")

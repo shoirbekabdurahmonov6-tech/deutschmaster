@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from core import content, writing_guide
 from mobile.guide_pages import guide_of, sheet
-from mobile.state import State, api, level
+from mobile.state import State, api
+from mobile.state import level as now_level
 
 GROUPS = {"email": content.EMAIL_SITUATIONS, "essay": content.ESSAY_THEMES}
 
@@ -20,8 +21,8 @@ def writing_groups(kind: str) -> dict:
 
 
 @api
-def writing_ready(kind: str, group: str) -> dict:
-    task = content.ready_task(kind, level(), group, State.db.seen_task_ids(kind))
+def writing_ready(kind: str, group: str, level: str = "") -> dict:
+    task = content.ready_task(kind, level or now_level(), group, State.db.seen_task_ids(kind))
     if task is None:
         raise ValueError("Bu darajada tayyor topshiriq yo‘q. “AI topshiriq” tugmasini bosing.")
     return _with_limits(kind, task)
@@ -37,9 +38,9 @@ def writing_guided(kind: str, number: int, level: str) -> dict:
 
 
 @api
-def writing_ai(kind: str, group: str, last: str = "") -> dict:
+def writing_ai(kind: str, group: str, last: str = "", level: str = "") -> dict:
     avoid = [row["title"] for row in State.db.attempts(kind, 8)] + [last]
-    return _with_limits(kind, State.engine.make_writing_task(kind, level(), group, avoid))
+    return _with_limits(kind, State.engine.make_writing_task(kind, level or now_level(), group, avoid))
 
 
 @api

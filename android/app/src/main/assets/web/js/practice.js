@@ -1,6 +1,7 @@
 /* Eshitish arenasi, dialog, gap tuzish, email va esse. */
 'use strict';
-PAGES.listening = {title: 'Eshitish', async show(box, ctx, token) {
+PAGES.listening = {title: 'Hören (eshitish)', async show(box, ctx, token) {
+  if (ctx.text) return openText(ctx.text, ctx.part);
   const data = await call('games');
   if (!alive(token)) return;
   const open = game => {
@@ -13,7 +14,8 @@ PAGES.listening = {title: 'Eshitish', async show(box, ctx, token) {
   };
   if (ctx.game) { const chosen = data.games.find(game => game.id === ctx.game); view.ctx = {}; if (chosen) return open(chosen); }
   const best = data.games.find(game => game.id === data.best);
-  put(token, card(h('p.small.muted', 'Bugungi o‘yin'), h('h3', best.title), h('p.muted', best.note), h('div.gap', btn('O‘ynash', () => open(best), {kind: 'primary', icon: 'play', wide: true}))),
+  const texts = await textTiles('hoeren', token);
+  put(token, h('h2', 'Uzun matnlar'), texts, h('h2', 'O‘yinlar: savollar o‘tgan darslaringizdan'), card(h('p.small.muted', 'Bugungi o‘yin'), h('h3', best.title), h('p.muted', best.note), h('div.gap', btn('O‘ynash', () => open(best), {kind: 'primary', icon: 'play', wide: true}))),
     data.games.map(game => h('button.tile' + (game.open ? '' : '.locked'), {onclick: () => open(game)}, icon(game.open ? game.icon : 'lock', game.open ? 'info' : 'faint', 24),
       h('span.grow', h('b', game.title), h('small', game.open ? game.note : `${game.opens}-darsda ochiladi`)), game.best !== null && h('b.small.' + tone(game.best), `${game.best} %`))));
 }};
@@ -36,42 +38,55 @@ function dialogGame(topics) {
   const ready = () => load('dialog_ready', {last}, 'Yuklanmoqda…');
   ready();
 }
-/* task: {title, intro, lines, questions}. checked(ball, javoblar) tekshirilgandan keyin chaqiriladi. */
-function showDialog(task, checked) {
-  const chosen = task.questions.map(() => -1), line = h('i', {style: 'width:0'});
-  let speed = 1, state = 'idle', run = 0;
-  const label = h('span', 'Tinglash'), image = h('span');
+/* Tinglash tugmalari. sections: [[{speaker, text}]] — uzun matn qismlarga bo‘linadi va har qismi alohida tinglanadi. */
+function linesPlayer(sections) {
+  const line = h('i', {style: 'width:0'}), label = h('span'), image = h('span');
+  let speed = 1, state = 'idle', run = 0, now = 0;
   const show = (text, name) => { label.textContent = text; image.replaceChildren(icon(name)); };
   const begin = async () => {
     const mine = ++run;
     state = 'loading'; show('Tayyorlanmoqda…', 'clock');
-    await Sound.play(call('say_lines', {lines: task.lines, speed}), {onstart: () => { if (mine === run) { state = 'playing'; show('Pauza', 'pause'); } }, onprogress: share => { line.style.width = share * 100 + '%'; }});
-    if (mine === run) { state = 'idle'; show('Tinglash', 'play'); line.style.width = 0; }
+    await Sound.play(call('say_lines', {lines: sections[now], speed}), {onstart: () => { if (mine === run) { state = 'playing'; show('Pauza', 'pause'); } }, onprogress: share => { if (mine === run) line.style.width = share * 100 + '%'; }});
+    if (mine === run) stop();
   };
+  const stop = () => { run++; Sound.stop(); state = 'idle'; show('Tinglash', 'play'); line.style.width = 0; };
   const play = h('button.btn.primary.grow', {onclick: () => {
     if (state === 'playing') { Sound.pause(); state = 'paused'; show('Davom etish', 'play'); } else if (state === 'paused') { Sound.resume(); state = 'playing'; show('Pauza', 'pause'); } else if (state === 'idle') begin();
   }}, image, label);
   show('Tinglash', 'play');
-  root().append(card(h('h3', task.title), h('p.small.muted', task.intro), h('div.row', {style: 'margin:14px 0 10px'}, play, btn('', begin, {icon: 'rotate-ccw', label: 'Boshidan'})),
-    seg({'0.75': '0.75x', '1.0': '1.0x', '1.25': '1.25x'}, '1.0', value => { speed = +value; if (state === 'playing') begin(); }), h('div.bar', line)));
-  const blocks = task.questions.map((question, number) => {
+  const parts = sections.length > 1 && pick(Object.fromEntries(sections.map((_one, index) => [index, `${index + 1}-qism`])), '0', value => { now = +value; stop(); });
+  if (parts) parts.style.width = 'auto';
+  return {stop, controls: h('div.row', parts, play, btn('', begin, {icon: 'rotate-ccw', label: 'Boshidan'})), line: h('div.bar', line),
+    speeds: seg({'0.75': '0.75x', '1.0': '1.0x', '1.25': '1.25x'}, '1.0', value => { speed = +value; if (state === 'playing') begin(); })};
+}
+/* task: {title, intro, lines, questions}. checked(ball, javoblar) tekshirilgandan keyin chaqiriladi. */
+function showDialog(task, checked) {
+  const player = linesPlayer([task.lines]);
+  root().append(card(h('h3', task.title), h('p.small.muted', task.intro), h('div', {style: 'margin:14px 0 10px'}, player.controls), player.speeds, player.line));
+  questionList(task.questions, (score, chosen, footer) => { footer.append(card(h('p.small.muted', 'Suhbat matni'), spokenLines(task.lines))); checked(score, chosen); });
+}
+const spokenLines = lines => h('div', {style: 'user-select:text'}, lines.map(one => h('p', {style: 'margin-top:6px'}, h('b.info', one.speaker ? one.speaker + ': ' : ''), one.text)));
+/* Hammasi birdaniga ko‘rinadigan testlar. questions: [{question, options, correct, why}]. checked(ball, javoblar, natija tagidagi joy) */
+function questionList(questions, checked) {
+  const chosen = questions.map(() => -1);
+  const blocks = questions.map((question, number) => {
     const buttons = question.options.map((option, index) => btn(option, () => { chosen[number] = index; buttons.forEach((one, place) => one.classList.toggle('chosen', place === index)); }, {kind: 'left', wide: true}));
     const why = h('p.small.gap');
     root().append(card(h('p.bold', {style: 'margin-bottom:10px'}, `${number + 1}. ${question.question}`), h('div.options', buttons), why));
     return {buttons, why};
   });
   const footer = h('div', {style: 'margin-bottom:12px'}, btn('Javoblarni tekshirish', () => {
-    if (chosen.includes(-1)) return toast('Avval hamma savolga javob bering.');
+    if (chosen.includes(-1)) { blocks[chosen.indexOf(-1)].buttons[0].scrollIntoView({block: 'center'}); return toast('Avval hamma savolga javob bering.'); }
     let good = 0;
-    task.questions.forEach((question, number) => {
+    questions.forEach((question, number) => {
       const right = chosen[number] === question.correct, {buttons, why} = blocks[number];
       good += right;
       buttons.forEach((one, index) => { one.disabled = true; one.classList.remove('chosen'); if (index === question.correct) one.classList.add('right'); else if (index === chosen[number]) one.classList.add('wrong'); });
       why.textContent = question.why; why.classList.add(right ? 'good' : 'warn');
     });
-    const score = Math.round(good / task.questions.length * 100);
-    footer.replaceChildren(card(h('h3.' + tone(score), `${task.questions.length} tadan ${good} tasi to‘g‘ri`), h('p.small.muted', 'Suhbat matni'), h('div', {style: 'user-select:text'}, task.lines.map(one => h('p', {style: 'margin-top:6px'}, h('b.info', one.speaker ? one.speaker + ': ' : ''), one.text)))));
-    checked(score, chosen);
+    const score = Math.round(good / questions.length * 100);
+    footer.replaceChildren(card(h('h3.' + tone(score), `${questions.length} tadan ${good} tasi to‘g‘ri`)));
+    checked(score, chosen, footer);
   }, {kind: 'primary', icon: 'check', wide: true}));
   root().append(footer);
 }

@@ -36,7 +36,7 @@ async function runExercise(source, title, done) {
     count.textContent = `${first.size} / ${items.length}`;
     root().scrollTop = 0;
     const box = card(h('p.small.muted', (first.has(index) ? 'Yana bir marta: ' : '') + item.title));
-    stage.replaceChildren(...[item.text && card(h('p.reading', item.text)), box].filter(Boolean));
+    stage.replaceChildren(...[item.text.length && card(h('p.reading', rich(item.text))), box].filter(Boolean));
     if (item.sound.length) {
       const listen = (speed, options) => Sound.play(call('say_lines', {lines: item.sound, speed}), options);
       const hint = item.kind === 'dictation' && item.hint ? btn('Tarjimasi', () => hint.replaceWith(h('span.small.muted', item.hint)), {kind: 'ghost', icon: 'lightbulb'}) : null;
@@ -62,6 +62,7 @@ async function runExercise(source, title, done) {
     try { verdict = await call('exercise_answer', {session: data.session, index, answer, give_up: giveUp}); } catch (error) { if (alive(token)) { fail(error); goBack(); } return null; }
     if (!alive(token)) return null;
     first.add(index);
+    if (verdict.hint) { hintPanel(verdict, index, answer); return verdict; }
     if (!verdict.ok && data.repeat) screens.push([index]);
     document.activeElement?.blur();
     panel(verdict.status, verdict.answer, verdict.note, verdict.spoken, verdict.appeal && (() => appeal(index, answer)));
@@ -69,22 +70,33 @@ async function runExercise(source, title, done) {
     return verdict;
   }
   async function appeal(index, answer) { // “Javobim ham to‘g‘ri”
-    const mine = ++shown;
+    const mine = ++shown, waiting = !document.querySelector('#dock .answered'); // maslahat chiqqan paytda: savol shu yerda yakunlanadi
     try {
       const opinion = await call('exercise_appeal', {session: data.session, index, answer});
       const place = screens.findIndex(one => one.length === 1 && one[0] === index);
       if (opinion.ok && place >= 0) screens.splice(place, 1);
+      if (!opinion.ok && waiting && place < 0) screens.push([index]);
+      if (alive(token) && mine === shown) stage.querySelectorAll('input, .chip').forEach(one => { one.disabled = true; });
       if (alive(token) && mine === shown) panel(opinion.ok ? 'correct' : 'wrong', opinion.answer, opinion.note);
     } catch (error) { if (alive(token) && mine === shown) fail(error); }
   }
   function panel(status, answer, text, spoken = '', objection = null) {
     const again = objection && btn('Javobim ham to‘g‘ri', () => { again.disabled = true; again.lastChild.textContent = 'AI qayta ko‘ryapti…'; objection(); }, {kind: 'ghost', icon: 'circle-help'});
     const [name, image, color] = STATUS[status];
-    dock(h('div', h('div.row.top', icon(image, color, 26), h('div.grow', h('b.' + color, name), answer && h('p.bold', answer), text && h('p.small', text), again),
+    dock(h('div.answered', h('div.row.top', icon(image, color, 26), h('div.grow', h('b.' + color, name), answer && h('p.bold', answer), text && h('p.small', text), again),
       spoken && btn('', () => say(spoken), {kind: 'ghost', icon: 'volume-2', label: 'Tinglash'})),
     h('div.gap', btn(screens.length ? 'Keyingisi' : 'Yakunlash', next, {kind: 'primary', icon: 'arrow-right', wide: true}))));
   }
-  function checkPanel(check, giveUp) { dock(h('div.row', btn('Bilmayman', giveUp, {kind: 'ghost'}), h('div.grow', btn('Tekshirish', check, {kind: 'primary', icon: 'check', wide: true})))); }
+  let ask = null; // ekrandagi yozma savolning tugmalari
+  /* Yozma javobdagi birinchi xato: to‘g‘risi aytilmaydi, o‘quvchi o‘zi tuzatib ko‘radi. */
+  function hintPanel(verdict, index, answer) {
+    const again = verdict.appeal && btn('Javobim ham to‘g‘ri', () => { again.disabled = true; again.lastChild.textContent = 'AI qayta ko‘ryapti…'; appeal(index, answer); }, {kind: 'ghost', icon: 'circle-help'});
+    checkPanel(...ask, h('div.row.top', icon('lightbulb', 'info', 26), h('div.grow', h('b.info', 'O‘zingiz tuzatib ko‘ring'), h('p.small', verdict.hint), again)));
+  }
+  function checkPanel(check, giveUp, above = null) {
+    ask = [check, giveUp];
+    dock(above, h('div.row' + (above ? '.gap' : ''), btn('Bilmayman', giveUp, {kind: 'ghost'}), h('div.grow', btn('Tekshirish', check, {kind: 'primary', icon: 'check', wide: true}))));
+  }
 
   function askOptions(box, index, item) {
     dock();
@@ -102,8 +114,9 @@ async function runExercise(source, title, done) {
     const check = async (_event, giveUp = false) => {
       if (sent) return;
       if (giveUp || input.value.trim()) sent = true;
-      await submit(index, item, input.value, giveUp);
-      if (sent) input.disabled = true;
+      input.disabled = sent;
+      const verdict = await submit(index, item, input.value, giveUp);
+      if (verdict && verdict.hint) { sent = false; input.disabled = false; }
     };
     box.append(input, umlauts(input));
     checkPanel(check, () => check(null, true));
@@ -118,7 +131,12 @@ async function runExercise(source, title, done) {
     };
     draw();
     box.append(answer, pool);
-    const check = giveUp => { if (sent) return; sent = giveUp || chosen.length > 0; submit(index, item, chosen.map(place => item.chips[place]).join(' '), giveUp); };
+    const check = async giveUp => {
+      if (sent) return;
+      sent = giveUp || chosen.length > 0;
+      const verdict = await submit(index, item, chosen.map(place => item.chips[place]).join(' '), giveUp);
+      if (verdict && verdict.hint) sent = false;
+    };
     checkPanel(() => check(false), () => check(true));
   }
   function askMatch(box, screen) {

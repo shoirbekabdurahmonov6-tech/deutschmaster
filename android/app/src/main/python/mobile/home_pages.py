@@ -3,14 +3,15 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from core import checkpoint, dates, library, plan, reminders, repeat, shelf, translation, videos
+from core import checkpoint, dates, library, longtext, plan, reminders, repeat, shelf, translation, videos, workbooks
 from core.plan import DailyTask
 from core.progress import Progress
 from mobile import views
 from mobile.state import State, api, level, notice
 
 KINDS = {"sentence": "Gap tuzish", "email": "Email", "essay": "Esse", "listening": "Eshitish", "exam": "Imtihon", library.KIND: "Kutubxona",
-         repeat.KIND: "Mavzu takrori", checkpoint.KIND: "Oraliq imtihon", translation.KIND: "Tarjima", videos.KIND: "Video savollari"}
+         repeat.KIND: "Mavzu takrori", checkpoint.KIND: "Oraliq imtihon", translation.KIND: "Tarjima", videos.KIND: "Video savollari",
+         longtext.KINDS[longtext.LESEN]: "Lesen", workbooks.KIND: "Kitob"}
 COMING_DAYS = 7
 
 
@@ -69,7 +70,7 @@ def _road(progress: Progress) -> dict | None:
 def _results() -> list[dict]:
     rows = [row for row in State.db.attempts(limit=20) if row["kind"] in KINDS][:5]
     return [{"kind": KINDS[row["kind"]], "title": row["title"], "level": row["level"], "score": row["score"],
-             "own": row["payload"].get("book", "").startswith(shelf.ID),  # o‘z kitobida savollar yo‘q, ball ham qo‘yilmaydi
+             "own": str(row["payload"].get("book", "")).startswith(shelf.ID),  # o‘z kitobida savollar yo‘q, ball ham qo‘yilmaydi
              "when": datetime.fromisoformat(row["created_at"]).strftime("%d.%m %H:%M")} for row in rows]
 
 

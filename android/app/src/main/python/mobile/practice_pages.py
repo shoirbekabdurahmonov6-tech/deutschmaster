@@ -5,7 +5,7 @@ import random
 from dataclasses import dataclass, field
 from itertools import count
 
-from core import config, content, course, exercises, library, listening, own_words, progress, sentences, srs, tts_stt, tutor as replies, videos, writing_guide
+from core import config, content, course, discovery, exercises, flow, library, listening, own_words, progress, sentences, srs, tts_stt, tutor as replies, videos, weakness, writing_guide
 from core.ai_client import AIError
 from core.items import Item
 from mobile import stage_pages, views
@@ -27,8 +27,11 @@ class Session:
     source: dict
     level: str
     first: dict[int, bool] = field(default_factory=dict)
+    repeat: bool = True  # maslahat chiqadi va xato savol oxirida qayta so‘raladi
 
 
+LESSON = {"recall": flow.recall_items, "mixed": flow.mixed_items, "sentences": flow.sentence_items,
+          "see": lambda _db, one: list(discovery.of(one.level, one.number).questions)}  # dars bosqichi: savollari
 _sessions: dict[int, Session] = {}
 _numbers = count(1)
 
@@ -36,7 +39,7 @@ _numbers = count(1)
 # --- mashq --------------------------------------------------------------------------------
 @api
 def exercise_start(type: str, lesson: int = 0, number: int = 0, game: str = "", book: str = "", level: str = "", kind: str = "") -> dict:
-    """type: exercise (dars mashqi) | test (sinov) | review (xatolar) | game (eshitish o‘yini) | book (kitobning number-bobi) | video (qo‘shimcha
+    """type: exercise (dars mashqi) | test (sinov) | LESSON kalitlari (darsning qolgan bosqichlari) | known (“Bilaman” tekshiruvi) | weak (kamchiliklar) | review (xatolar) | game (eshitish o‘yini) | book (kitobning number-bobi) | video (qo‘shimcha
     grammatika videosi) | guide (yozish darsi, kind: email yoki essay)
     | topic, questions, tasks (boshlangan mavzu takrori yoki oraliq imtihonning qismi, stage_pages.py)"""
     db, title, seed, level = State.db, "", random.randrange(10 ** 6), level or now_level()
@@ -44,6 +47,12 @@ def exercise_start(type: str, lesson: int = 0, number: int = 0, game: str = "", 
         items = own_words.exercise_items(db, lesson_of(lesson, level), number)
     elif type == "test":
         items = own_words.test_items(db, lesson_of(lesson, level))
+    elif type in LESSON:
+        items = LESSON[type](db, lesson_of(lesson, level))
+    elif type == "known":
+        items = flow.known_items(lesson_of(lesson, level))
+    elif type == "weak":
+        items = weakness.practice(db, weakness.report(db, level))
     elif type in stage_pages.KINDS:
         items, level = stage_pages.run().items[type], stage_pages.run().level
     elif type == "video":
@@ -60,11 +69,11 @@ def exercise_start(type: str, lesson: int = 0, number: int = 0, game: str = "", 
             raise ValueError(f"“{chosen.title}” o‘yini kursda {chosen.opens}-darsga yetganingizda ochiladi.")
         items, title = listening.play(chosen, level, db.open_lesson()), chosen.title
     items = [exercises.shuffled(one, seed) for one in items]
-    session = next(_numbers)
-    _sessions[session] = Session(items, {"type": type, "lesson": lesson, "number": number, "game": game, "book": book, "kind": kind, "title": title}, level)
+    session, again = next(_numbers), type not in ("test", "known", stage_pages.QUESTIONS, stage_pages.TASKS)
+    _sessions[session] = Session(items, {"type": type, "lesson": lesson, "number": number, "game": game, "book": book, "kind": kind, "title": title}, level, repeat=again)
     for old in list(_sessions)[:-8]:
         del _sessions[old]
-    return {"session": session, "title": title, "repeat": type not in ("test", stage_pages.QUESTIONS, stage_pages.TASKS), "speak": db.setting("speak_cards") == "1",
+    return {"session": session, "title": title, "repeat": again, "speak": db.setting("speak_cards") == "1",
             "items": [views.item(one, seed) for one in items]}
 
 
@@ -86,9 +95,13 @@ def exercise_answer(session: int, index: int, answer: str, give_up: bool = False
     current = _session(session)
     item = current.items[index]
     verdict = exercises.Verdict("wrong", item.answers[0]) if give_up else exercises.judge(State.db, item, answer)
+    hint = "" if verdict.ok or give_up or not current.repeat or index in current.first else exercises.hint(item, answer)
     _remember(current, index, verdict.ok, answer)
+    if hint:  # birinchi xato: javob aytilmaydi, o‘quvchi o‘zi tuzatib ko‘radi
+        return {"hint": hint, "ok": False, "appeal": item.kind in exercises.OPEN_KINDS}
+    fixed = "Xatoni o‘zingiz tuzatdingiz." if verdict.ok and not current.first[index] else ""
     shown = verdict.answer if verdict.status != "correct" or verdict.message else ""
-    notes = (verdict.message, item.note, item.hint if item.kind == "dictation" else "")
+    notes = (fixed, verdict.message, item.note, item.hint if item.kind == "dictation" else "")
     return {"status": verdict.status, "ok": verdict.ok, "right": list(item.answers), "answer": shown, "note": " ".join(filter(None, notes)),
             "appeal": not verdict.ok and not give_up and item.kind in exercises.OPEN_KINDS, "spoken": "" if item.say else exercises.spoken(item)}
 
@@ -120,15 +133,20 @@ def exercise_finish(session: int) -> dict:
     results = [(current.items[index], ok) for index, ok in sorted(current.first.items())]
     answer = views.result(results)
     score, kind = answer["score"], source["type"]
-    if kind in ("exercise", "test"):
+    if kind in ("exercise", "test", "known", *LESSON):
         one = lesson_of(source["lesson"], level)
         answer["was_finished"] = lesson_steps(one)["finished"]
-        db.finish_step(level, one.number, "test" if kind == "test" else f"ex{source['number']}", score)
+        if kind == "sentences":
+            flow.save_sentences(db, one, results)
+        if kind != "known" or answer["passed"]:  # “Bilaman” tekshiruvidan o‘tolmasa, so‘zlar kartochkada yodlanadi
+            db.finish_step(level, one.number, {"exercise": f"ex{source['number']}", "known": progress.WORDS}.get(kind, kind), score)
         answer["lesson"] = lesson_steps(one)
     elif kind in stage_pages.KINDS:
         stage_pages.run().results += results
     elif kind == "video":
         db.add_attempt(videos.KIND, level, videos.grammar()[source["number"] - 1].title, score, {"video": source["number"]})
+    elif kind == "weak":
+        db.add_attempt("review", level, "Xatolar ustida ishlash", score, {"items": [item.key for item, _ok in results]})
     elif kind == "review":
         db.add_attempt("review", level, "Xatolarni takrorlash", score, {"items": [item.key for item, _ok in results]})
         answer["left"] = len(progress.weak_items(db))

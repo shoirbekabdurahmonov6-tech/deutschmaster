@@ -5,7 +5,7 @@ import base64
 import csv
 from pathlib import Path
 
-from core import config, content, ebooks, german, glossary, library, shelf, srs, tts_stt
+from core import config, content, ebooks, german, glossary, library, longtext, shelf, srs, tts_stt
 from core.library import Book, Chapter
 from mobile import pdf_text
 from mobile.state import State, api, level
@@ -118,10 +118,11 @@ def word_look(sentence: str, start: int, book: str = "") -> list[dict]:
 
 
 @api
-def text_look(text: str, start: int, translation: str = "") -> dict:
-    """To‘ldiriladigan matn yoki tarjima matnidagi bosilgan so‘z: {"sentence": u turgan gap, "meanings"}. translation: tarjima matnining belgisi."""
+def text_look(text: str, start: int, translation: str = "", longtext_id: str = "") -> dict:
+    """To‘ldiriladigan matn yoki tarjima matnidagi bosilgan so‘z: {"sentence": u turgan gap, "meanings"}. translation: tarjima matnining, longtext_id: Lesen yoki
+    Hören matnining belgisi, ularning o‘z lug‘ati bor."""
     first, last = next((left, right) for left, right in german.spans(text) if left <= start < right)
-    own = text_of(translation).words if translation else None
+    own = text_of(translation).words if translation else longtext.find(longtext_id).words if longtext_id else None
     return {"sentence": text[first:last], "meanings": [_meaning(one.word, one.note, one.parts, one.is_word)
                                                        for one in glossary.find(text[first:last], start - first, own)]}
 

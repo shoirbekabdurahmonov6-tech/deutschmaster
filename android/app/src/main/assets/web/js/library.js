@@ -1,7 +1,7 @@
 /* Kutubxona: kitoblar ro‘yxati va o‘qish oynasi. So‘z bosilsa, ma’nosi pastdan chiqadi. */
 'use strict';
 const COVERS = ['#2F5D8C', '#8C4A5E', '#3D7A5F', '#7A5C2E', '#5E4B8C', '#2E7378'];
-const SHELF_TABS = {ready: 'Tayyor', own: 'Mening kitoblarim', free: 'Bepul saytlar'};
+const SHELF_TABS = {ready: 'Kitoblar', tasks: 'Mashqlar kitobi', own: 'Mening kitoblarim', free: 'Bepul saytlar'};
 const PIECE = 768 * 1024; // fayl Python’ga shunday bo‘laklarda beriladi
 const LETTER_SIZES = [14, 26], PDF_ZOOMS = [1, 1.5, 2, 2.6];
 const shelfView = {tab: 'ready', level: ''};
@@ -11,7 +11,7 @@ PAGES.library = {title: 'Kutubxona', async show(box, ctx, token) {
   const data = await call('library_home', {chosen: shelfView.level});
   call('library_warm').catch(() => {});
   const body = h('div');
-  const draw = tab => { shelfView.tab = tab; body.replaceChildren(...{ready, own, free}[tab]().filter(Boolean)); };
+  const draw = tab => { shelfView.tab = tab; if (tab === 'tasks') { body.replaceChildren(); workbookTab(body, token).catch(fail); } else body.replaceChildren(...{ready, own, free}[tab]().filter(Boolean)); };
   const ready = () => [
     seg(Object.fromEntries(data.levels.map(one => [one, one])), data.level, level => { shelfView.level = level; reload(); }),
     h('p.small.muted', {style: 'margin:0 4px 12px'}, 'Har kitob kursdagi so‘zlarga moslab yozilgan. Notanish so‘zni bossangiz, ma’nosi chiqadi.'),

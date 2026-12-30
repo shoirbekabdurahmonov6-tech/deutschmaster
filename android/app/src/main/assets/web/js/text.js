@@ -12,15 +12,25 @@ function putWords(node, text, onword) {
   node.append(text.slice(last));
   return node;
 }
-/* Bosilgan so‘zning ma’nosi turadigan qator. translation: tarjima matnining belgisi, uning o‘z lug‘ati bor. */
-function wordHint(translation = '') {
+/* Qalin joyli matn ([[bo‘lak, uslub]]): bosilgan so‘zning o‘rni belgilarsiz matn bo‘yicha beriladi. */
+function putRich(node, parts, onword) {
+  let start = 0;
+  for (const [text, style] of parts) {
+    const from = start;
+    node.append(putWords(h(style === 'bold' ? 'b.shown' : style ? 'b.accent' : 'span'), text, (word, raw, at) => onword(word, raw, from + at)));
+    start += text.length;
+  }
+  return node;
+}
+/* Bosilgan so‘zning ma’nosi turadigan qator. source: matnning belgisi {translation} yoki {longtext_id}, uning o‘z lug‘ati bor. */
+function wordHint(source = {}) {
   const node = h('div.hint', h('p.small.faint', 'Notanish so‘zni bosing, ma’nosi shu yerda chiqadi.'));
   let picked = null;
   const look = async (word, raw, text, at) => {
     picked?.classList.remove('picked');
     picked = word; word.classList.add('picked');
     let found;
-    try { found = await call('text_look', {text, start: [...text.slice(0, at)].length, translation}); } catch (error) { return fail(error); }
+    try { found = await call('text_look', {text, start: [...text.slice(0, at)].length, ...source}); } catch (error) { return fail(error); }
     if (picked !== word) return;
     const first = found.meanings[0];
     if (!first) return node.replaceChildren(h('p.small.muted', `${raw}: lug‘atda topilmadi. Ism yoki joy nomi bo‘lishi mumkin.`));

@@ -60,8 +60,8 @@ def start(home: str, resources: str, host: Any = None) -> None:
     State.engine = AIEngine(State.client)
     State.sync = CloudSync(db, GoogleAccount())
     State.maker = Maker(db, State.engine)
-    from mobile import (course_pages, exam_page, guide_pages, handout_pages, home_pages, library_pages, own_pages, practice_pages, settings_pages, stage_pages,  # noqa: F401 - @api ro‘yxati
-                        translate_pages, update_pages, video_pages, word_pages, writing_pages)
+    from mobile import (course_pages, exam_page, guide_pages, handout_pages, home_pages, library_pages, longtext_pages, own_pages, practice_pages, settings_pages, stage_pages,  # noqa: F401 - @api ro‘yxati
+                        translate_pages, update_pages, video_pages, weakness_pages, word_pages, workbook_pages, writing_pages)
 
     State.db = db
     threading.Thread(target=_background, daemon=True).start()

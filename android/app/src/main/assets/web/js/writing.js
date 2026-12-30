@@ -10,14 +10,14 @@ const writingPage = kind => ({title: KINDS[kind].title, async show(box, ctx, tok
   const list = await call('guide_list', {kind, level: ctx.level || ''});
   if (!alive(token)) return;
   const tab = list.guides.length ? ctx.tab || (list.next ? 'learn' : 'write') : 'write';
-  if (list.guides.length) root().append(seg({learn: 'Qanday yoziladi', write: 'Yozish'}, tab, value => render(kind, {...ctx, tab: value})));
-  if (tab === 'write') return writeTab(kind, token);
-  if (list.levels.length > 1) root().append(seg(Object.fromEntries(list.levels.map(level => [level, level])), list.level, level => render(kind, {tab: 'learn', level})));
+  root().append(seg(Object.fromEntries(list.levels.map(level => [level, level])), list.level, level => render(kind, {tab, level})));
+  if (list.guides.length) root().append(seg({learn: 'Qanday yoziladi', write: 'Yozish'}, tab, value => render(kind, {level: list.level, tab: value})));
+  if (tab === 'write') return writeTab(kind, list.level, token);
   root().append(h('h2', KINDS[kind].learn), h('p.small.muted', {style: 'margin:0 4px 10px'}, 'Har darsda qoida, tayyor qolip, iboralar, namuna va mashq bor. Oxirida shu qolip bilan o‘zingiz yozasiz.'),
     ...list.guides.map(one => h('button.tile' + (one.number === list.next ? '.now' : ''), {onclick: () => render(kind, {guide: one.number, level: list.level})},
       icon(one.finished ? 'circle-check' : 'book-open', one.finished ? 'good' : 'accent', 24), h('span.grow', h('b', `${one.number}. ${one.title}`), h('small', one.title_de)), h('span.tiny.muted', `${one.done} / ${one.total}`))));
 }});
-async function writeTab(kind, token) {
+async function writeTab(kind, level, token) {
   const groups = await call('writing_groups', {kind});
   let group = Object.keys(groups)[0], round = 0;
   const stage = h('div');
@@ -25,7 +25,7 @@ async function writeTab(kind, token) {
     const mine = ++round;
     dock();
     stage.replaceChildren(busy(text));
-    try { const data = await call(method, {kind, group}); if (alive(token) && mine === round) writingEditor(stage, token, kind, data); } catch (error) { if (alive(token) && mine === round) { fail(error); stage.replaceChildren(note(error.message, 'bad', 'Tayyor topshiriq', ready)); } }
+    try { const data = await call(method, {kind, group, level}); if (alive(token) && mine === round) writingEditor(stage, token, kind, data); } catch (error) { if (alive(token) && mine === round) { fail(error); stage.replaceChildren(note(error.message, 'bad', 'Tayyor topshiriq', ready)); } }
   };
   const ready = () => load('writing_ready', 'Yuklanmoqda…');
   if (!alive(token)) return;

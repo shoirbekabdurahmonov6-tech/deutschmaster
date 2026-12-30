@@ -31,7 +31,7 @@ def block(row: tuple) -> dict:
 def item(one: Item, seed: int = 0) -> dict:
     return {
         "kind": one.kind, "prompt": one.prompt, "options": list(one.options), "answer": one.answers[0], "note": one.note, "hint": one.hint,
-        "title": one.title, "lesson": one.lesson, "sound": list(one.sound), "own_sound": bool(one.say), "text": one.text,
+        "title": one.title, "lesson": one.lesson, "sound": list(one.sound), "own_sound": bool(one.say), "text": rich(one.text),
         "chips": exercises.chips(one, seed) if one.kind == "order" else [],
     }
 
@@ -50,7 +50,7 @@ def result(results: Results, score: int | None = None) -> dict:
 
 
 def steps(rows: list[Step], done: set[str]) -> list[dict]:
-    return [{"id": one.id, "title": one.title, "icon": one.icon, "done": one.id in done} for one in rows]
+    return [{"id": one.id, "title": one.title, "name": one.name, "icon": one.icon, "group": one.group, "need": one.need, "done": one.id in done} for one in rows]
 
 
 # --- so‘zlar ---------------------------------------------------------------------------

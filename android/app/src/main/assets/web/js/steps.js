@@ -1,7 +1,10 @@
 /* Dars va suhbat mavzusi uchun umumiy: bosqichlar ro‘yxati, video kartochkasi, konspekt va so‘zlarni yodlash bosqichi. */
 'use strict';
-const stepTiles = (data, open, tail = () => null) => data.steps.map(step => h('button.tile' + (step.id === data.next && !data.finished ? '.now' : ''), {onclick: () => open(step.id)},
-  icon(step.done ? 'circle-check' : step.icon, step.done ? 'good' : 'muted', 22), h('span.grow', step.title), tail(step)));
+/* step.group: ustidagi sarlavha. step.closed: hali ochilmagan bosqich, bosilganda shu gap chiqadi. */
+const stepTiles = (data, open, tail = () => null) => data.steps.flatMap((step, place) => [
+  step.group && step.group !== data.steps[place - 1]?.group && h('p.step-group', step.group),
+  h('button.tile' + (step.id === data.next && !data.finished ? '.now' : '') + (step.closed ? '.locked' : ''), {onclick: () => step.closed ? toast(step.closed) : open(step.id)},
+    icon(step.done ? 'circle-check' : step.closed ? 'lock' : step.icon, step.done ? 'good' : step.closed ? 'faint' : 'muted', 22), h('span.grow', step.title), tail(step))].filter(Boolean));
 
 /* videos: birinchisi asosiy, qolgani bitta qatordan. */
 function videoCards(videos) {
@@ -21,8 +24,9 @@ function notesBox(owner, video) {
   });
   return [h('h2', 'Konspekt (o‘zi saqlanadi)'), notes];
 }
-/* Mavzu lug‘ati, o‘zingiz qo‘shgan so‘zlar va ularni birga kartochkada yodlash. spot: own.js dagi joy. finish(ball) bosqichni saqlaydi, days: so‘zlar qaysi kunlari qaytishi. */
-function wordsStep(spot, title, days, finish, following, onward) {
+/* Mavzu lug‘ati, o‘zingiz qo‘shgan so‘zlar va ularni birga kartochkada yodlash. spot: own.js dagi joy. finish(ball) bosqichni saqlaydi, days: so‘zlar qaysi kunlari qaytishi.
+   check: “Bilaman” degandagi qisqa tekshiruv, bo‘lmasa bosqich darhol o‘tiladi. */
+function wordsStep(spot, title, days, finish, following, onward, check = null) {
   let words = [];
   root().append(topicWords(spot, data => { words = [...data.course, ...data.mine]; }));
   const learn = async () => { if (words.length) return cards(); if (await finish(100)) onward(); };
@@ -31,5 +35,5 @@ function wordsStep(spot, title, days, finish, following, onward) {
     await finish(Math.round(right / Math.max(1, words.length) * 100));
     cardsResult(results, words, [[following, 'arrow-right', onward], ['Yana bir marta', 'rotate-ccw', learn]], `Bu so‘zlar o‘zi qaytadi: ${days}.`);
   }, 'lesson');
-  dock(h('div.stack', btn('Kartochka bilan yodlash', learn, {kind: 'primary', icon: 'layers', wide: true}), btn('Bilaman, o‘tkazib yuborish', async () => { if (await finish(100)) onward(); }, {kind: 'ghost', wide: true})));
+  dock(h('div.stack', btn('Kartochka bilan yodlash', learn, {kind: 'primary', icon: 'layers', wide: true}), btn(check ? 'Bilaman, tekshirib ko‘ring' : 'Bilaman, o‘tkazib yuborish', async () => { if (check) return check(cards); if (await finish(100)) onward(); }, {kind: 'ghost', wide: true})));
 }

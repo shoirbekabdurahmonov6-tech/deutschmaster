@@ -4,9 +4,10 @@
 const PAGES = {};
 const NAV = [['home', 'Bosh sahifa', 'house'], ['course', 'Kurs', 'graduation-cap'], ['tutor', 'Ustoz', 'mic'], ['vocabulary', 'Lug‘at', 'book-open'], ['more', 'Yana', 'list-todo']];
 const MENU = [
-  ['listening', 'Eshitish', 'headphones', 'O‘yinlar va dialoglar'], ['sentence', 'Gap tuzish', 'pencil-line', 'O‘tgan so‘zlaringizdan gap'],
+  ['weakness', 'Kamchiliklarim', 'target', 'Ko‘p xato qilayotgan mavzularingiz va ularning mashqi'],
+  ['lesen', 'Lesen (o‘qish)', 'book-open-text', 'Uzun matnlar, savollar va bo‘sh joylar'], ['listening', 'Hören (eshitish)', 'headphones', 'Uzun matnlar, o‘yinlar va dialoglar'], ['sentence', 'Gap tuzish', 'pencil-line', 'O‘tgan so‘zlaringizdan gap'],
   ['translate', 'Tarjima', 'languages', 'Nemischa ertak, hikoya va gazeta xabarlari'],
-  ['library', 'Kutubxona', 'library', 'Darajangizga mos kitoblar va o‘z kitoblaringiz'],
+  ['library', 'Kutubxona', 'library', 'Kitoblar, mashqlar kitobi va o‘z kitoblaringiz'],
   ['email', 'Email yozish', 'mail', 'Goethe va telc formatida'], ['essay', 'Esse yozish', 'file-text', 'Fikr bildirish va dalillash'],
   ['exam', 'Imtihon', 'trophy', 'Goethe tuzilishidagi sinov'], ['videos', 'Video darslar', 'square-play', 'Grammatika va suhbat kurslari'],
   ['settings', 'Sozlamalar', 'settings', 'Kalitlar, budilnik, takrorlash kunlari, Google']];
@@ -74,8 +75,11 @@ function toggle(text, on, onchange) {
   }}, h('i'), h('span.grow', text));
   return node;
 }
-function umlauts(field) {
+/* target: maydon yoki hozir yozilayotgan maydonni qaytaradigan funksiya. */
+function umlauts(target) {
   return h('div.umlaut', [...'äöüßÄÖÜ'].map(char => h('button', {onpointerdown: event => event.preventDefault(), onclick: () => {
+    const field = typeof target === 'function' ? target() : target;
+    if (field.disabled) return;
     field.setRangeText(char, field.selectionStart, field.selectionEnd, 'end');
     field.dispatchEvent(new Event('input', {bubbles: true}));
   }}, char)));

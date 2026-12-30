@@ -26,11 +26,10 @@ def guide_steps(one: Guide) -> dict:
 
 @api
 def guide_list(kind: str, level: str = "") -> dict:
-    """Darajadagi darslar. levels: o‘tilgan va hozirgi darajalardan darsi borlari."""
-    levels = [name for name in content.levels_up_to(now_level()) if writing_guide.guides(name, kind)]
-    level = level if level in levels else levels[-1] if levels else now_level()
+    """Darajadagi darslar. Istalgan darajada yozish mumkin, boshida kursdagi daraja tanlangan bo‘ladi."""
+    level = level or now_level()
     following = writing_guide.suggestion(State.db, level, kind)
-    return {"level": level, "levels": levels, "next": following.number if following else 0, "guides": [
+    return {"level": level, "levels": list(content.ACTIVE_LEVELS), "next": following.number if following else 0, "guides": [
         {"number": one.number, "title": one.title, "title_de": one.title_de, "finished": writing_guide.finished(State.db, one),
          "done": len([step for step in guide_steps(one)["steps"] if step["done"]]), "total": len(one.steps)} for one in writing_guide.guides(level, kind)]}
 

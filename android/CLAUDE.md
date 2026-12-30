@@ -13,6 +13,11 @@ Kompyuter versiyasi bilan bitta `core/` ishlatiladi. Bu papkada faqat telefon uc
 | `MainActivity.java` (`installUpdate`), `mobile/update_pages.py`, `js/update.js` | Yangi versiya: `core/updates.py` tekshiradi va yuklaydi, Android o‘rnatish oynasini ochadi |
 | `mobile/own_pages.py`, `js/own.js` | Mening so‘zlarim: `core/own_words.py`. `wordAdder(joy)` dars, grammatika va suhbatda so‘z qo‘shadi, `topicWords(joy)` ularni mavzu lug‘ati bilan birga ko‘rsatadi. Fon ishi (`Maker`) `state.py` da |
 | `mobile/guide_pages.py`, `mobile/writing_pages.py`, `js/writing.js` | Email va esse: “Qanday yoziladi” darslari (`core/writing_guide.py`) va yozish varag‘i |
+| `js/lesson.js`, `mobile/course_pages.py` | Dars bosqichlari. Tartibi, eng kam talabi va yopiqligi `core/progress.py` da, savollari `core/flow.py` da: bu yerda qoida yozilmaydi. Savollar `exercise_start(type=…)` dan (`practice_pages.py`, `LESSON`) |
+| `mobile/weakness_pages.py`, `js/weakness.js` | “Kamchiliklarim” sahifasi va har 10 darsdan keyingi xulosa: `core/weakness.py` |
+| `mobile/longtext_pages.py`, `js/longtext.js` | Lesen va Hören uzun matnlari: `core/longtext.py`. So‘zlar lavhasi `js/stage.js` dagi `runCloze(…, {board: true})` |
+| `mobile/workbook_pages.py`, `js/workbook.js`, `js/photo.js` | Mashqlar kitobi: PDF, javoblarni qo‘lda yoki suratdan tekshirish. AI faqat yozuvni o‘qiydi, kalit bilan `core/workbooks.py` solishtiradi. Surat faqat shu yerda ishlatiladi |
+| `MainActivity.java` (`camera`), `SharedFiles.java` (`PHOTO`) | Kamera: ruxsat so‘ralmaydi, telefonning kamera ilovasi suratni bitta vaqtinchalik faylga yozadi |
 | `mobile/exam_page.py`, `js/exam.js` | Imtihon: variantlar, topshirish, natija. Vaqt, ball va tanaffus qoidasi `core/exam_formats.py` da |
 | `PdfPages.java`, `mobile/pdf_text.py` | PDF kitob: sahifa rasmini Android chizadi, bosiladigan matnni pypdf oladi |
 | `python/core/`, `assets/res/` | `sync_core.py` ko‘chiradigan nusxa. Bu yerda tuzatmang, asl `core/` da tuzating |
@@ -64,4 +69,4 @@ bash sinov/run.sh 1; node sinov/t.js lesson,topic,video
 
 `tutor`, `talk`, `ownword`, `cloud`, `shared` guruhlari yangi ochilgan serverda (`run.sh`, 1 siz) o‘tadi. `cloud` va `shared` uchun `assets/res/google_client.json` vaqtincha olib qo‘yiladi, `onestep` uchun esa joyida tursin. Qo‘lda ko‘rish: `python dev_server.py`.
 
-Brauzerda sinab bo‘lmaydi, haqiqiy telefonda tekshiriladi: mikrofon, budilnik, Google’ga kirish, yangi versiyani o‘rnatish.
+Brauzerda sinab bo‘lmaydi, haqiqiy telefonda tekshiriladi: mikrofon, budilnik, Google’ga kirish, kamera, yangi versiyani o‘rnatish.
